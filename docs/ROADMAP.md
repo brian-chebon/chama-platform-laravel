@@ -12,7 +12,7 @@ Section references (§) point to `docs/SPEC.md`.
   - The folder isn't empty, so scaffold in a temp dir and move the files in.
   - Do not overwrite `CLAUDE.md`, `README.md`, `.gitignore` or `docs/`. The `.gitignore` here already has Laravel's
     entries.
-- [ ] Sail with mysql, pgsql, redis and mailpit. The app boots and `/up` returns 200.
+- [x] Sail with mysql, pgsql, redis and mailpit. The app boots and `/up` returns 200.
 - [ ] Tooling:
   - Pest (with the arch and browser plugins), Larastan (start at level 6 and raise it as code lands), Pint and Rector.
   - ESLint, Prettier, `tsc` and Vitest.

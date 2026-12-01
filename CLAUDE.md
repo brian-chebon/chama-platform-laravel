@@ -96,11 +96,16 @@ docs/                            SPEC, ROADMAP, SETUP, adr/, perf.md   (docs/pri
 
 ## Commands
 
-Fill in the exact forms after scaffolding and keep this list current.
+Keep this list current. `sail` means `./vendor/bin/sail`. Run PHP tools through Sail: the host PHP (php.new, a static
+build) can't load PHPStan's native extension, and the tests need the MySQL/PostgreSQL containers.
 
-- **Dev:** `./vendor/bin/sail up -d`, then `sail artisan migrate --seed` and `sail npm run dev`.
-- **Tests:** `sail pest --parallel`, with coverage via `sail pest --coverage --min=80`.
+- **Dev:** `sail up -d`, then `sail artisan migrate --seed` and `sail npm run dev`. App at http://localhost, Mailpit at
+  http://localhost:8025. Stop with `sail down`.
+- **Tests (MySQL, the default):** `sail pest --parallel`.
+- **Tests on PostgreSQL:** `sail exec -e DB_CONNECTION=pgsql -e DB_HOST=pgsql -e DB_PORT=5432 laravel.test php vendor/bin/pest`.
+- **Coverage:** `sail exec -e XDEBUG_MODE=coverage laravel.test php vendor/bin/pest --coverage --min=80`.
 - **Static checks:** `sail pint --test`, `sail php vendor/bin/phpstan analyse`, `sail npm run lint`, `sail npm run types`.
+  (The npm `lint`/`types` scripts arrive with the Phase 0 tooling task; until then the kit's `check` and `types:check`.)
 - **API docs:** `sail artisan scribe:generate`.
 - **Demo data:** `sail artisan demo:reset`.
 

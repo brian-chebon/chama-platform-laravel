@@ -1,15 +1,18 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "brian-chebon/chama-platform-laravel",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Multi-tenant platform for chamas, welfare groups and small SACCOs in Kenya: double-entry ledger, M-Pesa reconciliation, loans and payouts.",
     "keywords": [
         "laravel",
-        "framework"
+        "chama",
+        "m-pesa",
+        "ledger",
+        "kenya"
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.37.2",
