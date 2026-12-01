@@ -28,11 +28,12 @@ Section references (§) point to `docs/SPEC.md`.
 - [x] Repo files:
   - LICENSE (MIT unless Brian says otherwise), a short `CONTRIBUTING.md`, and a PR template.
   - Dependabot for composer, npm and actions, plus `SECURITY.md`.
-- [ ] ADRs:
+- [x] ADRs:
   - 0001: record decisions.
   - 0002: single-database tenancy.
   - 0003: money as integer cents.
   - 0004: double-entry ledger with cash-basis interest.
+  - 2026-12-01: also 0005, front-end checks with Vite+ instead of ESLint and Prettier.
 
 ## Phase 1: foundations
 

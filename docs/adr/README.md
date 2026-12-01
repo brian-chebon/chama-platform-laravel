@@ -8,3 +8,13 @@ Each record is short:
 - **Context:** the problem and the forces at play.
 - **Decision:** what we chose.
 - **Consequences:** what gets easier, what gets harder, and what we'd revisit and when.
+
+## Index
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | accepted |
+| [0002](0002-single-database-tenancy.md) | Single-database tenancy with a group scope that fails closed | accepted |
+| [0003](0003-money-as-integer-cents.md) | Money as integer cents | accepted |
+| [0004](0004-double-entry-ledger-cash-basis.md) | Double-entry ledger, with interest recognised on a cash basis | accepted |
+| [0005](0005-vite-plus-front-end-toolchain.md) | Front-end checks with Vite+ instead of ESLint and Prettier | accepted |
