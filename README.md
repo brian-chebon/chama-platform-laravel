@@ -56,6 +56,7 @@ will be added when that repo is public.
 - [Roadmap](docs/ROADMAP.md)
 - [Setup](docs/SETUP.md)
 - [Architecture decisions](docs/adr/)
+- [Deploying](deploy/README.md)
 - [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
 ## Licence
