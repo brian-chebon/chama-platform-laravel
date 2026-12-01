@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Contributions\Models;
 
+use App\Domain\Sync\Syncs;
 use App\Domain\Contributions\Enums\PaymentMethod;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\BelongsToGroup;
@@ -49,7 +50,7 @@ use Illuminate\Support\Carbon;
 ])]
 class Contribution extends Model
 {
-    use BelongsToGroup, HasUlids;
+    use BelongsToGroup, HasUlids, Syncs;
 
     /**
      * @return array<string, string>

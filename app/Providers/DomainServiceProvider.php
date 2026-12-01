@@ -14,7 +14,10 @@ use App\Domain\Messaging\Sms\AfricasTalkingSmsSender;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\LogSmsSender;
 use App\Domain\Messaging\Sms\SmsSender;
+use App\Domain\Sync\Console\PruneSyncLogCommand;
+use App\Domain\Sync\SyncLog;
 use App\Models\PersonalAccessToken;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
@@ -49,6 +52,13 @@ class DomainServiceProvider extends ServiceProvider
 
         Gate::policy(Membership::class, MembershipPolicy::class);
 
+        // A member's name and phone live on the user, so a change there is a change to every one of their memberships.
+        User::updated(function (User $user): void {
+            if ($user->wasChanged(['name', 'phone'])) {
+                $user->memberships()->get()->each(fn (Membership $membership) => resolve(SyncLog::class)->record($membership));
+            }
+        });
+
         // Tokens carry their device (SPEC §12).
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
 
@@ -67,6 +77,7 @@ class DomainServiceProvider extends ServiceProvider
             $this->commands([
                 GeneratePeriodsCommand::class,
                 VerifyLedgerCommand::class,
+                PruneSyncLogCommand::class,
             ]);
         }
     }

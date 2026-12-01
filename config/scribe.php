@@ -215,6 +215,7 @@ return [
             'Invites',
             'Members',
             'Contributions',
+            'Offline sync',
         ],
     ],
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Contributions\Models;
 
+use App\Domain\Sync\Syncs;
 use App\Domain\Contributions\Enums\Frequency;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\BelongsToGroup;
@@ -38,7 +39,7 @@ use Illuminate\Support\Collection;
 #[Fillable(['group_id', 'name', 'amount_minor', 'frequency', 'due_day', 'account_code', 'starts_on', 'ends_on', 'active'])]
 class ContributionSchedule extends Model
 {
-    use BelongsToGroup, HasUlids;
+    use BelongsToGroup, HasUlids, Syncs;
 
     /**
      * @return array<string, string>

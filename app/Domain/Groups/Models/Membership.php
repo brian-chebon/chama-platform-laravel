@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Groups\Models;
 
+use App\Domain\Sync\Syncs;
 use App\Domain\Groups\Enums\MembershipRole;
 use App\Domain\Groups\Enums\MembershipStatus;
 use App\Domain\Groups\Tenancy\BelongsToGroup;
@@ -40,7 +41,7 @@ use Illuminate\Support\Carbon;
 class Membership extends Model
 {
     /** @use HasFactory<MembershipFactory> */
-    use BelongsToGroup, HasFactory, HasUlids;
+    use BelongsToGroup, HasFactory, HasUlids, Syncs;
 
     /**
      * @return array<string, string>
