@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Web\Groups;
 
 use App\Domain\Contributions\Actions\RecordContribution;
 use App\Domain\Contributions\ContributionArrears;
+use App\Domain\Contributions\Enums\Frequency;
 use App\Domain\Contributions\Enums\PaymentMethod;
 use App\Domain\Contributions\Exceptions\InvalidContribution;
 use App\Domain\Contributions\MemberArrears;
@@ -64,6 +65,8 @@ final class ContributionController extends Controller
                     ->latest('received_on')->orderByDesc('id')->limit(20)->get(),
             )->resolve(),
             'canRecord' => Gate::allows('record', Contribution::class),
+            'canManageSchedules' => Gate::allows('create', ContributionSchedule::class),
+            'frequencies' => array_map(fn (Frequency $frequency): string => $frequency->value, Frequency::cases()),
             'idempotencyKey' => (string) Str::ulid(),
             'today' => $today->toDateString(),
         ]);

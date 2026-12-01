@@ -376,7 +376,9 @@ Anything that needs two officials (loans, payouts, waivers, allocations) is onli
   - Home shows the same numbers as `GET groups/{g}` (both use `GroupSummary`); officials also see the group totals.
     Home links to the member's own PDF statement; Members links to each statement the viewer may read.
   - Members lists everyone with the phone rule of the API, and officials get an invite form (phone only).
-  - Contributions shows expected, paid and arrears per member for a schedule, and the latest payments. Ordinary
+  - Contributions shows expected, paid and arrears per member for a schedule, and the latest payments. The
+    chairperson and the treasurer can set up a schedule there (name, amount, savings/merry-go-round/welfare, how often,
+    due day, start date); its periods up to today are made at once. Ordinary
     members see only their own row. The treasurer's "record cash" form carries an idempotency key made when the page
     renders, so a double submit records the payment once.
 - **English and Kiswahili:** English is the source text; `lang/sw.json` maps it to Kiswahili, for pages (through

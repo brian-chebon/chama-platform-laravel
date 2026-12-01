@@ -2,6 +2,7 @@ import { Form, Head, Link, usePage } from '@inertiajs/react';
 import ContributionController from '@/actions/App/Http/Controllers/Web/Groups/ContributionController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { NewScheduleForm } from '@/components/new-schedule-form';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +21,8 @@ type Props = {
     rows: Row[];
     recent: Contribution[];
     canRecord: boolean;
+    canManageSchedules: boolean;
+    frequencies: string[];
     idempotencyKey: string;
     today: string;
 };
@@ -35,6 +38,8 @@ export default function Contributions({
     canRecord,
     idempotencyKey,
     today,
+    canManageSchedules,
+    frequencies,
 }: Props) {
     const { currentGroup } = usePage().props;
     const t = useTrans();
@@ -207,6 +212,42 @@ export default function Contributions({
                             </ul>
                         )}
                     </section>
+
+                    {canManageSchedules && (
+                        <aside className="w-full space-y-4 lg:order-last lg:w-80">
+                            {schedules.length === 0 ? (
+                                <>
+                                    <Heading
+                                        variant="small"
+                                        title={t(
+                                            'Set up a contribution schedule',
+                                        )}
+                                        description={t(
+                                            'How much each member pays, how often, and from when. Arrears are counted from the start date.',
+                                        )}
+                                    />
+                                    <NewScheduleForm
+                                        groupId={currentGroup.id}
+                                        frequencies={frequencies}
+                                        today={today}
+                                    />
+                                </>
+                            ) : (
+                                <details className="rounded-xl border p-4">
+                                    <summary className="cursor-pointer text-sm font-medium">
+                                        {t('Add a schedule')}
+                                    </summary>
+                                    <div className="mt-4">
+                                        <NewScheduleForm
+                                            groupId={currentGroup.id}
+                                            frequencies={frequencies}
+                                            today={today}
+                                        />
+                                    </div>
+                                </details>
+                            )}
+                        </aside>
+                    )}
 
                     {canRecord && current && (
                         <aside className="w-full space-y-4 lg:w-80">

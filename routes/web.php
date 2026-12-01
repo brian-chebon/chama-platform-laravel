@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\GroupController;
 use App\Http\Controllers\Web\Groups\ContributionController;
+use App\Http\Controllers\Web\Groups\ContributionScheduleController;
 use App\Http\Controllers\Web\Groups\GroupHomeController;
 use App\Http\Controllers\Web\Groups\MemberController;
 use App\Http\Controllers\Web\LocaleController;
@@ -28,6 +29,7 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::get('members/{member}/statement.pdf', MemberStatementPdfController::class)->name('members.statement.pdf');
         Route::get('contributions', [ContributionController::class, 'index'])->name('contributions.index');
         Route::post('contributions', [ContributionController::class, 'store'])->name('contributions.store');
+        Route::post('schedules', [ContributionScheduleController::class, 'store'])->name('schedules.store');
     });
 });
 
