@@ -14,7 +14,9 @@ arch('php')->preset()->php();
 arch('security')->preset()->security();
 
 // Laravel conventions: controllers, requests, models, middleware live where Laravel expects them.
-arch('laravel')->preset()->laravel();
+// The domain layer (app/Domain/<Context>/{Models,Console,...}) is organised by context instead; tests/Arch/DomainArchTest.php
+// holds its rules.
+arch('laravel')->preset()->laravel()->ignoring('App\\Domain');
 
 arch('application code declares strict types')
     ->expect('App')

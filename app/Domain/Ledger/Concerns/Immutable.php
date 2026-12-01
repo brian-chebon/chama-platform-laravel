@@ -16,7 +16,7 @@ trait Immutable
 {
     public static function bootImmutable(): void
     {
-        static::updating(fn (Model $model) => throw ImmutableLedgerRecord::for($model::class));
-        static::deleting(fn (Model $model) => throw ImmutableLedgerRecord::for($model::class));
+        static::updating(fn (Model $model): never => throw ImmutableLedgerRecord::for($model::class));
+        static::deleting(fn (Model $model): never => throw ImmutableLedgerRecord::for($model::class));
     }
 }

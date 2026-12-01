@@ -9,6 +9,7 @@ use App\Domain\Groups\Tenancy\BelongsToGroup;
 use App\Domain\Ledger\Concerns\Immutable;
 use App\Domain\Shared\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,11 +30,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Membership|null $member
  */
 #[Fillable(['group_id', 'journal_entry_id', 'account_id', 'member_id', 'debit_minor', 'credit_minor', 'memo'])]
+#[WithoutTimestamps]
 class JournalLine extends Model
 {
     use BelongsToGroup, HasUlids, Immutable;
-
-    public $timestamps = false;
 
     /**
      * @return array<string, string>

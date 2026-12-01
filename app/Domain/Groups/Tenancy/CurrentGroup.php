@@ -29,7 +29,7 @@ final class CurrentGroup
 
     public function has(): bool
     {
-        return $this->group !== null;
+        return $this->group instanceof Group;
     }
 
     public function get(): Group

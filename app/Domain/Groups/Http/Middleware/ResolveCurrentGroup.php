@@ -19,9 +19,9 @@ use Symfony\Component\HttpFoundation\Response;
  * The user must hold an active membership in that group. Otherwise the response is 404, not 403, so a URL never
  * confirms that another group exists (CLAUDE.md rule 1). The membership is stored on the request as "membership".
  */
-final class ResolveCurrentGroup
+final readonly class ResolveCurrentGroup
 {
-    public function __construct(private readonly CurrentGroup $currentGroup) {}
+    public function __construct(private CurrentGroup $currentGroup) {}
 
     /**
      * @param  Closure(Request): Response  $next

@@ -17,11 +17,11 @@ arch('money is never a float in the ledger')
     ->expect('App\Domain\Ledger')
     ->not->toUse(['floatval', 'round', 'floor', 'ceil']);
 
-it('makes every domain model tenant-owned except Group itself', function () {
+it('makes every domain model tenant-owned except Group itself', function (): void {
     $tenantFree = [Group::class];
     $models = [];
 
-    foreach (Finder::create()->files()->in(dirname(__DIR__, 3).'/app/Domain')->path('/Models/')->name('*.php') as $file) {
+    foreach (Finder::create()->files()->in(dirname(__DIR__, 2).'/app/Domain')->path('/Models/')->name('*.php') as $file) {
         $class = 'App\\Domain\\'.str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
 
         if (is_subclass_of($class, Model::class) && ! in_array($class, $tenantFree, true)) {

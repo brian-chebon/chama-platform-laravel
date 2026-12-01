@@ -25,7 +25,7 @@ final class GroupScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
-        $groupId = app(CurrentGroup::class)->id() ?? throw MissingCurrentGroup::forModel($model::class);
+        $groupId = resolve(CurrentGroup::class)->id() ?? throw MissingCurrentGroup::forModel($model::class);
 
         $builder->where($model->qualifyColumn('group_id'), $groupId);
     }

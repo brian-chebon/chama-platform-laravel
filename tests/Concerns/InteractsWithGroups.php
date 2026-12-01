@@ -21,14 +21,14 @@ trait InteractsWithGroups
     protected function createGroupWithChart(array $attributes = []): Group
     {
         $group = Group::factory()->create($attributes);
-        app(ChartOfAccounts::class)->createDefaultFor($group);
+        resolve(ChartOfAccounts::class)->createDefaultFor($group);
 
         return $group;
     }
 
     protected function actingInGroup(Group $group): Group
     {
-        app(CurrentGroup::class)->set($group);
+        resolve(CurrentGroup::class)->set($group);
 
         return $group;
     }
