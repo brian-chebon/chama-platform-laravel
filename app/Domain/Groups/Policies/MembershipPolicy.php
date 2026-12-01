@@ -26,12 +26,13 @@ final readonly class MembershipPolicy
     }
 
     /**
-     * Contact details (the phone number) are for officials only.
+     * Contact details (the phone number): members see their own; officials see everyone's.
+     *
+     * The same rule as statements today. It stays a separate ability because the two may diverge, for example if a
+     * group lets members see each other's phones.
      */
     public function viewContactDetails(User $user, Membership $member): bool
     {
-        $actor = $this->currentGroup->membership();
-
-        return $actor->user_id === $user->getKey() && ($actor->is($member) || $actor->isOfficial());
+        return $this->viewStatement($user, $member);
     }
 }

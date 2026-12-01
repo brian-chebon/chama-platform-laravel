@@ -211,6 +211,24 @@ describe('statements', function (): void {
             ->assertJsonPath('data.to', '2026-04-10');
     });
 
+    it('starts a statement with only an end date at the start of that year', function (): void {
+        Sanctum::actingAs($this->member->user);
+
+        $this->getJson(api("groups/{$this->group->id}/members/{$this->member->id}/statement?to=2025-06-30"))
+            ->assertOk()
+            ->assertJsonPath('data.from', '2025-01-01')
+            ->assertJsonPath('data.to', '2025-06-30');
+    });
+
+    it('refuses a statement that would start after today', function (): void {
+        Sanctum::actingAs($this->member->user);
+
+        $this->getJson(api("groups/{$this->group->id}/members/{$this->member->id}/statement?from=2026-05-01"))
+            ->assertUnprocessable()
+            ->assertJsonPath('code', 'validation_failed')
+            ->assertJsonStructure(['errors' => ['to']]);
+    });
+
     it('refuses another member\'s statement to an ordinary member', function (): void {
         Sanctum::actingAs($this->member->user);
 
