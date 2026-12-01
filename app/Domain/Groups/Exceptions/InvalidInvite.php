@@ -21,9 +21,4 @@ final class InvalidInvite extends DomainException implements DomainRuleViolation
     {
         return new self("Member {$memberNo} is suspended. Lift the suspension instead of inviting them again.");
     }
-
-    public static function emailTaken(): self
-    {
-        return new self('That email address belongs to another account. Leave it out, or use the phone number that account has.');
-    }
 }

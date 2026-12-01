@@ -21,7 +21,9 @@ final class InviteMemberRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:32', new ValidPhoneNumber],
-            'email' => ['nullable', 'email', 'max:255'],
+            // Officials invite by phone only; a person sets their own email (see InviteMember). Refused, not ignored,
+            // so a client that sends one finds out.
+            'email' => ['prohibited'],
             'role' => ['sometimes', Rule::enum(MembershipRole::class)],
         ];
     }
@@ -34,13 +36,6 @@ final class InviteMemberRequest extends FormRequest
     public function phone(): PhoneNumber
     {
         return PhoneNumber::parse($this->string('phone')->toString());
-    }
-
-    public function email(): ?string
-    {
-        $email = $this->string('email')->trim()->lower()->toString();
-
-        return $email === '' ? null : $email;
     }
 
     public function role(): MembershipRole

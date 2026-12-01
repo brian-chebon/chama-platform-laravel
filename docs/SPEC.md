@@ -46,7 +46,8 @@ Each group carries these settings:
   tenant table has `group_id` and an index that leads with it.
 - **Groups and people:**
   - `groups`
-  - `users`: a global person, with phone in E.164 (unique), nullable email, locale and password.
+  - `users`: a global person, with phone in E.164 (unique), nullable email, locale and nullable password. Officials
+    invite by phone only; a person sets their own email, because password reset trusts it.
   - `memberships`: `group_id`, `user_id`, `member_no`, status (invited|active|suspended|exited), `joined_at`.
 - **Ledger:**
   - `accounts`: a chart per group (§4).
@@ -270,9 +271,9 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 - **Sign-in:** `POST auth/otp/request {phone}` always answers 202 for a well-formed number. `POST auth/otp/verify
   {phone, code, device_name, platform?}` answers `{token, token_type: "Bearer", expires_at, abilities, user}`; a wrong,
   expired or used code is a 422 on `code`. Phones are accepted as `0712 345 678`, `712345678`, `254…` or `+254…`.
-- **Invites:** an official sends `{name, phone, email?, role?}`; only the chairperson may invite straight into an
-  official role. A new number creates a user with no password and no email unless given; an existing user keeps their
-  own name and email. The membership is `invited` with the next member number and becomes `active` (with `joined_at`)
+- **Invites:** an official sends `{name, phone, role?}`; only the chairperson may invite straight into an official
+  role. An `email` field is refused: the email is a login identity (password reset trusts it), so only the person sets
+  their own. A new number creates a user with no password and no email; an existing user keeps their own name. The membership is `invited` with the next member number and becomes `active` (with `joined_at`)
   on accept; decline makes it `exited`, so the number is never reused. Someone who exited is invited back under their
   old number; a suspended member can't be. The invitee gets a text; officials may send 30 invites an hour.
 - **Devices:** each app sign-in is one Sanctum token plus a `devices` row. `GET devices` lists the person's unexpired

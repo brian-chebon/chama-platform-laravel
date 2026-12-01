@@ -17,8 +17,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * An official adds a person to the current group by phone number (SPEC §1, §3).
  *
- * - A person is one user across all groups, found by phone. A new number creates a user with no password; they sign
- *   in to the app with a code. An existing user keeps their own name and email.
+ * - A person is one user across all groups, found by phone. A new number creates a user with no password and no
+ *   email; they sign in to the app with a code. An existing user keeps their own name.
+ * - Officials invite by phone only. The email is a login identity (password reset trusts it), so only the person
+ *   sets their own email, from their own session; an inviter who could set it could take over the account.
  * - The membership starts as `invited`, with the next member number, and becomes `active` when they accept.
  * - Someone who left (exited) is invited back under their old member number, because numbers are never reused.
  * - They get a text saying who added them and how to sign in.
@@ -37,13 +39,12 @@ final readonly class InviteMember
         Membership $inviter,
         string $name,
         PhoneNumber $phone,
-        ?string $email = null,
         MembershipRole $role = MembershipRole::Member,
     ): Membership {
         $group = $this->currentGroup->get();
 
-        $membership = DB::transaction(function () use ($group, $name, $phone, $email, $role): Membership {
-            $user = User::query()->where('phone', $phone->e164)->first() ?? $this->createUser($name, $phone, $email, $group->locale);
+        $membership = DB::transaction(function () use ($group, $name, $phone, $role): Membership {
+            $user = User::query()->where('phone', $phone->e164)->first() ?? $this->createUser($name, $phone, $group->locale);
 
             $existing = Membership::query()->where('user_id', $user->getKey())->first();
 
@@ -77,16 +78,11 @@ final readonly class InviteMember
         return $membership;
     }
 
-    private function createUser(string $name, PhoneNumber $phone, ?string $email, string $locale): User
+    private function createUser(string $name, PhoneNumber $phone, string $locale): User
     {
-        if ($email !== null && User::query()->where('email', $email)->exists()) {
-            throw InvalidInvite::emailTaken();
-        }
-
         return User::query()->create([
             'name' => $name,
             'phone' => $phone->e164,
-            'email' => $email,
             'locale' => $locale,
         ]);
     }

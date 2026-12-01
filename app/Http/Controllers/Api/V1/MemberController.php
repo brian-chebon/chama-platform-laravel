@@ -10,9 +10,9 @@ use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\InviteMemberRequest;
+use App\Http\Requests\Api\V1\MemberIndexRequest;
 use App\Http\Resources\V1\MemberResource;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 
@@ -21,17 +21,16 @@ final class MemberController extends Controller
     /**
      * GET /api/v1/groups/{group}/members?status=, ordered by member number, cursor-paginated.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(MemberIndexRequest $request): AnonymousResourceCollection
     {
-        $perPage = max(1, min(100, $request->integer('per_page', 50)));
-        $status = $request->enum('status', MembershipStatus::class);
+        $status = $request->status();
 
         $members = Membership::query()
             ->with('user')
             ->when($status, fn ($query, MembershipStatus $status) => $query->where('status', $status))
             ->orderBy('member_no')
             ->orderBy('id')
-            ->cursorPaginate($perPage)
+            ->cursorPaginate($request->perPage())
             ->withQueryString();
 
         return MemberResource::collection($members);
@@ -49,7 +48,6 @@ final class MemberController extends Controller
             $currentGroup->membership(),
             $request->name(),
             $request->phone(),
-            $request->email(),
             $request->role(),
         );
 

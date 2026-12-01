@@ -68,30 +68,23 @@ describe('inviting', function (): void {
         User::factory()->create(['name' => 'Their Own Name', 'email' => 'own@example.com', 'phone' => '+254700000031']);
         Sanctum::actingAs($this->chair->user);
 
-        ($this->invite)(['name' => 'What The Official Typed', 'phone' => '+254700000031', 'email' => 'other@example.com'])
+        ($this->invite)(['name' => 'What The Official Typed', 'phone' => '+254700000031'])
             ->assertCreated()
             ->assertJsonPath('data.name', 'Their Own Name');
 
         expect(User::query()->where('phone', '+254700000031')->sole()->email)->toBe('own@example.com');
     });
 
-    it('stores an email given for a new person', function (): void {
+    it('never lets an official set someone\'s email, which would let them reset the password', function (): void {
         Sanctum::actingAs($this->chair->user);
 
-        ($this->invite)(['name' => 'Akinyi Test', 'phone' => '+254700000030', 'email' => ' Akinyi@Example.com '])->assertCreated();
-
-        expect(User::query()->where('phone', '+254700000030')->sole()->email)->toBe('akinyi@example.com');
-    });
-
-    it('refuses an email that belongs to another account', function (): void {
-        User::factory()->create(['email' => 'taken@example.com']);
-        Sanctum::actingAs($this->chair->user);
-
-        ($this->invite)(['name' => 'Akinyi Test', 'phone' => '+254700000030', 'email' => 'taken@example.com'])
+        ($this->invite)(['name' => 'Akinyi Test', 'phone' => '+254700000030', 'email' => 'official@example.com'])
             ->assertUnprocessable()
-            ->assertJsonPath('code', 'domain_rule');
+            ->assertJsonPath('code', 'validation_failed')
+            ->assertJsonStructure(['errors' => ['email']]);
 
-        expect(User::query()->where('phone', '+254700000030')->exists())->toBeFalse();
+        expect(User::query()->where('phone', '+254700000030')->exists())->toBeFalse()
+            ->and(User::query()->where('email', 'official@example.com')->exists())->toBeFalse();
     });
 
     it('does not let ordinary members invite', function (): void {
@@ -150,9 +143,9 @@ describe('inviting', function (): void {
     it('validates the invite', function (): void {
         Sanctum::actingAs($this->chair->user);
 
-        ($this->invite)(['phone' => 'not a phone', 'email' => 'nope', 'role' => 'king'])
+        ($this->invite)(['phone' => 'not a phone', 'role' => 'king'])
             ->assertUnprocessable()
-            ->assertJsonStructure(['errors' => ['name', 'phone', 'email', 'role']]);
+            ->assertJsonStructure(['errors' => ['name', 'phone', 'role']]);
     });
 
     it('limits invites per official', function (): void {
@@ -161,6 +154,14 @@ describe('inviting', function (): void {
 
         ($this->invite)(['name' => 'One', 'phone' => '+254700000030'])->assertCreated();
         ($this->invite)(['name' => 'Two', 'phone' => '+254700000031'])->assertTooManyRequests();
+    });
+
+    it('refuses an unknown status filter', function (): void {
+        Sanctum::actingAs($this->chair->user);
+
+        $this->getJson("/api/v1/groups/{$this->group->id}/members?status=pending")
+            ->assertUnprocessable()
+            ->assertJsonStructure(['errors' => ['status']]);
     });
 
     it('lists pending invites with a status filter', function (): void {
