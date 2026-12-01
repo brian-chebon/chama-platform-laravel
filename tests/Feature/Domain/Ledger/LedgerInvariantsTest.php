@@ -16,26 +16,26 @@ uses(InteractsWithGroups::class);
 /**
  * Generated postings from SPEC §4's posting table, with a fixed seed so a failure can be replayed.
  */
-it('keeps every invariant over hundreds of generated postings', function (int $seed) {
+it('keeps every invariant over hundreds of generated postings', function (int $seed): void {
     mt_srand($seed);
     $this->actingInGroup($this->createGroupWithChart());
-    $ledger = app(LedgerService::class);
+    $ledger = resolve(LedgerService::class);
     $members = collect(range(1, 6))->map(fn () => $this->createMember());
     $amount = fn (): Money => Money::ofMinor(mt_rand(1, 5_000_000));
     $member = fn (): Membership => $members[mt_rand(0, $members->count() - 1)];
     $cashAccount = fn (): AccountCode => mt_rand(0, 1) === 0 ? AccountCode::MpesaPaybill : AccountCode::CashWithTreasurer;
 
     $generators = [
-        fn () => [EntryType::Contribution, [
+        fn (): array => [EntryType::Contribution, [
             LineData::debit($cashAccount(), $a = $amount()), LineData::credit(AccountCode::MemberSavings, $a, $member()),
         ]],
-        fn () => [EntryType::FineCharged, [
+        fn (): array => [EntryType::FineCharged, [
             LineData::debit(AccountCode::FinesReceivable, $a = $amount(), $member()), LineData::credit(AccountCode::FinesIncome, $a),
         ]],
-        fn () => [EntryType::LoanDisbursed, [
+        fn (): array => [EntryType::LoanDisbursed, [
             LineData::debit(AccountCode::LoansReceivable, $a = $amount(), $member()), LineData::credit($cashAccount(), $a),
         ]],
-        function () use ($amount, $member) {
+        function () use ($amount, $member): array {
             // A repayment split three ways, as the allocation order in SPEC §7 produces.
             [$penalty, $interest, $principal] = [$amount(), $amount(), $amount()];
             $m = $member();
@@ -47,13 +47,13 @@ it('keeps every invariant over hundreds of generated postings', function (int $s
                 LineData::credit(AccountCode::LoansReceivable, $principal, $m),
             ]];
         },
-        fn () => [EntryType::MerryGoRoundPayout, [
+        fn (): array => [EntryType::MerryGoRoundPayout, [
             LineData::debit(AccountCode::MerryGoRoundPot, $a = $amount(), $member()), LineData::credit($cashAccount(), $a),
         ]],
-        fn () => [EntryType::MpesaCharges, [
+        fn (): array => [EntryType::MpesaCharges, [
             LineData::debit(AccountCode::MpesaCharges, $a = Money::ofMinor(mt_rand(100, 10_000))), LineData::credit(AccountCode::MpesaPaybill, $a),
         ]],
-        fn () => [EntryType::UnmatchedReceipt, [
+        fn (): array => [EntryType::UnmatchedReceipt, [
             LineData::debit(AccountCode::MpesaPaybill, $a = $amount()), LineData::credit(AccountCode::UnallocatedReceipts, $a),
         ]],
     ];
@@ -73,7 +73,7 @@ it('keeps every invariant over hundreds of generated postings', function (int $s
         }
     }
 
-    $verifier = app(LedgerVerifier::class);
+    $verifier = resolve(LedgerVerifier::class);
 
     expect($verifier->unbalancedEntries())->toBe([])
         ->and($verifier->trialBalanceMinor())->toBe(0)
@@ -84,7 +84,7 @@ it('keeps every invariant over hundreds of generated postings', function (int $s
     expect($sumOfMembers)->toBe($ledger->balance(AccountCode::MemberSavings)->minor);
 
     // Every entry balances on its own.
-    JournalEntry::query()->with('lines')->each(function (JournalEntry $entry) {
+    JournalEntry::query()->with('lines')->each(function (JournalEntry $entry): void {
         expect($entry->lines->sum('debit_minor'))->toBe($entry->lines->sum('credit_minor'));
     });
 })->with([7, 42, 2026]);

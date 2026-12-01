@@ -10,6 +10,7 @@ use App\Domain\Groups\Tenancy\BelongsToGroup;
 use App\Models\User;
 use Database\Factories\Domain\MembershipFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -74,7 +75,8 @@ class Membership extends Model
     /**
      * @param  Builder<self>  $query
      */
-    public function scopeActive(Builder $query): void
+    #[Scope]
+    protected function active(Builder $query): void
     {
         $query->where('status', MembershipStatus::Active);
     }
@@ -82,7 +84,8 @@ class Membership extends Model
     /**
      * @param  Builder<self>  $query
      */
-    public function scopeOfficials(Builder $query): void
+    #[Scope]
+    protected function officials(Builder $query): void
     {
         $query->whereIn('role', [MembershipRole::Treasurer, MembershipRole::Secretary, MembershipRole::Chairperson]);
     }

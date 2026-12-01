@@ -13,7 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('accounts', function (Blueprint $table) {
+        Schema::create('accounts', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('group_id')->constrained()->cascadeOnDelete();
             $table->string('code', 8);
@@ -25,7 +25,7 @@ return new class extends Migration
             $table->unique(['group_id', 'code']);
         });
 
-        Schema::create('journal_entries', function (Blueprint $table) {
+        Schema::create('journal_entries', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('group_id')->constrained()->restrictOnDelete();
             $table->timestamp('posted_at');
@@ -46,11 +46,11 @@ return new class extends Migration
         });
 
         // A separate step: PostgreSQL needs the primary key in place before a self-referencing foreign key.
-        Schema::table('journal_entries', function (Blueprint $table) {
+        Schema::table('journal_entries', function (Blueprint $table): void {
             $table->foreign('reversal_of_id')->references('id')->on('journal_entries')->restrictOnDelete();
         });
 
-        Schema::create('journal_lines', function (Blueprint $table) {
+        Schema::create('journal_lines', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('group_id')->constrained()->restrictOnDelete();
             $table->foreignUlid('journal_entry_id')->constrained()->restrictOnDelete();
@@ -71,7 +71,7 @@ return new class extends Migration
             )');
         }
 
-        Schema::create('balances', function (Blueprint $table) {
+        Schema::create('balances', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('group_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('account_id')->constrained()->cascadeOnDelete();

@@ -5,9 +5,9 @@ use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Models\User;
 
-it('keeps the account of a group member, whose ledger lines must stay', function () {
+it('keeps the account of a group member, whose ledger lines must stay', function (): void {
     $user = User::factory()->create();
-    app(CurrentGroup::class)->run(Group::factory()->create(), fn () => Membership::factory()->for($user)->create());
+    resolve(CurrentGroup::class)->run(Group::factory()->create(), fn () => Membership::factory()->for($user)->create());
 
     $this->actingAs($user)
         ->from(route('profile.edit'))
@@ -18,7 +18,7 @@ it('keeps the account of a group member, whose ledger lines must stay', function
     expect($user->fresh())->not->toBeNull();
 });
 
-it('still deletes the account of someone in no group', function () {
+it('still deletes the account of someone in no group', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)

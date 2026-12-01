@@ -28,7 +28,7 @@ trait BelongsToGroup
         static::addGlobalScope(new GroupScope);
 
         static::creating(function (Model $model): void {
-            $current = app(CurrentGroup::class)->id();
+            $current = resolve(CurrentGroup::class)->id();
             $groupId = $model->getAttribute('group_id');
 
             if ($groupId === null) {

@@ -50,7 +50,7 @@ final class LedgerVerifier
     public function drift(): array
     {
         $expected = $this->expectedBalances();
-        $actual = Balance::query()->get()->mapWithKeys(fn (Balance $b) => [
+        $actual = Balance::query()->get()->mapWithKeys(fn (Balance $b): array => [
             $b->account_id.'|'.$b->member_key => $b->balance_minor,
         ])->all();
 
@@ -110,7 +110,7 @@ final class LedgerVerifier
             ->groupBy('account_id', 'member_id')
             ->toBase()
             ->get()
-            ->mapWithKeys(fn (object $row) => [
+            ->mapWithKeys(fn (object $row): array => [
                 $row->account_id.'|'.($row->member_id ?? '') => (int) $row->net,
             ])
             ->all();

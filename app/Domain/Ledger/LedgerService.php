@@ -42,7 +42,7 @@ final readonly class LedgerService
     public function post(EntryData $data): JournalEntry
     {
         $group = $this->currentGroup->get();
-        $total = $this->checkShape($data);
+        $this->checkShape($data);
 
         return DB::transaction(function () use ($data, $group): JournalEntry {
             // One posting at a time per group, so balance rows and idempotency checks can't race.
@@ -145,7 +145,7 @@ final readonly class LedgerService
     {
         $query = Balance::query()->whereHas('account', fn ($q) => $q->where('code', $code->value));
 
-        if ($member !== null) {
+        if ($member instanceof Membership) {
             $query->where('member_id', $member->getKey());
         }
 
@@ -158,7 +158,7 @@ final readonly class LedgerService
     private function fingerprint(JournalEntry $entry): string
     {
         $lines = $entry->lines
-            ->map(fn (JournalLine $l) => "{$l->account->code}|{$l->member_id}|{$l->debit_minor}|{$l->credit_minor}")
+            ->map(fn (JournalLine $l): string => "{$l->account->code}|{$l->member_id}|{$l->debit_minor}|{$l->credit_minor}")
             ->sort()
             ->values()
             ->all();
@@ -169,7 +169,7 @@ final readonly class LedgerService
     private function fingerprintOf(EntryData $data): string
     {
         $lines = array_map(
-            fn (LineData $l) => "{$l->account->value}|{$l->memberId}|{$l->debitMinor}|{$l->creditMinor}",
+            fn (LineData $l): string => "{$l->account->value}|{$l->memberId}|{$l->debitMinor}|{$l->creditMinor}",
             $data->lines,
         );
         sort($lines);
@@ -219,7 +219,7 @@ final readonly class LedgerService
         /** @var Collection<string, Account> $accounts */
         $accounts = Account::query()->whereIn('code', $codes)->get()->keyBy('code');
 
-        $memberIds = array_values(array_unique(array_filter(array_map(fn (LineData $line) => $line->memberId, $data->lines))));
+        $memberIds = array_values(array_unique(array_filter(array_map(fn (LineData $line): ?string => $line->memberId, $data->lines))));
         $knownMembers = Membership::query()->whereKey($memberIds)->pluck('id')->all();
 
         foreach ($data->lines as $line) {

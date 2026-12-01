@@ -25,7 +25,7 @@ class MembershipFactory extends Factory
     public function definition(): array
     {
         return [
-            'group_id' => fn () => app(CurrentGroup::class)->id() ?? Group::factory(),
+            'group_id' => fn () => resolve(CurrentGroup::class)->id() ?? Group::factory(),
             'user_id' => User::factory(),
             'member_no' => fake()->unique()->numerify('####'),
             'role' => MembershipRole::Member,
