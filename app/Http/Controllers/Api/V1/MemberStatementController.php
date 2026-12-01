@@ -25,10 +25,10 @@ final class MemberStatementController extends Controller
     ): JsonResponse {
         Gate::authorize('viewStatement', $member);
 
-        $timezone = $currentGroup->get()->timezone;
+        [$from, $to] = $request->period($currentGroup->get()->timezone);
 
         return response()->json([
-            'data' => $statements->build($member, $request->from($timezone), $request->to($timezone)),
+            'data' => $statements->build($member, $from, $to),
         ]);
     }
 }

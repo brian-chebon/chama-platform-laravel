@@ -4,10 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Domain\Groups\Tenancy\CurrentGroup;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
+/**
+ * The period of a member statement. Both ends are optional:
+ *
+ * - `to` defaults to today, in the group's timezone;
+ * - `from` defaults to 1 January of the year `to` falls in, so `?to=2025-06-30` alone is the first half of 2025.
+ *
+ * The period is checked after the defaults are filled in, so a lone `from` after today is refused instead of
+ * producing an empty statement.
+ */
 final class StatementRequest extends FormRequest
 {
     /**
@@ -17,23 +29,49 @@ final class StatementRequest extends FormRequest
     {
         return [
             'from' => ['sometimes', 'date_format:Y-m-d'],
-            'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'to' => ['sometimes', 'date_format:Y-m-d'],
             // PDF statements arrive with the PDF task; until then JSON is the only format.
             'format' => ['sometimes', 'in:json'],
         ];
     }
 
-    public function from(string $timezone): CarbonImmutable
+    /**
+     * @return list<Closure(Validator): void>
+     */
+    public function after(): array
     {
-        $from = $this->validated('from');
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
 
-        return is_string($from) ? CarbonImmutable::parse($from, $timezone) : CarbonImmutable::now($timezone)->startOfYear();
+                $timezone = resolve(CurrentGroup::class)->get()->timezone;
+                [$from, $to] = $this->resolvePeriod($timezone, $this->input('from'), $this->input('to'));
+
+                if ($from->greaterThan($to)) {
+                    $validator->errors()->add('to', 'The statement must end on or after the day it starts.');
+                }
+            },
+        ];
     }
 
-    public function to(string $timezone): CarbonImmutable
+    /**
+     * @return array{CarbonImmutable, CarbonImmutable}
+     */
+    public function period(string $timezone): array
     {
-        $to = $this->validated('to');
+        return $this->resolvePeriod($timezone, $this->validated('from'), $this->validated('to'));
+    }
 
-        return is_string($to) ? CarbonImmutable::parse($to, $timezone) : CarbonImmutable::now($timezone)->startOfDay();
+    /**
+     * @return array{CarbonImmutable, CarbonImmutable}
+     */
+    private function resolvePeriod(string $timezone, mixed $from, mixed $to): array
+    {
+        $end = is_string($to) ? CarbonImmutable::parse($to, $timezone) : CarbonImmutable::now($timezone)->startOfDay();
+        $start = is_string($from) ? CarbonImmutable::parse($from, $timezone) : $end->startOfYear();
+
+        return [$start, $end];
     }
 }
