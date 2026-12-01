@@ -18,3 +18,4 @@ Each record is short:
 | [0003](0003-money-as-integer-cents.md) | Money as integer cents | accepted |
 | [0004](0004-double-entry-ledger-cash-basis.md) | Double-entry ledger, with interest recognised on a cash basis | accepted |
 | [0005](0005-vite-plus-front-end-toolchain.md) | Front-end checks with Vite+ instead of ESLint and Prettier | accepted |
+| [0006](0006-roles-as-a-membership-column.md) | Roles as a column on memberships, not spatie/laravel-permission | accepted |

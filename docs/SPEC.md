@@ -233,7 +233,8 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
   - Phone + OTP gives a Sanctum token per device, with abilities derived from the user's roles (`read`, `pay`,
     `treasurer`, `secretary`, `chair`).
   - Tokens expire after 30 days and are revoked on logout. Users can list and revoke devices.
-- **Policies and roles:** a policy per model; spatie/laravel-permission in teams mode, where team = group.
+- **Policies and roles:** a policy per model. Each membership has one role (member, treasurer, secretary or
+  chairperson) in a `role` column; the last three are officials (ADR 0006).
 - **Super-admin:** a separate flag, with Filament access gated by policy. Impersonation is audited and shows a banner.
 
 ## 13. REST API v1 (consumed by the Flutter app)

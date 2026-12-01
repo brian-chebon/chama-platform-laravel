@@ -40,7 +40,8 @@ installed Laravel before adding anything.
   - Pulse.
 - **Admin:** Filament (Livewire), mounted at `/admin`.
 - **Packages:**
-  - spatie/laravel-permission (teams = groups), spatie/laravel-activitylog, spatie/laravel-backup.
+  - spatie/laravel-activitylog, spatie/laravel-backup. Roles are a column on memberships, not spatie/permission
+    (ADR 0006).
   - brick/money (or a small Money value object), propaganistas/laravel-phone.
   - Scribe (OpenAPI 3.0 + Postman).
   - laravel-pdf or dompdf for statements; Laravel Excel or spatie/simple-excel for imports and exports.

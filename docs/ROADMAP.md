@@ -6,6 +6,8 @@ Section references (§) point to `docs/SPEC.md`.
 ## Phase 0: setup (before feature code)
 
 - [ ] Tools installed and verified (`docs/SETUP.md` §1).
+  - 2026-12-01: PHP 8.4 (php.new), Composer, Docker, Node 22 and Git signing are done. Terraform, the AWS CLI,
+    cloudflared, the Stripe CLI, k6 and uv are installed when their phase starts.
 - [x] Open decisions confirmed with Brian: product name, hosting, licence. See the private brief.
   - 2026-12-01: licence MIT. Product name and hosting deferred to Phase 1 (the name stays "Chama Platform").
 - [x] Scaffold Laravel with the official **React starter kit**.
@@ -41,7 +43,7 @@ Section references (§) point to `docs/SPEC.md`.
 
 - [ ] Domain folders `app/Domain/*`. Groups table, `BelongsToGroup` trait, `CurrentGroup` resolver, and an arch test
   plus cross-tenant feature tests (§3, CLAUDE.md rule 1).
-- [ ] Users, memberships and invites (SMS/email link). Roles via spatie/permission teams. Policies (§1, §12).
+- [ ] Users, memberships and invites (SMS/email link). Roles as a membership column (ADR 0006). Policies (§1, §12).
 - [ ] Web auth from the starter kit, with 2FA enforced for officials. API OTP login (fake SMS driver), Sanctum device
   tokens with abilities, and device management (§12).
 - [ ] Money value object. Ledger:
