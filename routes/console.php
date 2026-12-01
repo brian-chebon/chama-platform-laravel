@@ -17,3 +17,7 @@ Schedule::command('ledger:verify')->dailyAt('03:30')->timezone('Africa/Nairobi')
 // before ledger:verify so the check never meets a half-built database.
 Schedule::command('demo:reset', ['--force'])->dailyAt('03:00')->timezone('Africa/Nairobi')
     ->when(fn (): bool => resolve(DemoMode::class)->enabled());
+
+// Housekeeping after the ledger check: expired app tokens and old sign-in codes.
+Schedule::command('sanctum:prune-expired --hours=24')->dailyAt('04:00')->timezone('Africa/Nairobi');
+Schedule::command('model:prune')->dailyAt('04:15')->timezone('Africa/Nairobi');

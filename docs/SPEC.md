@@ -222,8 +222,13 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 - **Channels:** database, mail (Mailpit in dev, SES in production), SMS via Africa's Talking (sandbox username
   `sandbox`), and FCM push (HTTP v1 through a Firebase service account). Each user picks per type.
 - **Templates:** in `lang/en` and `lang/sw`. Every send is queued and rate-limited.
-- **OTP:** 6 digits, stored hashed, valid 5 minutes, at most 5 attempts.
-  - Limit: 3 sends per phone per 10 minutes.
+- **OTP:** 6 digits, stored as an HMAC-SHA256 (keyed with the app key, bound to the phone), valid 5 minutes, at most 5
+  attempts; then the code is burnt. A new code replaces the previous one, and each code works once.
+  - Limit: 3 sends per phone per 10 minutes, plus 10 requests/min per IP on the `auth/otp/*` routes.
+  - Unknown numbers get the same answers and the same limits as known ones, so the API never reveals who is
+    registered. People join through their group (an official adds or invites them); there is no self sign-up.
+  - Drivers (`SMS_DRIVER`): `africastalking` (plain HTTP, no SDK), `log` for development and `array` for tests.
+    Production refuses the last two. Texts go through an encrypted queued job, because they can hold a code.
   - The SMS must contain the code (4–10 characters, at least one digit) and come from a sender that isn't in the
     user's contacts, so the app's Android SMS User Consent autofill works. That API needs no app hash.
 
@@ -248,12 +253,19 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
   checks for an active membership (404 otherwise) and sets the current group before route-model binding, so records
   from another group are a 404 too. Only `me`, `groups`, `auth/*` and `devices` sit outside.
 - Errors use RFC 9457 (formerly 7807) `application/problem+json`, with a machine-readable `code` member
-  (`validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `rate_limited`, `domain_rule`, `server_error`).
-  Validation problems carry `errors`.
+  (`validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `method_not_allowed`, `rate_limited`,
+  `domain_rule`, `http_error` for any other 4xx, `server_error`). Validation problems carry `errors`; `rate_limited`
+  comes with `Retry-After`.
 - An `Idempotency-Key` header is required on payment initiation and sync push.
 - Rate limits:
-  - 60 requests/min per token;
+  - 60 requests/min per signed-in person;
   - OTP limits as in §11.
+- **Sign-in:** `POST auth/otp/request {phone}` always answers 202 for a well-formed number. `POST auth/otp/verify
+  {phone, code, device_name, platform?}` answers `{token, token_type: "Bearer", expires_at, abilities, user}`; a wrong,
+  expired or used code is a 422 on `code`. Phones are accepted as `0712 345 678`, `712345678`, `254…` or `+254…`.
+- **Devices:** each app sign-in is one Sanctum token plus a `devices` row. `GET devices` lists the person's unexpired
+  tokens (`current` marks the caller); `DELETE devices/{id}` revokes one (someone else's is a 404); `POST devices
+  {fcm_token, platform}` registers the caller's device for push, moving the FCM token off any older sign-in.
 - Docs: Scribe generates OpenAPI 3.0 and a Postman collection, published at `/docs`. The spec file is committed so the
   app can follow it.
 
@@ -274,7 +286,9 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 
 ## 14. Offline sync contract
 
-**Push.** The app sends `POST /api/v1/sync/push` with
+Sync is per group, so both endpoints are nested like the rest of the API (§13).
+
+**Push.** The app sends `POST /api/v1/groups/{group}/sync/push` with
 `{ mutations: [{ id (ULID), idempotency_key, type, payload, recorded_at }] }`. The server:
 - applies the mutations in `recorded_at` order;
 - returns a result for each one: `applied`, `duplicate` (same key seen before, with the original result) or
@@ -291,7 +305,7 @@ Anything that needs two officials (loans, payouts, waivers, allocations) is onli
 - Cash contributions only add, so they never conflict.
 - Attendance and drafts are last-writer-wins on the server timestamp, and the result is reported back.
 
-**Pull.** `GET /api/v1/sync/pull?cursor=` returns changed read models plus tombstones and the next cursor. Tombstones are
+**Pull.** `GET /api/v1/groups/{group}/sync/pull?cursor=` returns changed read models plus tombstones and the next cursor. Tombstones are
 kept for 90 days.
 
 ## 15. Real-time (Laravel Reverb)

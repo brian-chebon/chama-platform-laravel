@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\Auth\LogoutController;
+use App\Http\Controllers\Api\V1\Auth\RequestOtpController;
+use App\Http\Controllers\Api\V1\Auth\VerifyOtpController;
 use App\Http\Controllers\Api\V1\ContributionController;
+use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MemberController;
@@ -15,8 +19,20 @@ use Illuminate\Support\Facades\Route;
 | binding, so {member} and other tenant records resolve inside that group.
 */
 
+// Sign-in: per-IP limits here, per-phone limits in OtpBroker (SPEC §11).
+Route::prefix('v1/auth/otp')->name('api.v1.auth.otp.')->middleware('throttle:otp')->group(function (): void {
+    Route::post('request', RequestOtpController::class)->name('request');
+    Route::post('verify', VerifyOtpController::class)->name('verify');
+});
+
 Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
+    Route::post('auth/logout', LogoutController::class)->name('auth.logout');
     Route::get('me', MeController::class)->name('me');
+
+    Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
+    Route::post('devices', [DeviceController::class, 'store'])->name('devices.store');
+    Route::delete('devices/{token}', [DeviceController::class, 'destroy'])->whereNumber('token')->name('devices.destroy');
+
     Route::get('groups', [GroupController::class, 'index'])->name('groups.index');
 
     Route::prefix('groups/{group}')->middleware('group')->name('groups.')->group(function (): void {
