@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\V1\Auth\VerifyOtpController;
 use App\Http\Controllers\Api\V1\ContributionController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\GroupController;
+use App\Http\Controllers\Api\V1\Invites\AcceptInviteController;
+use App\Http\Controllers\Api\V1\Invites\DeclineInviteController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\MemberStatementController;
@@ -33,11 +35,16 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
     Route::post('devices', [DeviceController::class, 'store'])->name('devices.store');
     Route::delete('devices/{token}', [DeviceController::class, 'destroy'])->whereNumber('token')->name('devices.destroy');
 
+    // Invites are answered before the person is an active member, so they sit outside groups/{group}.
+    Route::post('invites/{invite}/accept', AcceptInviteController::class)->whereUlid('invite')->name('invites.accept');
+    Route::post('invites/{invite}/decline', DeclineInviteController::class)->whereUlid('invite')->name('invites.decline');
+
     Route::get('groups', [GroupController::class, 'index'])->name('groups.index');
 
     Route::prefix('groups/{group}')->middleware('group')->name('groups.')->group(function (): void {
         Route::get('/', [GroupController::class, 'show'])->name('show');
         Route::get('members', [MemberController::class, 'index'])->name('members.index');
+        Route::post('members', [MemberController::class, 'store'])->middleware('throttle:invites')->name('members.store');
         Route::get('members/{member}', [MemberController::class, 'show'])->name('members.show');
         Route::get('members/{member}/statement', MemberStatementController::class)->name('members.statement');
         Route::get('contributions', [ContributionController::class, 'index'])->name('contributions.index');

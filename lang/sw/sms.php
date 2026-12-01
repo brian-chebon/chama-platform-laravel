@@ -7,4 +7,5 @@ declare(strict_types=1);
 
 return [
     'otp' => 'Msimbo wako wa :app ni :code. Utaisha baada ya dakika :minutes. Usimpe mtu yeyote, hata kiongozi.',
+    'invite' => ':inviter amekuongeza kwenye :group katika :app kama mwanachama nambari :member_no. Pakua programu au fungua :url na uingie kwa nambari hii ya simu.',
 ];

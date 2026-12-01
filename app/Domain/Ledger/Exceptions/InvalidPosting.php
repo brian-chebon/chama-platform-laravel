@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Ledger\Exceptions;
 
+use App\Domain\Shared\DomainRuleViolation;
 use DomainException;
 
 /**
  * A posting that would break the ledger's rules. Nothing is written when this is thrown.
  */
-final class InvalidPosting extends DomainException
+final class InvalidPosting extends DomainException implements DomainRuleViolation
 {
     public static function tooFewLines(): self
     {

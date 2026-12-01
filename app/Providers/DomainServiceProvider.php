@@ -59,6 +59,10 @@ class DomainServiceProvider extends ServiceProvider
         // Sign-in endpoints, before there is a user: per IP. The per-phone limits live in OtpBroker.
         RateLimiter::for('otp', fn (Request $request): Limit => Limit::perMinute(10)->by((string) $request->ip()));
 
+        // Every invite sends a text, which costs money and could be used to pester someone: 30 an hour per official.
+        RateLimiter::for('invites', fn (Request $request): Limit => Limit::perHour(30)
+            ->by((string) $request->user()?->getAuthIdentifier()));
+
         if ($this->app->runningInConsole()) {
             $this->commands([
                 GeneratePeriodsCommand::class,
