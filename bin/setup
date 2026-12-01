@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# One-command local setup. Needs only Docker: PHP, Composer, Node and the databases all run in containers (Sail).
+#
+#   bin/setup
+#
+# Installs the dependencies, starts the containers, migrates the database, seeds the fictional demo groups if the
+# database has none, and builds the front end. Safe to run again: it never wipes data (`sail artisan demo:reset` does).
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+say() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
+
+if ! docker info >/dev/null 2>&1; then
+    echo "Docker isn't running (or this user can't use it). Start Docker and try again." >&2
+    exit 1
+fi
+
+if [ ! -f .env ]; then
+    say "Creating .env from .env.example"
+    cp .env.example .env
+fi
+
+if [ ! -x vendor/bin/sail ]; then
+    # Composer in a throwaway container, as the Sail docs suggest, so the host needs no PHP.
+    say "Installing PHP dependencies"
+    docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/var/www/html" -w /var/www/html \
+        laravelsail/php84-composer:latest composer install --no-interaction --ignore-platform-reqs
+fi
+
+sail() { ./vendor/bin/sail "$@"; }
+
+say "Starting the containers (app, MySQL, PostgreSQL, Redis, Mailpit)"
+sail up -d
+
+say "Waiting for MySQL"
+for attempt in $(seq 1 60); do
+    if sail artisan db:show >/dev/null 2>&1; then
+        break
+    fi
+    if [ "$attempt" -eq 60 ]; then
+        echo "MySQL didn't come up within two minutes. Check 'sail logs mysql'." >&2
+        exit 1
+    fi
+    sleep 2
+done
+
+if ! grep -q '^APP_KEY=base64:' .env; then
+    say "Generating the app key"
+    sail artisan key:generate --no-interaction
+fi
+
+say "Migrating the database"
+sail artisan migrate --no-interaction --force
+
+if [ "$(sail artisan tinker --execute 'echo App\Domain\Groups\Models\Group::query()->count();' 2>/dev/null | tail -n 1)" = "0" ]; then
+    say "Seeding the fictional demo groups (about a minute)"
+    sail artisan db:seed --no-interaction --force
+fi
+
+say "Installing JavaScript dependencies and building the front end"
+sail npm ci --no-audit --no-fund
+sail npm run build
+
+cat <<'DONE'
+
+Ready.
+  App          http://localhost
+  API docs     http://localhost/docs/
+  Mailpit      http://localhost:8025
+
+  Demo logins  demo.treasurer@example.com / password
+               demo.member@example.com    / password
+
+  For hot reload while editing the front end: ./vendor/bin/sail npm run dev
+  To stop: ./vendor/bin/sail down
+DONE

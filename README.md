@@ -1,34 +1,131 @@
 # Chama Platform
 
 [![CI](https://github.com/brian-chebon/chama-platform-laravel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brian-chebon/chama-platform-laravel/actions/workflows/ci.yml)
+[![Images](https://github.com/brian-chebon/chama-platform-laravel/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/brian-chebon/chama-platform-laravel/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A multi-tenant platform for chamas (savings groups), welfare groups and small SACCOs in Kenya. It covers contributions,
-fines, loans and merry-go-round payouts, all recorded on a double-entry ledger, with M-Pesa collection and automatic
-reconciliation.
+A multi-tenant platform for chamas (savings groups), welfare groups and small SACCOs in Kenya. It keeps a group's
+members, contributions and arrears on a double-entry ledger, and gives officials a web app and members a mobile app
+(Flutter, separate repo). M-Pesa collection, loans, fines and merry-go-round payouts come next.
 
-> **Status: in development.** Nothing below is finished until it's ticked in [docs/ROADMAP.md](docs/ROADMAP.md). The
-> live demo link and screenshots will appear here when Phase 1 ships.
+The platform records and reconciles money; it never holds it. Each group collects into its own paybill or till.
 
-## What it will do
+> **Status: Phase 1 (foundations) is nearly done.** There is no public demo yet, because hosting hasn't been chosen.
+> You can run the whole thing locally with one command (below). [docs/ROADMAP.md](docs/ROADMAP.md) tracks every task.
 
-- **Groups and roles.** Each group is a separate tenant, with roles for members, treasurer, secretary and chairperson.
-  Loans and payouts need two officials to approve them.
-- **Ledger.** Contributions, fines, loans (flat or reducing-balance) and merry-go-round payouts are posted to an
-  immutable double-entry ledger. Statements and reports are derived from it.
-- **M-Pesa.** STK Push and paybill (C2B) collection, with duplicate-safe callbacks and nightly reconciliation.
-- **Live updates.** Payments and meetings update in real time over WebSockets. Reminders go out by SMS and push
-  notification, in English and Kiswahili.
-- **API.** A REST API (OpenAPI documented) with offline-sync endpoints for the Flutter app.
-- **AI.** Members can ask questions about their group's constitution and minutes and get answers with citations.
-  Meeting voice notes are transcribed and summarised.
-- **WordPress plugin.** For SACCO websites: a loan calculator and a membership application form.
+| Group home (treasurer) | Contributions and the record-cash form |
+|---|---|
+| ![Group home](docs/images/group-home.png) | ![Contributions](docs/images/contributions.png) |
+| **Members and invites** | **Sign-in, with the demo logins** |
+| ![Members](docs/images/members.png) | ![Sign-in page](docs/images/login.png) |
+
+Every name and amount in these screenshots is fictional demo data.
+
+## What works today
+
+- **Groups and tenancy.** Every group is a tenant. A record from another group is a 404, enforced by a global scope
+  that fails closed and by an architecture test ([ADR 0002](docs/adr/0002-single-database-tenancy.md)).
+- **Members and roles.** Officials invite members by phone. Roles are member, treasurer, secretary and chairperson
+  ([ADR 0006](docs/adr/0006-roles-as-a-membership-column.md)). Officials must turn on two-factor sign-in to use the web app.
+- **Ledger.** Contributions post to an immutable double-entry ledger in integer cents. Mistakes are reversed, never
+  edited. A nightly `ledger:verify` checks every group's books ([ADR 0003](docs/adr/0003-money-as-integer-cents.md),
+  [ADR 0004](docs/adr/0004-double-entry-ledger-cash-basis.md)).
+- **Contributions.** Schedules, periods and arrears. The treasurer records cash on the web or offline in the app, and
+  a double submit or a retried sync counts the money once.
+- **Statements.** Each member's statement as JSON or a PDF, in English or Kiswahili.
+- **Web app.** Inertia + React: group switcher, group home, members, contributions, and an English/Kiswahili switch.
+- **REST API v1** for the app: sign-in with a code by SMS, 30-day device tokens, offline sync (push with idempotency
+  keys, pull with a cursor and tombstones), and RFC 9457 errors. Docs at `/docs`, with the
+  [OpenAPI file](public/docs/openapi.yaml) committed.
+- **Demo.** Four fictional groups with two years of history, rebuilt every night in demo mode
+  ([ADR 0007](docs/adr/0007-demo-is-its-own-deployment.md)).
+- **Delivery.** CI on MySQL and PostgreSQL. Production images (php-fpm and nginx, amd64 and arm64) published to GHCR,
+  and a tag-triggered deploy with a health check and rollback ([deploy/README.md](deploy/README.md)).
+
+**Planned** (see the roadmap): M-Pesa STK Push and paybill with nightly reconciliation, loans (the schedule calculator
+and its test vectors are done), fines, merry-go-round payouts, meetings, notifications and live updates, a back office,
+billing, AI answers with citations, a meeting-transcription worker on AWS, and a WordPress plugin.
+
+## Run it locally
+
+You need Docker and nothing else. PHP, Composer, Node and the databases run in containers ([Sail](https://laravel.com/docs/sail)).
+
+```bash
+git clone https://github.com/brian-chebon/chama-platform-laravel.git
+cd chama-platform-laravel
+bin/setup
+```
+
+Then open http://localhost and sign in as the demo treasurer (`demo.treasurer@example.com`) or a demo member
+(`demo.member@example.com`). The password for both is `password`. The API docs are at http://localhost/docs/ and
+Mailpit at http://localhost:8025.
+
+`bin/setup` is safe to run again. To start the demo data over, run `./vendor/bin/sail artisan demo:reset`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph clients[Clients]
+        web["Web app<br/>Inertia + React"]
+        app["Flutter app<br/>(separate repo)"]
+        wp["WordPress plugin<br/>(planned)"]
+    end
+
+    subgraph vm["One VM, Docker Compose"]
+        nginx["nginx<br/>(web image)"]
+        php["Laravel on php-fpm<br/>(app image)"]
+        jobs["Queue worker + scheduler<br/>(app image)"]
+    end
+
+    mysql[("MySQL 8.4")]
+    redis[("Redis")]
+    sms["Africa's Talking<br/>SMS"]
+    mpesa["M-Pesa Daraja<br/>(planned)"]
+    aws["Transcriber on AWS<br/>S3 → SQS → Lambda (planned)"]
+
+    web -- "session" --> nginx
+    app -- "REST /api/v1<br/>token, offline sync" --> nginx
+    wp -.-> nginx
+    nginx --> php
+    php --> mysql
+    php --> redis
+    jobs --> mysql
+    jobs --> redis
+    jobs -- "sign-in codes, invites" --> sms
+    jobs -.-> mpesa
+    mpesa -. "callbacks" .-> nginx
+    aws -. "signed webhook" .-> nginx
+```
+
+Dashed lines are planned. Inside the app, the code is split by domain under `app/Domain` (Groups, Ledger,
+Contributions, Loans, Statements, Identity, Messaging, Sync, and Shared for the Money type). Every posting goes through `LedgerService::post()`. The
+[ADRs](docs/adr/) record the main decisions and why.
+
+## Development
+
+Everything runs through Sail (`./vendor/bin/sail`, or alias it to `sail`):
+
+| What | Command |
+|---|---|
+| Every check CI runs | `sail composer ci:check` |
+| PHP tests (MySQL) | `sail composer test` |
+| Browser tests | `sail composer test:browser` |
+| Lint and static analysis | `sail composer lint`, `sail composer types`, `sail npm run lint` |
+| API docs (commit the result) | `sail composer docs:api` |
+| Fresh demo data | `sail artisan demo:reset` |
+| README screenshots | see [docs/tools/screenshots.mjs](docs/tools/screenshots.mjs) |
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the workflow and [docs/SETUP.md](docs/SETUP.md) the tools and accounts.
 
 ## Stack
 
-Laravel · PHP 8.4 · MySQL (CI also runs on PostgreSQL) · Redis · Laravel Horizon, Reverb, Sanctum, Pennant, Cashier ·
-Inertia + React + TypeScript + Tailwind · Filament · Pest · Larastan · Rector · Vitest · Docker · GitHub Actions · AWS
-(Lambda, SQS, S3, SES) · Terraform · Python (transcription worker) · Sentry · OpenTelemetry
+**In use:** Laravel 13 · PHP 8.4 · MySQL 8.4 (CI also runs PostgreSQL) · Redis · Sanctum · Fortify (2FA, passkeys) ·
+Inertia + React 19 + TypeScript + Tailwind 4 · dompdf · Scribe · Pest · Larastan · Rector · Pint · Vite+ (Oxlint,
+Oxfmt, Vitest) · Playwright · Docker · GitHub Actions
+
+**Planned:** Horizon · Reverb · Pennant · Cashier · Filament · Sentry · OpenTelemetry · AWS (Lambda, SQS, S3, SES) ·
+Terraform · Python
 
 ### Versions at scaffold time (2026-12-01)
 
@@ -47,16 +144,13 @@ Scaffolded with the Laravel installer 5.33 and the official React starter kit (v
 
 ## Companion app
 
-`chama-app-flutter` is the Android, iOS and web app for members and treasurers, with an offline meeting mode. The link
-will be added when that repo is public.
+`chama-app-flutter` is the Android, iOS and web app for members and treasurers, with an offline meeting mode. It uses
+the API above. The link will be added when that repo is public.
 
 ## Docs
 
-- [Specification](docs/SPEC.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Setup](docs/SETUP.md)
-- [Architecture decisions](docs/adr/)
-- [Deploying](deploy/README.md)
+- [Specification](docs/SPEC.md) · [Roadmap](docs/ROADMAP.md) · [Setup](docs/SETUP.md)
+- [Architecture decisions](docs/adr/) · [Deploying](deploy/README.md) · API docs at `/docs` when running
 - [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
 ## Licence

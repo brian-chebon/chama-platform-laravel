@@ -97,6 +97,8 @@ Section references (§) point to `docs/SPEC.md`.
   - what it is, live demo + demo login, screenshots;
   - a Mermaid architecture diagram;
   - one-command local setup, and badges.
+  - 2026-12-01: done except the live demo link, which waits for hosting. Screenshots come from the demo data via
+    `docs/tools/screenshots.mjs`, and `bin/setup` is the one-command, Docker-only setup.
 
 ## Phase 2: money
 

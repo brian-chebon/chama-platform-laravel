@@ -101,6 +101,7 @@ docs/                            SPEC, ROADMAP, SETUP, adr/, perf.md   (docs/pri
 Keep this list current. `sail` means `./vendor/bin/sail`. Run PHP tools through Sail: the host PHP (php.new, a static
 build) can't load PHPStan's native extension, and the tests need the MySQL/PostgreSQL containers.
 
+- **First run on a fresh clone:** `bin/setup` (Docker only).
 - **Dev:** `sail up -d`, then `sail artisan migrate --seed` and `sail npm run dev`. App at http://localhost, Mailpit at
   http://localhost:8025. Stop with `sail down`.
 - **Everything CI checks:** `sail composer ci:check`.
