@@ -1656,7 +1656,7 @@ paths:
     get:
       summary: "A member's statement"
       operationId: aMembersStatement
-      description: "Every movement on the member's savings, loans, fines and merry-go-round accounts in the period, with opening and closing balances. Members can read their own; officials can read anyone's, and anyone else gets a 403."
+      description: "Every movement on the member's savings, loans, fines and merry-go-round accounts in the period, with opening and closing balances. Members can read their own; officials can read anyone's, and anyone else gets a 403. With `format=pdf` the answer is a PDF file to download instead."
       parameters:
         -
           in: query
@@ -1681,260 +1681,24 @@ paths:
         -
           in: query
           name: format
-          description: 'Only `json` for now; PDF statements come later.'
+          description: "`json` (the default) or `pdf`, a printable statement in the signed-in person's language."
           example: json
           required: false
           schema:
             type: string
-            description: 'Only `json` for now; PDF statements come later.'
+            description: "`json` (the default) or `pdf`, a printable statement in the signed-in person's language."
             example: json
             enum:
               - json
+              - pdf
       responses:
         200:
-          description: ''
+          description: 'With format=pdf: application/pdf, as an attachment named statement-<member no>-<from>-<to>.pdf'
           content:
-            application/json:
+            text/plain:
               schema:
-                type: object
-                example:
-                  data:
-                    member:
-                      id: 01je6q4m2z0000000000000017
-                      member_no: '0002'
-                      name: 'Baraka Mfano'
-                    from: '2026-01-01'
-                    to: '2026-04-10'
-                    accounts:
-                      -
-                        code: '2000'
-                        name: 'Member savings'
-                        opening:
-                          minor: 0
-                          currency: KES
-                          formatted: 'KES 0.00'
-                        closing:
-                          minor: 250000
-                          currency: KES
-                          formatted: 'KES 2,500.00'
-                        lines:
-                          -
-                            date: '2026-01-05'
-                            entry_id: 01je6q4m2z0000000000000024
-                            type: contribution
-                            description: 'Monthly savings: member 0002 (mpesa)'
-                            amount:
-                              minor: 100000
-                              currency: KES
-                              formatted: 'KES 1,000.00'
-                            balance:
-                              minor: 100000
-                              currency: KES
-                              formatted: 'KES 1,000.00'
-                          -
-                            date: '2026-02-07'
-                            entry_id: 01je6q4m2z0000000000000030
-                            type: contribution
-                            description: 'Monthly savings: member 0002 (cash)'
-                            amount:
-                              minor: 100000
-                              currency: KES
-                              formatted: 'KES 1,000.00'
-                            balance:
-                              minor: 200000
-                              currency: KES
-                              formatted: 'KES 2,000.00'
-                          -
-                            date: '2026-03-05'
-                            entry_id: 01je6q4m2z0000000000000035
-                            type: contribution
-                            description: 'Monthly savings: member 0002 (mpesa)'
-                            amount:
-                              minor: 50000
-                              currency: KES
-                              formatted: 'KES 500.00'
-                            balance:
-                              minor: 250000
-                              currency: KES
-                              formatted: 'KES 2,500.00'
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      member:
-                        type: object
-                        properties:
-                          id:
-                            type: string
-                            example: 01je6q4m2z0000000000000017
-                          member_no:
-                            type: string
-                            example: '0002'
-                          name:
-                            type: string
-                            example: 'Baraka Mfano'
-                      from:
-                        type: string
-                        example: '2026-01-01'
-                      to:
-                        type: string
-                        example: '2026-04-10'
-                      accounts:
-                        type: array
-                        example:
-                          -
-                            code: '2000'
-                            name: 'Member savings'
-                            opening:
-                              minor: 0
-                              currency: KES
-                              formatted: 'KES 0.00'
-                            closing:
-                              minor: 250000
-                              currency: KES
-                              formatted: 'KES 2,500.00'
-                            lines:
-                              -
-                                date: '2026-01-05'
-                                entry_id: 01je6q4m2z0000000000000024
-                                type: contribution
-                                description: 'Monthly savings: member 0002 (mpesa)'
-                                amount:
-                                  minor: 100000
-                                  currency: KES
-                                  formatted: 'KES 1,000.00'
-                                balance:
-                                  minor: 100000
-                                  currency: KES
-                                  formatted: 'KES 1,000.00'
-                              -
-                                date: '2026-02-07'
-                                entry_id: 01je6q4m2z0000000000000030
-                                type: contribution
-                                description: 'Monthly savings: member 0002 (cash)'
-                                amount:
-                                  minor: 100000
-                                  currency: KES
-                                  formatted: 'KES 1,000.00'
-                                balance:
-                                  minor: 200000
-                                  currency: KES
-                                  formatted: 'KES 2,000.00'
-                              -
-                                date: '2026-03-05'
-                                entry_id: 01je6q4m2z0000000000000035
-                                type: contribution
-                                description: 'Monthly savings: member 0002 (mpesa)'
-                                amount:
-                                  minor: 50000
-                                  currency: KES
-                                  formatted: 'KES 500.00'
-                                balance:
-                                  minor: 250000
-                                  currency: KES
-                                  formatted: 'KES 2,500.00'
-                        items:
-                          type: object
-                          properties:
-                            code:
-                              type: string
-                              example: '2000'
-                            name:
-                              type: string
-                              example: 'Member savings'
-                            opening:
-                              type: object
-                              properties:
-                                minor:
-                                  type: integer
-                                  example: 0
-                                currency:
-                                  type: string
-                                  example: KES
-                                formatted:
-                                  type: string
-                                  example: 'KES 0.00'
-                            closing:
-                              type: object
-                              properties:
-                                minor:
-                                  type: integer
-                                  example: 250000
-                                currency:
-                                  type: string
-                                  example: KES
-                                formatted:
-                                  type: string
-                                  example: 'KES 2,500.00'
-                            lines:
-                              type: array
-                              example:
-                                -
-                                  date: '2026-01-05'
-                                  entry_id: 01je6q4m2z0000000000000024
-                                  type: contribution
-                                  description: 'Monthly savings: member 0002 (mpesa)'
-                                  amount:
-                                    minor: 100000
-                                    currency: KES
-                                    formatted: 'KES 1,000.00'
-                                  balance:
-                                    minor: 100000
-                                    currency: KES
-                                    formatted: 'KES 1,000.00'
-                                -
-                                  date: '2026-02-07'
-                                  entry_id: 01je6q4m2z0000000000000030
-                                  type: contribution
-                                  description: 'Monthly savings: member 0002 (cash)'
-                                  amount:
-                                    minor: 100000
-                                    currency: KES
-                                    formatted: 'KES 1,000.00'
-                                  balance:
-                                    minor: 200000
-                                    currency: KES
-                                    formatted: 'KES 2,000.00'
-                                -
-                                  date: '2026-03-05'
-                                  entry_id: 01je6q4m2z0000000000000035
-                                  type: contribution
-                                  description: 'Monthly savings: member 0002 (mpesa)'
-                                  amount:
-                                    minor: 50000
-                                    currency: KES
-                                    formatted: 'KES 500.00'
-                                  balance:
-                                    minor: 250000
-                                    currency: KES
-                                    formatted: 'KES 2,500.00'
-                              items:
-                                type: object
-                                properties:
-                                  date:
-                                    type: string
-                                    example: '2026-01-05'
-                                  entry_id:
-                                    type: string
-                                    example: 01je6q4m2z0000000000000024
-                                  type:
-                                    type: string
-                                    example: contribution
-                                  description:
-                                    type: string
-                                    example: 'Monthly savings: member 0002 (mpesa)'
-                                  amount:
-                                    type: object
-                                    properties:
-                                      minor: { type: integer, example: 100000 }
-                                      currency: { type: string, example: KES }
-                                      formatted: { type: string, example: 'KES 1,000.00' }
-                                  balance:
-                                    type: object
-                                    properties:
-                                      minor: { type: integer, example: 100000 }
-                                      currency: { type: string, example: KES }
-                                      formatted: { type: string, example: 'KES 1,000.00' }
+                type: string
+                example: '<the PDF file>'
       tags:
         - Members
     parameters:

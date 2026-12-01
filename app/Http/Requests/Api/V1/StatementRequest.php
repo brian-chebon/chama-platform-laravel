@@ -30,8 +30,7 @@ final class StatementRequest extends FormRequest
         return [
             'from' => ['sometimes', 'date_format:Y-m-d'],
             'to' => ['sometimes', 'date_format:Y-m-d'],
-            // PDF statements arrive with the PDF task; until then JSON is the only format.
-            'format' => ['sometimes', 'in:json'],
+            'format' => ['sometimes', 'in:json,pdf'],
         ];
     }
 
@@ -54,6 +53,11 @@ final class StatementRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    public function wantsPdf(): bool
+    {
+        return $this->validated('format') === 'pdf';
     }
 
     /**
@@ -85,7 +89,7 @@ final class StatementRequest extends FormRequest
         return [
             'from' => ['description' => 'First day, as YYYY-MM-DD. Defaults to 1 January of the year `to` falls in.', 'example' => '2026-01-01'],
             'to' => ['description' => 'Last day, as YYYY-MM-DD, on or after `from`. Defaults to today in the group\'s timezone.', 'example' => '2026-06-30'],
-            'format' => ['description' => 'Only `json` for now; PDF statements come later.', 'example' => 'json'],
+            'format' => ['description' => '`json` (the default) or `pdf`, a printable statement in the signed-in person\'s language.', 'example' => 'json'],
         ];
     }
 }

@@ -2548,7 +2548,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Every movement on the member's savings, loans, fines and merry-go-round accounts in the period, with opening and closing balances. Members can read their own; officials can read anyone's, and anyone else gets a 403.</p>
+<p>Every movement on the member's savings, loans, fines and merry-go-round accounts in the period, with opening and closing balances. Members can read their own; officials can read anyone's, and anyone else gets a 403. With <code>format=pdf</code> the answer is a PDF file to download instead.</p>
 
 <span id="example-requests-GETapi-v1-groups--group--members--member--statement">
 <blockquote>Example request:</blockquote>
@@ -2590,6 +2590,13 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-v1-groups--group--members--member--statement">
+            <blockquote>
+            <p>Example response (200, With format=pdf: application/pdf, as an attachment named statement-&lt;member no&gt;-&lt;from&gt;-&lt;to&gt;.pdf):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">&lt;the PDF file&gt;</code>
+ </pre>
             <blockquote>
             <p>Example response (200):</p>
         </blockquote>
@@ -2800,9 +2807,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="json"
                data-component="query">
     <br>
-<p>Only <code>json</code> for now; PDF statements come later. Example: <code>json</code></p>
+<p><code>json</code> (the default) or <code>pdf</code>, a printable statement in the signed-in person's language. Example: <code>json</code></p>
 Must be one of:
-<ul style="list-style-type: square;"><li><code>json</code></li></ul>
+<ul style="list-style-type: square;"><li><code>json</code></li> <li><code>pdf</code></li></ul>
             </div>
                 </form>
 
