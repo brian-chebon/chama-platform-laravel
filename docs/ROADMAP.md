@@ -41,12 +41,12 @@ Section references (§) point to `docs/SPEC.md`.
 
 **Done when:** the deployed demo has login, groups, members, cash contributions and a statement, and CI is green.
 
-- [ ] Domain folders `app/Domain/*`. Groups table, `BelongsToGroup` trait, `CurrentGroup` resolver, and an arch test
+- [x] Domain folders `app/Domain/*`. Groups table, `BelongsToGroup` trait, `CurrentGroup` resolver, and an arch test
   plus cross-tenant feature tests (§3, CLAUDE.md rule 1).
 - [ ] Users, memberships and invites (SMS/email link). Roles as a membership column (ADR 0006). Policies (§1, §12).
 - [ ] Web auth from the starter kit, with 2FA enforced for officials. API OTP login (fake SMS driver), Sanctum device
   tokens with abilities, and device management (§12).
-- [ ] Money value object. Ledger:
+- [x] Money value object. Ledger:
   - accounts (default chart created with each group), journal entries/lines and `LedgerService::post()`;
   - the balances projection and `ledger:verify`;
   - invariant tests over generated postings (§4, §5).
