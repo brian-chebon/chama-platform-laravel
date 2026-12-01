@@ -13,7 +13,9 @@ use App\Domain\Ledger\LedgerService;
 use App\Domain\Ledger\Models\JournalEntry;
 use App\Domain\Ledger\Models\JournalLine;
 use App\Domain\Shared\Money;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Concerns\InteractsWithGroups;
 
 uses(InteractsWithGroups::class);
@@ -99,6 +101,22 @@ it('refuses to reuse an idempotency key for a different posting', function () {
     $this->ledger->post($this->cashContribution($this->member, 20_000, 'mpesa:SGH4X2KD9P'));
     $this->ledger->post($this->cashContribution($this->member, 99_000, 'mpesa:SGH4X2KD9P'));
 })->throws(InvalidPosting::class, 'already used');
+
+it('refuses a replayed key whose lines differ even when the total matches', function () {
+    $other = $this->createMember();
+    $this->ledger->post($this->cashContribution($this->member, 20_000, 'k-1'));
+
+    $this->ledger->post($this->cashContribution($other, 20_000, 'k-1'));
+})->throws(InvalidPosting::class, 'already used');
+
+it('has the database refuse a line with both sides set', function () {
+    $entry = $this->ledger->post($this->cashContribution($this->member, 1_000));
+
+    DB::table('journal_lines')->insert([
+        'id' => (string) Str::ulid(), 'group_id' => $this->group->id, 'journal_entry_id' => $entry->id,
+        'account_id' => $entry->lines->first()->account_id, 'debit_minor' => 5, 'credit_minor' => 5,
+    ]);
+})->throws(QueryException::class);
 
 it('lets two groups use the same idempotency key', function () {
     $this->ledger->post($this->cashContribution($this->member, 1_000, 'receipt-1'));
