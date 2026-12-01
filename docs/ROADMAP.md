@@ -1,0 +1,132 @@
+# Roadmap
+
+Work top to bottom. Each phase ends with a deployed, working state and green CI. Tick tasks as they're merged.
+Section references (§) point to `docs/SPEC.md`.
+
+## Phase 0: setup (before feature code)
+
+- [ ] Tools installed and verified (`docs/SETUP.md` §1).
+- [ ] Open decisions confirmed with Brian: product name, hosting, licence. See the private brief.
+- [ ] Scaffold Laravel with the official **React starter kit**.
+  - The folder isn't empty, so scaffold in a temp dir and move the files in.
+  - Do not overwrite `CLAUDE.md`, `README.md`, `.gitignore` or `docs/`. The `.gitignore` here already has Laravel's
+    entries.
+- [ ] Sail with mysql, pgsql, redis and mailpit. The app boots and `/up` returns 200.
+- [ ] Tooling:
+  - Pest (with the arch and browser plugins), Larastan (start at level 6 and raise it as code lands), Pint and Rector.
+  - ESLint, Prettier, `tsc` and Vitest.
+  - composer/npm scripts named `lint`, `types` and `test`.
+- [ ] `.github/workflows/ci.yml`:
+  - Lint and static analysis.
+  - Pest on a **MySQL 8.4 + PostgreSQL 16** matrix, with a Redis service.
+  - Vitest, and an asset build.
+  - CI badges in the README.
+- [ ] Repo files:
+  - LICENSE (MIT unless Brian says otherwise), a short `CONTRIBUTING.md`, and a PR template.
+  - Dependabot for composer, npm and actions, plus `SECURITY.md`.
+- [ ] ADRs:
+  - 0001: record decisions.
+  - 0002: single-database tenancy.
+  - 0003: money as integer cents.
+  - 0004: double-entry ledger with cash-basis interest.
+
+## Phase 1: foundations
+
+**Done when:** the deployed demo has login, groups, members, cash contributions and a statement, and CI is green.
+
+- [ ] Domain folders `app/Domain/*`. Groups table, `BelongsToGroup` trait, `CurrentGroup` resolver, and an arch test
+  plus cross-tenant feature tests (§3, CLAUDE.md rule 1).
+- [ ] Users, memberships and invites (SMS/email link). Roles via spatie/permission teams. Policies (§1, §12).
+- [ ] Web auth from the starter kit, with 2FA enforced for officials. API OTP login (fake SMS driver), Sanctum device
+  tokens with abilities, and device management (§12).
+- [ ] Money value object. Ledger:
+  - accounts (default chart created with each group), journal entries/lines and `LedgerService::post()`;
+  - the balances projection and `ledger:verify`;
+  - invariant tests over generated postings (§4, §5).
+- [ ] Contribution schedules and periods. Cash contributions (web + API). Arrears. Member statement as JSON and PDF (§6).
+- [ ] API v1 skeleton (§13):
+  - versioning, resources, problem+json errors, cursor pagination and rate limits;
+  - Scribe docs generated in CI, with the OpenAPI file committed.
+- [ ] Sync push/pull with the idempotency log and tombstones (§14), which the app's offline mode needs.
+- [ ] Inertia React (§16):
+  - app layout, dashboard v1, members and the contributions grid;
+  - the EN/SW switch.
+- [ ] `DemoSeeder` and `demo:reset`, with read-only demo users (§25).
+- [ ] Production image (multi-arch) and `deploy/docker-compose.prod.yml`. VM provisioned per §23: TLS, UFW, swap,
+  unattended upgrades.
+- [ ] `.github/workflows/deploy.yml`:
+  - a tag builds and pushes the image to GHCR;
+  - then SSH deploy, `migrate`, a health check, and rollback if it fails.
+- [ ] README v1:
+  - what it is, live demo + demo login, screenshots;
+  - a Mermaid architecture diagram;
+  - one-command local setup, and badges.
+
+## Phase 2: money
+
+- [ ] Redis + Horizon, with queues `default`, `payments`, `notifications`, `imports` and `ai`. The dashboard is gated to
+  super-admins.
+- [ ] `PaymentGateway` interface and `FakeGateway`. Daraja driver (§10):
+  - OAuth cache, STK Push, and the callback route (secret path, idempotent, queued);
+  - STK query on timeout.
+- [ ] C2B (§10, §4):
+  - register URLs, validation and confirmation;
+  - the 2900 suspense account, and allocation with two approvals.
+- [ ] Nightly reconciliation job and a reconciliation-issues screen (§10).
+- [ ] Fines: rules, a daily scheduler, and waivers with two approvals (§6).
+- [ ] Loans (§7):
+  - products, eligibility, application, guarantors, two-official approval and disbursement;
+  - flat and reducing schedules, repayment allocation and the penalty job;
+  - **`docs/loan-test-vectors.json`**, with tests that read it.
+- [ ] Merry-go-round cycles and slots (§8).
+- [ ] Notifications (§11):
+  - Africa's Talking SMS (sandbox), FCM (HTTP v1), and mail via Mailpit locally / SES in production;
+  - user preferences, and EN/SW templates.
+- [ ] Reverb: private channels and events (§15). Echo in React. Live meeting mode (§9).
+- [ ] Meetings and attendance (absence fines included). Text minutes (§9).
+- [ ] k6 load test #1: record the baseline in `docs/perf.md` (§24).
+
+## Phase 3: web, admin, billing
+
+- [ ] Dashboard v2 (charts, PAR30, arrears, cash position), loan book and approvals inbox.
+- [ ] Reports: trial balance, income statement, balance sheet. Queued Excel/PDF exports (§19).
+- [ ] Imports from Excel/CSV, plus the legacy importer with `--dry-run` (§19).
+- [ ] Filament super-admin (§17).
+- [ ] Pennant flags per group. Cashier (Stripe test mode): plans, Checkout, Customer Portal, webhooks → entitlements
+  (§18).
+- [ ] Security pass (§24):
+  - CSP and headers, the audit log, session/device management;
+  - data export and anonymisation;
+  - OWASP ZAP baseline scan of staging in CI.
+- [ ] Accessibility pass with axe in browser tests (WCAG 2.2 AA on core pages).
+- [ ] Browser tests for login + 2FA, recording a contribution, approving a loan, and the STK flow with the fake gateway.
+
+## Phase 4: AI, integrations, operations
+
+- [ ] Documents module, with text extraction at upload. Files to S3 in production (§9).
+- [ ] AI (§20):
+  - "Ask the records" with citations;
+  - the minutes summary with a review step;
+  - monthly summaries via Message Batches;
+  - usage log and caps, and refusal handling.
+- [ ] Transcriber (§21):
+  - Terraform: S3 → SQS + DLQ → Lambda, IAM, CloudWatch and a budget alarm;
+  - the Python handler and tests;
+  - the signed webhook in Laravel.
+- [ ] WordPress plugin (§22):
+  - loan calculator block (shared vectors), membership form and settings;
+  - WPCS, PHPUnit on wp-env, and a CI job.
+- [ ] Observability: Sentry, OpenTelemetry to Grafana Cloud, Pulse, and an uptime check (§23).
+- [ ] k6 load test #2 after caching and queues; results in `docs/perf.md`.
+- [ ] Terraform `fmt`/`validate`/`tflint` in CI. GitHub OIDC to AWS (no stored keys).
+- [ ] Final README: feature tour GIF, architecture, links to the ADRs, performance numbers, security notes.
+- [ ] Tag `v1.0.0` and write the CHANGELOG.
+
+## Later (only if a target job asks)
+
+- Kubernetes/Helm chart.
+- GraphQL.
+- RabbitMQ events.
+- KRA eTIMS.
+- USSD balance check (Africa's Talking).
+- Paystack driver.

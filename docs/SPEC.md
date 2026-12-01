@@ -1,0 +1,448 @@
+# Chama Platform: product and technical specification
+
+Section numbers are referenced from `CLAUDE.md` and `ROADMAP.md`. When the code and this file disagree, raise it; don't
+silently pick one. External API details (Daraja, Africa's Talking, Stripe, Claude) must be checked against the official
+docs at build time.
+
+## 1. Product and users
+
+**Groups served:**
+- Chamas: rotating savings, plus investment groups.
+- Welfare groups.
+- Small SACCOs.
+
+Each group is a tenant. A person can belong to several groups.
+
+| Role | Can do |
+|---|---|
+| Member | See own balances/statement and group summary, pay by M-Pesa, apply for a loan, read minutes and documents, ask the AI |
+| Treasurer | Record cash contributions, allocate unmatched receipts (maker), disburse loans/payouts (maker), reconciliation |
+| Secretary | Meetings, attendance, minutes, voice notes, documents |
+| Chairperson | Approve (checker) loans, payouts, waivers and allocations; group settings |
+| Super-admin | Operator back office (Filament): groups, plans, support, flags |
+
+Maker ≠ checker: any official other than the maker can approve. Officials must use 2FA.
+
+This is software for record-keeping and reconciliation. It does not hold or move a group's money, and it is not a
+deposit-taking system for SASRA-regulated SACCOs.
+
+## 2. Group settings
+
+Each group carries these settings:
+- name, type and slug;
+- language (en/sw) and timezone (Africa/Nairobi);
+- meeting cadence;
+- contribution schedule and fine rules;
+- loan products;
+- merry-go-round on/off;
+- M-Pesa settings: paybill or till, shortcode, passkey, consumer key/secret. These use Laravel encrypted casts and are
+  never logged.
+- SMS sender ID;
+- plan.
+
+## 3. Data model (core tables)
+
+- **Keys:** ULID primary keys for tenant data (sortable, safe to expose, and the app can generate them offline). Every
+  tenant table has `group_id` and an index that leads with it.
+- **Groups and people:**
+  - `groups`
+  - `users`: a global person, with phone in E.164 (unique), nullable email, locale and password.
+  - `memberships`: `group_id`, `user_id`, `member_no`, status (invited|active|suspended|exited), `joined_at`.
+- **Ledger:**
+  - `accounts`: a chart per group (§4).
+  - `journal_entries`: `group_id`, `posted_at`, `effective_date`, type, description, `source_type`/`source_id`,
+    `reversal_of_id`, `created_by`, and `idempotency_key` (unique per group).
+  - `journal_lines`: `entry_id`, `account_id`, `member_id` (nullable), `debit_minor`, `credit_minor` (one of them is 0),
+    `memo`.
+  - `balances`: a projection of `group_id + account_id + member_id` to `balance_minor`, updated in the same transaction
+    as the posting. `php artisan ledger:verify` rebuilds it from the lines and reports any drift.
+- **Contributions and fines:** `contribution_schedules`, `contribution_periods`, `fine_rules`, `fines`.
+- **Loans:** `loan_products`, `loans`, `loan_installments`, `loan_guarantors`.
+- **Merry-go-round:** `mgr_cycles`, `mgr_slots`.
+- **Meetings and documents:** `meetings`, `attendances`, `minutes`, `resolutions`, `documents`.
+- **Payments:**
+  - `mpesa_stk_requests`: `checkout_request_id` unique, `mpesa_receipt` unique (nullable), status, raw callback, journal
+    entry.
+  - `mpesa_c2b_receipts`: `trans_id` unique, `bill_ref`, hashed MSISDN, allocation.
+  - `reconciliation_issues`.
+- **Approvals:** `approvals`, a polymorphic subject with maker, checker, decision and reason.
+- **Sync:** `sync_mutations` (the idempotency log for app batches) and `tombstones`.
+- **Billing and AI:** `devices` (FCM tokens), `ai_requests` + `ai_usage`, and the Cashier tables (billable = Group).
+
+## 4. Chart of accounts and postings
+
+**Default chart, created with each group:**
+
+| Code | Account | Type | Member sub-ledger |
+|---|---|---|---|
+| 1000 | M-Pesa paybill/till | asset | no |
+| 1010 | Cash with treasurer | asset | no |
+| 1100 | Loans receivable | asset | yes |
+| 1200 | Fines receivable | asset | yes |
+| 2000 | Member savings | liability | yes |
+| 2100 | Merry-go-round pot | liability | yes |
+| 2200 | Welfare fund | liability | no |
+| 2900 | Unallocated receipts (suspense) | liability | no |
+| 3000 | Retained earnings | equity | no |
+| 4000 | Interest income | income | no |
+| 4100 | Fines income | income | no |
+| 4200 | Fees income | income | no |
+| 5000 | M-Pesa and bank charges | expense | no |
+| 5100 | Operating expenses | expense | no |
+
+**Postings (amounts in cents):**
+
+| Event | Debit | Credit |
+|---|---|---|
+| Contribution by M-Pesa | 1000 | 2000 (member) |
+| Contribution in cash at a meeting | 1010 | 2000 (member) |
+| Fine charged | 1200 (member) | 4100 |
+| Fine paid | 1000/1010 | 1200 (member) |
+| Fine waived | reversal of the charge (two approvals) | |
+| Loan disbursed | 1100 (member) | 1000/1010 |
+| Processing fee | 1000/1010 | 4200 |
+| Loan repayment | 1000 | 4100 (penalty part), 4000 (interest part), 1100 (principal part, member) |
+| Merry-go-round contribution | 1000/1010 | 2100 (member) |
+| Merry-go-round payout | 2100 | 1000/1010 |
+| Unmatched C2B receipt | 1000 | 2900 |
+| Allocating that receipt | 2900 | the right account (two approvals) |
+| M-Pesa charges | 5000 | 1000 |
+| Correction | a reversing entry (`reversal_of_id`) plus a new correct entry | |
+
+Interest is recognised when it is paid (cash basis); write ADR 0004 to record that choice. Invariants are tested with
+generated postings: every entry balances, and the trial balance is always zero.
+
+## 5. Money and rounding
+
+- Integer cents everywhere, with a `Money` value object (brick/money or our own). Rates are stored as basis points per
+  month (1000 = 10.00%).
+- Intermediate maths uses BigDecimal at scale ≥ 10, then rounds to cents with **HALF_UP**.
+- Display format: `KES 1,234.50`. Kiswahili uses the same numerals.
+
+## 6. Contributions and fines
+
+- **Schedules:**
+  - Each schedule has an amount, a frequency (weekly, biweekly, monthly or per meeting) and a due day, with per-member
+    overrides.
+  - `contribution_periods` hold what is expected. What is paid comes from tagged postings, so
+    arrears = expected − paid.
+- **Fine rules:** late contribution (fixed or %), absence, late arrival, and custom. The scheduler applies the automatic
+  ones daily at 06:00 EAT, and each application is idempotent per period.
+- **Reminders:** SMS and push, never between 21:00 and 07:00 EAT.
+
+## 7. Loans
+
+### Products and eligibility
+
+- **Product fields:** name; max multiple of savings (e.g. 3×); interest type `flat` or `reducing`; `rate_bp` per month;
+  term in months; processing fee (fixed or bp); `penalty_bp`; grace days; guarantors required; minimum membership months;
+  eligibility rules.
+- **Eligibility:** active membership for at least the minimum months, no defaulted loan, amount ≤ multiple × savings,
+  and guarantors present.
+  - A guarantor's guaranteed amount locks that much of their savings until the loan is repaid.
+
+### Lifecycle
+
+`draft → submitted → approved` (two officials) `→ disbursed → active → repaid`. Other exits: `defaulted → written_off`,
+`rejected` and `cancelled`.
+
+### Schedules (integer cents; the last installment absorbs the remainders)
+
+- **Flat:**
+  - Total interest: `I = round(P × r × n)`.
+  - Principal part: `floor(P/n)` for each installment, and the last takes `P − Σ`.
+  - Interest part: `floor(I/n)` for each installment, and the last takes `I − Σ`.
+- **Reducing (annuity):**
+  - Payment: `A = round(P × r / (1 − (1 + r)^−n))`.
+  - Each period: `interest = round(balance × r)`, `principal = A − interest`, `balance −= principal`.
+  - The last period's principal is whatever balance remains.
+  - If `r = 0`, split the principal evenly.
+
+### Penalties and repayment
+
+- **Penalty:** once an installment is unpaid past its grace days, a one-time `round(overdue × penalty_bp / 10000)` is
+  charged.
+- **Repayment allocation:** penalties, then interest, then principal, oldest installment first.
+
+### Shared test vectors
+
+`docs/loan-test-vectors.json` is created in Phase 2 and holds inputs plus the expected schedule rows. The same file is
+copied into the WordPress plugin and the Flutter app, and all three implementations must reproduce every row exactly.
+
+## 8. Merry-go-round
+
+- **Cycles:** contribution amount, frequency, and order method (random draw or fixed).
+- **Slots:** member, position, date, and status (pending|paid_out|skipped|swapped).
+- **Swaps:** need both members to agree plus one official.
+- **Payouts:** need two officials.
+
+## 9. Meetings and documents
+
+- **Meetings:** schedule, agenda and attendance (present/late/absent/apology). Absence fines come from §6.
+- **Live mode:** the treasurer records cash and everyone sees it live (§15).
+- **Minutes:** typed text, or a voice note that becomes a transcript (§21) and then an AI summary (§20).
+  - The secretary reviews before publishing; status is draft → reviewed → published.
+  - Resolutions are recorded with them.
+- **Documents:** constitution, by-laws and others, versioned. Text is extracted at upload for the AI (§20). Files go to
+  local storage in dev and S3 in production.
+
+## 10. Payments: M-Pesa Daraja (sandbox first)
+
+- **Base URL:** `https://sandbox.safaricom.co.ke`. Verify every path and payload on developer.safaricom.co.ke (Daraja
+  3.0) before coding.
+- **Interface and drivers:** `PaymentGateway { initiateCollection(); queryStatus(); parseCallback() }`, with
+  `MpesaDarajaGateway`, `FakeGateway` (tests/demo) and optionally `PaystackGateway`.
+- **OAuth:** `GET /oauth/v1/generate?grant_type=client_credentials` with Basic auth. Cache the token in Redis just under
+  its lifetime.
+- **STK Push:** `POST /mpesa/stkpush/v1/processrequest`.
+  - `Password = base64(Shortcode + Passkey + Timestamp)`, with `Timestamp` as `YYYYMMDDHHmmss` in EAT.
+  - `TransactionType` is `CustomerPayBillOnline` (paybill) or `CustomerBuyGoodsOnline` (till).
+  - Phone numbers go in `2547…`/`2541…` form, with no plus sign.
+  - `AccountReference` is the member number.
+  - Callback URL: `https://<host>/api/webhooks/mpesa/{secret}/stk`.
+- **Callback handling:**
+  - Check the secret path segment, with an optional Safaricom IP allowlist and a rate limit.
+  - Store the raw body and answer at once.
+  - A queued job then updates the request idempotently. `ResultCode 0` posts to the ledger; anything else marks the
+    request failed.
+- **Timeouts:** with no callback after 90 s, query `POST /mpesa/stkpushquery/v1/query`. Settle the final state from the
+  query.
+- **C2B (members paying the paybill directly):**
+  - Register the validation and confirmation URLs; check the current version on the portal.
+  - Validation accepts or rejects by account number. Confirmation records the receipt.
+  - Matched receipts post at once. Unmatched ones go to 2900 plus a reconciliation issue.
+- **Reconciliation job:** nightly at 02:00 EAT, and on demand.
+  - Re-query pending STK requests older than 10 minutes.
+  - Flag mismatches and unallocated receipts. Officials resolve them with two approvals.
+
+## 11. Notifications and SMS
+
+- **Channels:** database, mail (Mailpit in dev, SES in production), SMS via Africa's Talking (sandbox username
+  `sandbox`), and FCM push (HTTP v1 through a Firebase service account). Each user picks per type.
+- **Templates:** in `lang/en` and `lang/sw`. Every send is queued and rate-limited.
+- **OTP:** 6 digits, stored hashed, valid 5 minutes, at most 5 attempts.
+  - Limit: 3 sends per phone per 10 minutes.
+  - The SMS must contain the code (4–10 characters, at least one digit) and come from a sender that isn't in the
+    user's contacts, so the app's Android SMS User Consent autofill works. That API needs no app hash.
+
+## 12. Authentication and authorization
+
+- **Web:** session auth from the starter kit. TOTP 2FA is mandatory for officials (middleware); use the kit's 2FA or
+  Laravel Fortify.
+- **API:**
+  - Phone + OTP gives a Sanctum token per device, with abilities derived from the user's roles (`read`, `pay`,
+    `treasurer`, `secretary`, `chair`).
+  - Tokens expire after 30 days and are revoked on logout. Users can list and revoke devices.
+- **Policies and roles:** a policy per model; spatie/laravel-permission in teams mode, where team = group.
+- **Super-admin:** a separate flag, with Filament access gated by policy. Impersonation is audited and shows a banner.
+
+## 13. REST API v1 (consumed by the Flutter app)
+
+### Conventions
+
+- Everything sits under `/api/v1`, uses JSON and API Resources, and paginates by cursor.
+- Errors use RFC 7807 `application/problem+json`.
+- An `Idempotency-Key` header is required on payment initiation and sync push.
+- Rate limits:
+  - 60 requests/min per token;
+  - OTP limits as in §11.
+- Docs: Scribe generates OpenAPI 3.0 and a Postman collection, published at `/docs`. The spec file is committed so the
+  app can follow it.
+
+### Endpoints
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `POST auth/logout`, `GET me`, `GET/DELETE devices`, `POST devices` (FCM token) |
+| Groups | `GET groups`, `GET groups/{g}` (dashboard summary), `GET groups/{g}/members`, `GET groups/{g}/members/{m}/statement?from&to&format=json\|pdf` |
+| Contributions | `GET groups/{g}/contributions?status=` |
+| Payments | `POST groups/{g}/payments/stk` (202 + payment), `GET payments/{p}` |
+| Loans | `GET groups/{g}/loan-products`, `GET/POST groups/{g}/loans`, `GET loans/{l}` (+ schedule), `POST loans/{l}/approve\|reject\|disburse` |
+| Merry-go-round | `GET groups/{g}/merry-go-round` |
+| Meetings | `GET groups/{g}/meetings`, `POST meetings/{mt}/attendance`, `POST meetings/{mt}/minutes/audio` (pre-signed upload), `GET meetings/{mt}/minutes` |
+| AI | `POST groups/{g}/ask` (202; the answer arrives over Reverb or `GET ai-requests/{id}`) |
+| Sync | `POST sync/push`, `GET sync/pull?cursor=` (§14) |
+| Real-time | `POST broadcasting/auth` (Sanctum) |
+
+## 14. Offline sync contract
+
+**Push.** The app sends `POST /api/v1/sync/push` with
+`{ mutations: [{ id (ULID), idempotency_key, type, payload, recorded_at }] }`. The server:
+- applies the mutations in `recorded_at` order;
+- returns a result for each one: `applied`, `duplicate` (same key seen before, with the original result) or
+  `rejected { code, message }`.
+
+**Mutation types allowed offline:**
+- `contribution.cash_recorded`;
+- `attendance.marked`;
+- `minutes.draft_saved`.
+
+Anything that needs two officials (loans, payouts, waivers, allocations) is online-only.
+
+**Conflicts:**
+- Cash contributions only add, so they never conflict.
+- Attendance and drafts are last-writer-wins on the server timestamp, and the result is reported back.
+
+**Pull.** `GET /api/v1/sync/pull?cursor=` returns changed read models plus tombstones and the next cursor. Tombstones are
+kept for 90 days.
+
+## 15. Real-time (Laravel Reverb)
+
+- **Channels:** private `group.{groupId}` (membership checked) and private `user.{userId}`.
+- **Events:** `PaymentConfirmed`, `PaymentFailed`, `ContributionRecorded`, `MeetingUpdated`, `AiAnswerReady`,
+  `ApprovalRequested`.
+- **Clients:** web uses Echo; the app uses the Pusher protocol.
+- **Production:** Reverb sits behind Nginx with WebSocket upgrade.
+
+## 16. Web app (Inertia + React + TypeScript)
+
+- **Pages:**
+  - Dashboard: KPIs, cash position chart, arrears, PAR30.
+  - Members.
+  - Contributions grid: members × periods.
+  - Loans: book, approvals inbox, schedules.
+  - Meetings, including live mode.
+  - Merry-go-round, documents, reports.
+  - Settings: group, M-Pesa, fine rules, loan products.
+  - Billing, and Profile/2FA/devices.
+- **Standards:**
+  - WCAG 2.2 AA, responsive, EN/SW switch.
+  - Skeleton loaders and empty/error states.
+  - Vitest for components, Pest browser tests for critical flows.
+
+## 17. Super-admin (Filament, `/admin`)
+
+The back office covers:
+- groups and users;
+- plans/subscriptions;
+- audited impersonation;
+- reconciliation issues across groups;
+- failed jobs;
+- Pennant flags per group;
+- links to Horizon and Pulse.
+
+## 18. Billing and feature flags
+
+- **Billing:** Laravel Cashier on Stripe test mode, with the Group as the billable model.
+  - Plans: Free (≤ 20 members, no AI, small SMS quota), Pro, and SACCO.
+  - Webhooks update entitlements, which map to Pennant flags (`ai`, `stk_push`, `sms`).
+  - A failed payment gets a grace period. Reading your own data is never blocked.
+
+## 19. Reports, exports and imports
+
+- **Reports:** trial balance, income statement, balance sheet, member statement, arrears, loan portfolio with PAR30
+  (share of loan balance more than 30 days overdue), and cash position.
+- **Exports:** Excel/PDF exports are queued, and the user is notified when one is ready.
+- **Imports:** Excel/CSV templates for members, opening balances and historical contributions.
+  - Chunked, queued and validated, with a downloadable error report.
+- **Legacy importer:** `php artisan import:legacy-chama {connection} --dry-run` reads the owner's 2022 plain-PHP chama
+  app schema (`github.com/brian-chebon/Women-group-chama`; read its schema before designing the mapping).
+  - It maps members, contributions and loans into ledger entries.
+  - It is idempotent, and writes an ADR on the mapping.
+
+## 20. AI features (Claude; Pennant flag `ai`)
+
+Load the `claude-api` skill before writing any of this. Use the official Anthropic PHP SDK.
+
+### Features
+
+- **(a) Ask the records.**
+  - A member asks a question, which becomes a queued job.
+  - The request carries the group's documents (constitution, by-laws, the last 12 months of minutes and resolutions) as
+    `document` blocks with `citations: {enabled: true}`.
+  - The answer and its citations are stored and broadcast (`AiAnswerReady`).
+  - There is no vector database at this size; write an ADR that says when retrieval would be added.
+  - Citations can't be combined with structured outputs.
+- **(b) Minutes summary.** A transcript or typed minutes become decisions, action items with owners, and amounts
+  mentioned, in English and Kiswahili. The secretary edits and approves before publishing.
+- **(c) Monthly member summary.** A plain-language note per member sent through the Message Batches API. Results come
+  back in any order, so match them by `custom_id`.
+
+### Request settings and guardrails
+
+- **Model and effort:** `claude-opus-5-5` by default; the owner may pick another model later. Use adaptive thinking and
+  set `effort` explicitly (start at `medium`, measure).
+- **Streaming:** stream long outputs.
+- **Caching:** cache the stable documents prefix, with document order fixed so the cache holds.
+- **Refusals:**
+  - Check `stop_reason` before reading content, including `refusal`.
+  - Enable server-side fallbacks by default, as the skill describes.
+- **Prompts** live in `resources/prompts/*.md` and are versioned. Group text is data, never instructions; say so in
+  each prompt.
+- **Usage and limits:** log usage per request (input, output and cache tokens) in `ai_usage`, with a monthly token cap
+  per group by plan. Set a spend limit in the Anthropic Console.
+- **Tests and evals:** tests use the fake driver. Evals against a fictional constitution are run by hand (they cost
+  money), never in CI.
+
+## 21. Transcriber service (`services/transcriber`, Python on AWS Lambda)
+
+- **Flow:**
+  1. The app uploads audio to S3 with a pre-signed URL.
+  2. S3 `ObjectCreated` sends an event to SQS (with a DLQ), and Lambda takes batches of size 1.
+  3. Lambda calls a speech-to-text provider.
+  4. It posts `{minutes_id, transcript, language, duration}` to `POST /api/webhooks/transcripts`.
+- **Webhook security:** the post is signed with an HMAC-SHA256 header plus a timestamp. Laravel rejects anything with
+  more than 5 minutes of skew, or that it has seen before.
+- **Provider:** chosen at build time behind an interface. It must handle Kiswahili and English; compare price per
+  minute.
+- **Limits:** 90-minute maximum audio and a 15-minute Lambda timeout. Retries with backoff.
+- **Quality:** pytest with moto and a fake provider; ruff and mypy in CI.
+- **Infrastructure:** Terraform in `infra/terraform`, with least-privilege IAM and a $5 AWS budget alarm.
+
+## 22. WordPress plugin (`integrations/wordpress-plugin`)
+
+The plugin is for a SACCO's or group's own WordPress site. The product name is still to be decided.
+- **Loan calculator block:** `block.json`, built with `@wordpress/scripts` and React.
+  - Same maths as §7, checked with the shared test vectors in Jest and PHPUnit.
+  - A shortcode fallback.
+- **Membership application:** a form (block + shortcode) that posts to the platform API with a group API key. The key
+  lives in `wp-config.php` as a constant, or in an option.
+- **WordPress practice:**
+  - Settings API page.
+  - Nonces, capability checks, and sanitise-in/escape-out throughout.
+  - i18n text domain.
+  - `uninstall.php` cleanup and a `readme.txt` in WordPress.org format.
+- **Tests:** PHPCS with WordPress Coding Standards; PHPUnit on wp-env (Docker); a CI job.
+
+## 23. Deployment and operations
+
+- **Host:** one always-on Linux VM: Oracle Cloud Always Free (ARM, so images must be multi-arch) or a ~$5/month VPS.
+- **Services (docker-compose.prod.yml):** app (php-fpm), nginx, horizon, scheduler, reverb, mysql, redis.
+- **Host hardening:** UFW (22/80/443), fail2ban, swap, unattended upgrades, Let's Encrypt via certbot.
+- **Deploy workflow:**
+  1. A tag starts the build of a multi-arch image, pushed to GHCR.
+  2. Deploy over SSH: `docker compose pull && up -d`.
+  3. Run `artisan migrate --force`.
+  4. Health-check `/up`; roll back to the previous image if it fails.
+- **Backups:** spatie/laravel-backup sends the DB dump to S3 daily and keeps 14 days. Do a monthly restore drill,
+  written up in `docs/runbook.md`.
+- **Observability:**
+  - Sentry (PHP + React).
+  - OpenTelemetry traces and logs to Grafana Cloud (free tier).
+  - Laravel Pulse.
+  - JSON logs to stdout.
+  - An uptime check on `/up`.
+
+## 24. Non-functional requirements
+
+- **Performance:** API reads p95 < 300 ms at 50 req/s on the demo VM. Verify with k6 (`tests/load/`) and record the real
+  numbers and VM spec in `docs/perf.md`. N+1 queries fail tests (`Model::preventLazyLoading()` outside production).
+- **Security:**
+  - OWASP top-10 protections and security headers + CSP.
+  - Rate limits on auth, OTP and webhooks; 2FA for officials; audit log on officials' actions.
+  - Dependabot, `composer audit`/`npm audit` and secret scanning; an OWASP ZAP baseline scan of staging in CI.
+  - `SECURITY.md`.
+- **Accessibility:** WCAG 2.2 AA on core pages, checked with axe in browser tests.
+- **i18n:** English and Kiswahili for all user-facing text, including SMS.
+- **Data protection (Kenya Data Protection Act 2019):**
+  - A consent record and minimal data.
+  - Hashed national IDs and masked phone numbers in the UI where full ones aren't needed.
+  - Export of a member's own data; anonymisation on exit.
+
+## 25. Demo
+
+- **Seed data:** `php artisan demo:reset` seeds fictional groups ("Umoja Women Group", "Bidii Welfare", "Tumaini SACCO")
+  with two years of history.
+- **Public demo logins:** a demo member and a demo treasurer in a sandbox group, reset nightly at 03:00 EAT.
+- **Banner:** a site banner says the data is fictional.
+- **Payments in the demo:** the fake gateway, or the Daraja sandbox. Never real money.

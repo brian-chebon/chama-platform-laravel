@@ -1,0 +1,63 @@
+# Private notes (also guarded by docs/private/.gitignore)
+/docs/private/
+
+# Laravel skeleton defaults
+/.phpunit.cache
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/auth.json
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+
+# Claude Code local settings
+/.claude/settings.local.json
+
+# Coverage and test output
+/coverage
+/build
+/tests/Browser/screenshots
+/playwright-report
+/test-results
+
+# Python (services/transcriber)
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Terraform (infra/terraform)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# WordPress plugin build (integrations/wordpress-plugin)
+/integrations/wordpress-plugin/**/node_modules
+/integrations/wordpress-plugin/**/build
+/integrations/wordpress-plugin/**/vendor
+
+# Secrets that must never land in git
+*.pem
+*.key
+firebase-service-account*.json
