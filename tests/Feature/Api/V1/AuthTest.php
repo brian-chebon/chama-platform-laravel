@@ -218,6 +218,17 @@ describe('verifying a code', function (): void {
         ($this->verify)(($this->lastCode)())->assertOk();
     });
 
+    it('does not count tries when the phone has no live code, so junk requests cannot lock a member out', function (): void {
+        RateLimiter::for('otp', fn (): Limit => Limit::none());
+
+        foreach (range(1, 25) as $ignored) {
+            ($this->verify)('123456')->assertUnprocessable();
+        }
+
+        ($this->sendCode)()->assertAccepted();
+        ($this->verify)(($this->lastCode)())->assertOk();
+    });
+
     it('expires codes after five minutes', function (): void {
         ($this->sendCode)();
         $this->travel(301)->seconds();

@@ -16,8 +16,9 @@ use Illuminate\Support\Facades\RateLimiter;
  * Sends and checks the six-digit sign-in codes for the app (SPEC §11, §12).
  *
  * - A code is valid for 5 minutes and survives 5 wrong tries; then it is burnt.
- * - A phone gets at most 3 codes per 10 minutes, and at most 20 wrong tries a day across all its codes. Sending a new
- *   code replaces the old one.
+ * - A phone gets at most 3 codes per 10 minutes, and at most 20 wrong guesses a day at its live codes. Tries when the
+ *   phone has no live code don't count, so junk requests can't lock a member out. Sending a new code replaces the old
+ *   one.
  * - Only an HMAC-SHA256 of the code (keyed with the app key and bound to the phone) is stored.
  * - Unknown numbers get the same answers and the same limits as known ones, so the API never reveals who is
  *   registered. The request does the same work for both (a rate-limit hit and a queued IssueOtp job); the lookup,
@@ -99,11 +100,14 @@ final readonly class OtpBroker
         $failures = 'otp-verify-failures:'.$phone->e164;
 
         // Bounds guessing from many IPs: 3 codes × 5 tries every 10 minutes would otherwise allow ~2,000 tries a day.
+        // Only real guesses against a live code count, so nobody can lock a member out with junk requests alone:
+        // every code they would have to guess against is texted to the member first.
         if (RateLimiter::tooManyAttempts($failures, self::MAX_FAILED_VERIFIES_PER_DAY)) {
             return null;
         }
 
-        $accepted = DB::transaction(function () use ($phone, $code): bool {
+        // true: the code matched; false: a wrong guess at a live code; null: there was no live code to guess at.
+        $outcome = DB::transaction(function () use ($phone, $code): ?bool {
             // The lock serialises guesses, so parallel requests can't get more than MAX_ATTEMPTS tries at one code.
             $otp = OtpCode::query()
                 ->where('phone', $phone->e164)
@@ -114,7 +118,7 @@ final readonly class OtpBroker
                 ->first();
 
             if ($otp === null || $otp->attempts >= self::MAX_ATTEMPTS) {
-                return false;
+                return null;
             }
 
             $otp->attempts++;
@@ -129,9 +133,11 @@ final readonly class OtpBroker
             return $matches;
         });
 
-        if (! $accepted) {
+        if ($outcome === false) {
             RateLimiter::hit($failures, 86_400);
+        }
 
+        if ($outcome !== true) {
             return null;
         }
 

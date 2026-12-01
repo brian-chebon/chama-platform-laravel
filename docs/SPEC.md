@@ -224,8 +224,11 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 - **Templates:** in `lang/en` and `lang/sw`. Every send is queued and rate-limited.
 - **OTP:** 6 digits, stored as an HMAC-SHA256 (keyed with the app key, bound to the phone), valid 5 minutes, at most 5
   attempts; then the code is burnt. A new code replaces the previous one, and each code works once.
-  - Limits: 3 sends per phone per 10 minutes; 20 wrong tries per phone per day across its codes; 10 requests/min per
-    IP on the `auth/otp/*` routes.
+  - Limits: 3 sends per phone per 10 minutes; 20 wrong guesses per phone per day at its live codes; 10 requests/min
+    per IP on the `auth/otp/*` routes.
+  - Support: tries when the phone has no live code don't count toward the daily cap, so nobody can lock a member out
+    without texting them codes. A member who hits the cap can sign in again 24 hours after their first wrong guess;
+    phone-only members have no other way in until then.
   - Unknown numbers get the same answers and the same limits as known ones, so the API never reveals who is
     registered. The request does the same work for both (a rate-limit hit and a queued job); looking the number up,
     creating the code and texting it happen in the job. People join through their group (an official adds or invites
