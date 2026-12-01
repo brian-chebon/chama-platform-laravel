@@ -44,15 +44,15 @@ final readonly class LedgerService
         $group = $this->currentGroup->get();
         $total = $this->checkShape($data);
 
-        return DB::transaction(function () use ($data, $group, $total): JournalEntry {
+        return DB::transaction(function () use ($data, $group): JournalEntry {
             // One posting at a time per group, so balance rows and idempotency checks can't race.
             Group::query()->whereKey($group->getKey())->lockForUpdate()->first();
 
             if ($data->idempotencyKey !== null) {
-                $existing = JournalEntry::query()->with('lines')->where('idempotency_key', $data->idempotencyKey)->first();
+                $existing = JournalEntry::query()->with('lines.account')->where('idempotency_key', $data->idempotencyKey)->first();
 
                 if ($existing !== null) {
-                    if ($existing->type !== $data->type || $existing->totalDebitMinor() !== $total) {
+                    if ($existing->type !== $data->type || $this->fingerprint($existing) !== $this->fingerprintOf($data)) {
                         throw InvalidPosting::idempotencyConflict($data->idempotencyKey);
                     }
 
@@ -115,12 +115,12 @@ final readonly class LedgerService
             throw InvalidPosting::alreadyReversed($entry->getKey());
         }
 
-        $entry->loadMissing('lines.account');
+        $entry->loadMissing(['lines.account', 'lines.member']);
 
         $lines = array_values($entry->lines->map(function (JournalLine $line): LineData {
             $code = AccountCode::from($line->account->code);
             $amount = Money::ofMinor($line->debit_minor + $line->credit_minor);
-            $member = $line->member_id === null ? null : Membership::query()->findOrFail($line->member_id);
+            $member = $line->member;
 
             return $line->debit_minor > 0
                 ? LineData::credit($code, $amount, $member, $line->memo)
@@ -150,6 +150,31 @@ final readonly class LedgerService
         }
 
         return Money::ofMinor((int) $query->sum('balance_minor') * $code->type()->sign());
+    }
+
+    /**
+     * The lines of a stored entry as sorted "account|member|debit|credit" strings, to compare with a replayed posting.
+     */
+    private function fingerprint(JournalEntry $entry): string
+    {
+        $lines = $entry->lines
+            ->map(fn (JournalLine $l) => "{$l->account->code}|{$l->member_id}|{$l->debit_minor}|{$l->credit_minor}")
+            ->sort()
+            ->values()
+            ->all();
+
+        return implode(';', $lines);
+    }
+
+    private function fingerprintOf(EntryData $data): string
+    {
+        $lines = array_map(
+            fn (LineData $l) => "{$l->account->value}|{$l->memberId}|{$l->debitMinor}|{$l->creditMinor}",
+            $data->lines,
+        );
+        sort($lines);
+
+        return implode(';', $lines);
     }
 
     /**

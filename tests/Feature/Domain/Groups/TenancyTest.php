@@ -151,6 +151,20 @@ describe('ResolveCurrentGroup middleware', function () {
         $this->actingAs($user)->get("/_test/groups/{$group->id}")->assertNotFound();
     });
 
+    it('binds tenant models in the same route inside the group', function () {
+        Route::middleware(['web', 'auth', 'group'])
+            ->get('/_test/groups/{group}/members/{member}', fn (Group $group, Membership $member) => $member->member_no);
+
+        $group = Group::factory()->create();
+        $other = Group::factory()->create();
+        $user = User::factory()->create();
+        $mine = app(CurrentGroup::class)->run($group, fn () => Membership::factory()->for($user)->create(['member_no' => '0005']));
+        $theirs = app(CurrentGroup::class)->run($other, fn () => Membership::factory()->create());
+
+        $this->actingAs($user)->get("/_test/groups/{$group->id}/members/{$mine->id}")->assertOk()->assertSee('0005');
+        $this->actingAs($user)->get("/_test/groups/{$group->id}/members/{$theirs->id}")->assertNotFound();
+    });
+
     it('answers 404 for a group that does not exist', function () {
         $this->actingAs(User::factory()->create())->get('/_test/groups/01JZZZZZZZZZZZZZZZZZZZZZZZ')->assertNotFound();
     });

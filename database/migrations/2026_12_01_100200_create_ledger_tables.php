@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -62,6 +63,13 @@ return new class extends Migration
             $table->index(['group_id', 'account_id', 'member_id']);
             $table->index(['group_id', 'member_id']);
         });
+
+        // The same rule LedgerService enforces, kept by the database too (MySQL 8.0.16+ and PostgreSQL).
+        if (in_array(DB::getDriverName(), ['mysql', 'pgsql'], true)) {
+            DB::statement('ALTER TABLE journal_lines ADD CONSTRAINT journal_lines_one_side CHECK (
+                (debit_minor > 0 AND credit_minor = 0) OR (credit_minor > 0 AND debit_minor = 0)
+            )');
+        }
 
         Schema::create('balances', function (Blueprint $table) {
             $table->ulid('id')->primary();
