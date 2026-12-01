@@ -140,7 +140,7 @@ export default function Contributions({
                                                         variant="destructive"
                                                         className="ml-2"
                                                     >
-                                                        {t('suspended')}
+                                                        {t('Suspended')}
                                                     </Badge>
                                                 )}
                                             </td>

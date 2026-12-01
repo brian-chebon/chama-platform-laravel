@@ -10,6 +10,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { useTrans } from '@/hooks/use-trans';
+import { roleLabel } from '@/lib/labels';
 import { moneyTone } from '@/lib/money';
 import { pdf } from '@/routes/groups/members/statement';
 import type { Group, Money, Standing } from '@/types';
@@ -78,7 +79,9 @@ export default function GroupHome({
                         })}
                     />
                     <div className="flex items-center gap-2">
-                        <Badge variant="secondary">{t(membership.role)}</Badge>
+                        <Badge variant="secondary">
+                            {t(roleLabel(membership.role))}
+                        </Badge>
                         <Button asChild size="sm" variant="outline">
                             {/* A file download, so a plain link rather than an Inertia visit. */}
                             <a

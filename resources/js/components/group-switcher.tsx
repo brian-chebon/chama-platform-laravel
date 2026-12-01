@@ -14,6 +14,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useTrans } from '@/hooks/use-trans';
+import { roleLabel } from '@/lib/labels';
 import { dashboard } from '@/routes';
 import { show } from '@/routes/groups';
 
@@ -39,7 +40,7 @@ export function GroupSwitcher() {
                                 </span>
                                 {currentGroup && (
                                     <span className="truncate text-xs text-muted-foreground capitalize">
-                                        {t(currentGroup.role)}
+                                        {t(roleLabel(currentGroup.role))}
                                     </span>
                                 )}
                             </div>

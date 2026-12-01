@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTrans } from '@/hooks/use-trans';
+import { roleLabel, statusLabel } from '@/lib/labels';
 import { pdf } from '@/routes/groups/members/statement';
 import type { Member } from '@/types';
 
@@ -39,6 +40,8 @@ export default function Members({
 }: Props) {
     const { currentGroup } = usePage().props;
     const t = useTrans();
+    // In the demo nobody has a phone, and members see only their own: don't show a column of dashes.
+    const showPhones = members.data.some((member) => member.phone);
 
     if (!currentGroup) {
         return null;
@@ -79,9 +82,11 @@ export default function Members({
                                     <th className="px-3 py-2 font-medium">
                                         {t('Joined')}
                                     </th>
-                                    <th className="px-3 py-2 font-medium">
-                                        {t('Phone')}
-                                    </th>
+                                    {showPhones && (
+                                        <th className="px-3 py-2 font-medium">
+                                            {t('Phone')}
+                                        </th>
+                                    )}
                                     <th className="px-3 py-2 font-medium">
                                         <span className="sr-only">
                                             {t('Statement')}
@@ -99,7 +104,7 @@ export default function Members({
                                             {member.name}
                                         </td>
                                         <td className="px-3 py-2">
-                                            {t(member.role)}
+                                            {t(roleLabel(member.role))}
                                         </td>
                                         <td className="px-3 py-2">
                                             <Badge
@@ -107,15 +112,17 @@ export default function Members({
                                                     statusVariant[member.status]
                                                 }
                                             >
-                                                {t(member.status)}
+                                                {t(statusLabel(member.status))}
                                             </Badge>
                                         </td>
                                         <td className="px-3 py-2">
                                             {member.joined_at ?? '—'}
                                         </td>
-                                        <td className="px-3 py-2 tabular-nums">
-                                            {member.phone ?? '—'}
-                                        </td>
+                                        {showPhones && (
+                                            <td className="px-3 py-2 tabular-nums">
+                                                {member.phone ?? '—'}
+                                            </td>
+                                        )}
                                         <td className="px-3 py-2 text-right">
                                             {(currentGroup.is_official ||
                                                 member.id ===
@@ -224,7 +231,7 @@ export default function Members({
                                         >
                                             {invitableRoles.map((role) => (
                                                 <option key={role} value={role}>
-                                                    {t(role)}
+                                                    {t(roleLabel(role))}
                                                 </option>
                                             ))}
                                         </select>

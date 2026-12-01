@@ -29,6 +29,9 @@ export default function Login({
         <>
             <Head title="Log in" />
 
+            {/* First on the page, so demo visitors see the logins without scrolling. */}
+            <DemoLogins logins={demoLogins} />
+
             <PasskeyVerify />
 
             <Form
@@ -114,8 +117,6 @@ export default function Login({
                     {status}
                 </div>
             )}
-
-            <DemoLogins logins={demoLogins} />
         </>
     );
 }
