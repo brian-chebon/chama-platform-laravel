@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Contributions\Models\Contribution;
+use App\Domain\Groups\Enums\MembershipRole;
+use App\Domain\Groups\Models\Group;
+use App\Domain\Groups\Models\Membership;
+use App\Domain\Groups\Tenancy\CurrentGroup;
+use App\Domain\Ledger\LedgerVerifier;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Database\Seeders\DemoSeeder;
+
+// Two months of history keeps these tests quick; `demo:reset` seeds 24.
+beforeEach(function (): void {
+    config()->set('demo.history_months', 2);
+});
+
+it('seeds the groups from the spec with made-up people, balanced ledgers and a history', function (): void {
+    $this->seed(DemoSeeder::class);
+
+    expect(Group::query()->orderBy('name')->pluck('name')->all())
+        ->toBe(['Bidii Welfare', 'Sandbox Chama', 'Tumaini SACCO', 'Umoja Women Group']);
+
+    foreach (Group::all() as $group) {
+        resolve(CurrentGroup::class)->run($group, function (Group $group): void {
+            $verifier = resolve(LedgerVerifier::class);
+
+            expect(Contribution::query()->count())->toBeGreaterThan(0, "{$group->name} has no contributions")
+                ->and($verifier->unbalancedEntries())->toBe([])
+                ->and($verifier->trialBalanceMinor())->toBe(0)
+                ->and($verifier->drift())->toBe([]);
+
+            // Recorded "at the time", not all at the moment of seeding.
+            expect(CarbonImmutable::parse((string) Contribution::query()->min('created_at'))->lt(now()->subWeeks(3)))->toBeTrue();
+        });
+    }
+
+    expect(Contribution::withoutGlobalScopes()->whereNotNull('voided_at')->exists())->toBeTrue();
+
+    // Fictional people only (CLAUDE.md): example.com addresses and no phone numbers at all.
+    $users = User::all();
+
+    expect($users)->not->toBeEmpty()
+        ->and($users->reject(fn (User $user): bool => str_ends_with($user->email, '@example.com')))->toBeEmpty()
+        ->and($users->whereNotNull('phone'))->toBeEmpty();
+});
+
+it('puts the two demo logins in the sandbox group, and only they know their password', function (): void {
+    $this->seed(DemoSeeder::class);
+
+    $sandbox = Group::query()->where('name', 'Sandbox Chama')->sole();
+    $roles = resolve(CurrentGroup::class)->run($sandbox, fn (): array => Membership::query()
+        ->with('user')
+        ->get()
+        ->mapWithKeys(fn (Membership $m): array => [$m->user->email => $m->role])
+        ->all());
+
+    expect($roles['demo.treasurer@example.com'])->toBe(MembershipRole::Treasurer)
+        ->and($roles['demo.member@example.com'])->toBe(MembershipRole::Member)
+        ->and(User::query()->where('email', 'demo.member@example.com')->sole()->memberships)->toHaveCount(1);
+
+    $this->post(route('login.store'), ['email' => 'demo.treasurer@example.com', 'password' => 'password']);
+    $this->assertAuthenticated();
+
+    auth()->logout();
+    $someoneElse = User::query()->where('email', 'not like', 'demo.%')->firstOrFail();
+
+    $this->post(route('login.store'), ['email' => $someoneElse->email, 'password' => 'password']);
+    $this->assertGuest();
+});

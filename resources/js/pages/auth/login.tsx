@@ -1,4 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
+import { DemoLogins } from '@/components/demo-logins';
+import type { DemoLogin } from '@/components/demo-logins';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -15,9 +17,14 @@ import PasskeyVerify from '@/components/passkey-verify';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    demoLogins?: DemoLogin[];
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({
+    status,
+    canResetPassword,
+    demoLogins = [],
+}: Props) {
     return (
         <>
             <Head title="Log in" />
@@ -107,6 +114,8 @@ export default function Login({ status, canResetPassword }: Props) {
                     {status}
                 </div>
             )}
+
+            <DemoLogins logins={demoLogins} />
         </>
     );
 }

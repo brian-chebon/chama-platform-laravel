@@ -113,7 +113,9 @@ build) can't load PHPStan's native extension, and the tests need the MySQL/Postg
   `sail npx playwright install chromium`.
 - **Coverage:** `sail exec -e XDEBUG_MODE=coverage laravel.test php vendor/bin/pest --coverage --min=80`.
 - **API docs:** `sail artisan scribe:generate`.
-- **Demo data:** `sail artisan demo:reset`.
+- **Demo data:** `sail artisan migrate --seed` seeds it into an empty database. `sail artisan demo:reset` wipes the
+  database and seeds it again; it needs `DEMO_MODE=true` in `.env` (ADR 0007). Demo logins: `demo.treasurer@example.com`
+  and `demo.member@example.com`, password `password`.
 
 ## Working rules
 

@@ -45,6 +45,18 @@ Hosting is not chosen yet. On whichever VM it is:
 
 Put the secrets on a `production` environment, so you can require an approval before each deploy.
 
+## The public demo server
+
+The demo is its own deployment (ADR 0007). On that server only:
+
+1. Set `DEMO_MODE=true` in `/opt/chama/.env`. `DEMO_PASSWORD` is optional; it defaults to `password` and is shown on the
+   login page.
+2. After the first deploy, seed it once:
+   `docker compose -f docker-compose.prod.yml run --rm app php artisan demo:reset --force`.
+3. From then on, the scheduler container runs `demo:reset` every night at 03:00 EAT.
+
+Never set `DEMO_MODE=true` on a server with real groups: `demo:reset` wipes the whole database.
+
 ## Running the production images locally
 
 ```bash

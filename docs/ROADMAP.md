@@ -62,7 +62,10 @@ Section references (§) point to `docs/SPEC.md`.
 - [ ] Inertia React (§16):
   - app layout, dashboard v1, members and the contributions grid;
   - the EN/SW switch.
-- [ ] `DemoSeeder` and `demo:reset`, with read-only demo users (§25).
+- [x] `DemoSeeder` and `demo:reset`, with read-only demo users (§25).
+  - 2026-12-01: ADR 0007. The demo is its own deployment (`DEMO_MODE=true`). `demo:reset` runs `migrate:fresh` and
+    seeds four groups with 24 months of contributions through the domain actions, nightly at 03:00 EAT. The two demo
+    logins are locked against account changes. There's a banner on every page and the logins are on the login page.
 - [ ] Production image (multi-arch) and `deploy/docker-compose.prod.yml`. VM provisioned per §23: TLS, UFW, swap,
   unattended upgrades.
   - 2026-12-01: the `app` (php-fpm) and `web` (nginx) images, the compose file and `deploy/scripts/deploy.sh` are
