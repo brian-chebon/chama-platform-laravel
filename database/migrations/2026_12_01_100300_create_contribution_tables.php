@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -72,6 +73,11 @@ return new class extends Migration
             $table->index(['group_id', 'schedule_id', 'member_id']);
             $table->index(['group_id', 'received_on']);
         });
+
+        if (in_array(DB::getDriverName(), ['mysql', 'pgsql'], true)) {
+            DB::statement('ALTER TABLE contributions ADD CONSTRAINT contributions_amount_positive CHECK (amount_minor > 0)');
+            DB::statement('ALTER TABLE contribution_schedules ADD CONSTRAINT contribution_schedules_amount_positive CHECK (amount_minor > 0)');
+        }
     }
 
     public function down(): void
