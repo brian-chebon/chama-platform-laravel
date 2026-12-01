@@ -9,14 +9,14 @@ use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Groups\Models\Group;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Description('Create contribution periods that have come due, for every active schedule in every group')]
+#[Signature('contributions:generate-periods {--until= : Date (Y-m-d) to generate up to; defaults to today}')]
 final class GeneratePeriodsCommand extends Command
 {
-    protected $signature = 'contributions:generate-periods {--until= : Date (Y-m-d) to generate up to; defaults to today}';
-
-    protected $description = 'Create contribution periods that have come due, for every active schedule in every group';
-
     public function handle(CurrentGroup $currentGroup, GeneratePeriods $generate): int
     {
         $created = 0;

@@ -40,7 +40,7 @@ final class ContributionArrears
             ->where('schedule_id', $schedule->getKey())
             ->whereDate('due_on', '<=', $asOf->toDateString())
             ->pluck('due_on')
-            ->map(fn (mixed $date) => CarbonImmutable::parse($date instanceof Carbon ? $date->toDateString() : (string) $date));
+            ->map(fn (mixed $date): CarbonImmutable => CarbonImmutable::parse($date instanceof Carbon ? $date->toDateString() : (string) $date));
 
         $members = Membership::query()
             ->whereIn('status', [MembershipStatus::Active, MembershipStatus::Suspended])
@@ -61,7 +61,7 @@ final class ContributionArrears
 
         foreach ($members as $member) {
             $joined = $member->joined_at === null ? null : CarbonImmutable::parse($member->joined_at->toDateString());
-            $periodsOwed = $dueDates->filter(fn (CarbonImmutable $due) => $joined === null || $joined->lte($due))->count();
+            $periodsOwed = $dueDates->filter(fn (CarbonImmutable $due): bool => ! $joined instanceof CarbonImmutable || $joined->lte($due))->count();
             $expected = $schedule->amountFor($member)->multipliedBy($periodsOwed);
 
             $result[$member->getKey()] = new MemberArrears(

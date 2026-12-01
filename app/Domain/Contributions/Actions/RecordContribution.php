@@ -38,7 +38,7 @@ final readonly class RecordContribution
         ?Membership $recordedBy = null,
         ?string $idempotencyKey = null,
     ): Contribution {
-        if ($idempotencyKey !== null && ($existing = $this->replay($idempotencyKey, $member, $schedule, $amount)) !== null) {
+        if ($idempotencyKey !== null && ($existing = $this->replay($idempotencyKey, $member, $schedule, $amount)) instanceof Contribution) {
             return $existing;
         }
 

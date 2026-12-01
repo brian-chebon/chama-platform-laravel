@@ -11,6 +11,7 @@ use App\Domain\Ledger\Models\JournalEntry;
 use App\Domain\Shared\Casts\MoneyCast;
 use App\Domain\Shared\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -95,7 +96,8 @@ class Contribution extends Model
     /**
      * @param  Builder<self>  $query
      */
-    public function scopeCounted(Builder $query): void
+    #[Scope]
+    protected function counted(Builder $query): void
     {
         $query->whereNull('voided_at');
     }
