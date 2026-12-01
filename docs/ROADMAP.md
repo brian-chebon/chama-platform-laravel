@@ -54,6 +54,8 @@ Section references (§) point to `docs/SPEC.md`.
   - 2026-12-01: domain layer done (schedules, overrides, periods, record/void, arrears, JSON statement). Web, API
     and PDF still to do.
 - [ ] API v1 skeleton (§13):
+  - 2026-12-01: done except Scribe. Nested routes, problem+json, cursor pagination, the 60/min limit, and me, groups,
+    members, statements and contributions.
   - versioning, resources, problem+json errors, cursor pagination and rate limits;
   - Scribe docs generated in CI, with the OpenAPI file committed.
 - [ ] Sync push/pull with the idempotency log and tombstones (§14), which the app's offline mode needs.

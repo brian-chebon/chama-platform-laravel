@@ -42,8 +42,12 @@ final readonly class ResolveCurrentGroup
 
         abort_unless($membership instanceof Membership, 404);
 
-        $this->currentGroup->set($group);
+        $this->currentGroup->set($group, $membership);
         $request->attributes->set('membership', $membership);
+
+        // Controllers read the group from CurrentGroup. Removing the parameter keeps {member} and the other bound
+        // models in the right argument positions.
+        $request->route()?->forgetParameter('group');
 
         return $next($request);
     }

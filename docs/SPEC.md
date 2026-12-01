@@ -124,8 +124,10 @@ generated postings: every entry balances, and the trial balance is always zero.
 - **Schedules:**
   - Each schedule has an amount, a frequency (weekly, biweekly, monthly or per meeting) and a due day, with per-member
     overrides.
-  - `contribution_periods` hold what is expected. What is paid comes from tagged postings, so
-    arrears = expected − paid.
+  - `contribution_periods` hold what is expected. What is paid comes from the `contributions` table: one row per
+    payment, linked to its journal entry, voided rather than edited. So arrears = expected − paid. M-Pesa receipts
+    (Phase 2) must create `contributions` rows too.
+  - An override applies to every period, past ones included, from the moment it is set.
 - **Fine rules:** late contribution (fixed or %), absence, late arrival, and custom. The scheduler applies the automatic
   ones daily at 06:00 EAT, and each application is idempotent per period.
 - **Reminders:** SMS and push, never between 21:00 and 07:00 EAT.
@@ -241,8 +243,13 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 
 ### Conventions
 
-- Everything sits under `/api/v1`, uses JSON and API Resources, and paginates by cursor.
-- Errors use RFC 7807 `application/problem+json`.
+- Everything sits under `/api/v1`, uses JSON and API Resources, and paginates by cursor (`cursor`, `per_page`).
+- **Everything a group owns is nested under `/api/v1/groups/{group}/…`** (decided 2026-12-01). The `group` middleware
+  checks for an active membership (404 otherwise) and sets the current group before route-model binding, so records
+  from another group are a 404 too. Only `me`, `groups`, `auth/*` and `devices` sit outside.
+- Errors use RFC 9457 (formerly 7807) `application/problem+json`, with a machine-readable `code` member
+  (`validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `rate_limited`, `domain_rule`, `server_error`).
+  Validation problems carry `errors`.
 - An `Idempotency-Key` header is required on payment initiation and sync push.
 - Rate limits:
   - 60 requests/min per token;
@@ -255,14 +262,14 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 | Area | Endpoints |
 |---|---|
 | Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `POST auth/logout`, `GET me`, `GET/DELETE devices`, `POST devices` (FCM token) |
-| Groups | `GET groups`, `GET groups/{g}` (dashboard summary), `GET groups/{g}/members`, `GET groups/{g}/members/{m}/statement?from&to&format=json\|pdf` |
-| Contributions | `GET groups/{g}/contributions?status=` |
-| Payments | `POST groups/{g}/payments/stk` (202 + payment), `GET payments/{p}` |
-| Loans | `GET groups/{g}/loan-products`, `GET/POST groups/{g}/loans`, `GET loans/{l}` (+ schedule), `POST loans/{l}/approve\|reject\|disburse` |
+| Groups | `GET groups`, `GET groups/{g}` (home summary), `GET groups/{g}/members[/{m}]`, `GET groups/{g}/members/{m}/statement?from&to&format=json\|pdf` |
+| Contributions | `GET groups/{g}/contributions?member=&schedule=&status=counted\|voided` |
+| Payments | `POST groups/{g}/payments/stk` (202 + payment), `GET groups/{g}/payments/{p}` |
+| Loans | `GET groups/{g}/loan-products`, `GET/POST groups/{g}/loans`, `GET groups/{g}/loans/{l}` (+ schedule), `POST groups/{g}/loans/{l}/approve\|reject\|disburse` |
 | Merry-go-round | `GET groups/{g}/merry-go-round` |
-| Meetings | `GET groups/{g}/meetings`, `POST meetings/{mt}/attendance`, `POST meetings/{mt}/minutes/audio` (pre-signed upload), `GET meetings/{mt}/minutes` |
-| AI | `POST groups/{g}/ask` (202; the answer arrives over Reverb or `GET ai-requests/{id}`) |
-| Sync | `POST sync/push`, `GET sync/pull?cursor=` (§14) |
+| Meetings | `GET groups/{g}/meetings`, `POST groups/{g}/meetings/{mt}/attendance`, `POST groups/{g}/meetings/{mt}/minutes/audio` (pre-signed upload), `GET groups/{g}/meetings/{mt}/minutes` |
+| AI | `POST groups/{g}/ask` (202; the answer arrives over Reverb or `GET groups/{g}/ai-requests/{id}`) |
+| Sync | `POST groups/{g}/sync/push`, `GET groups/{g}/sync/pull?cursor=` (§14) |
 | Real-time | `POST broadcasting/auth` (Sanctum) |
 
 ## 14. Offline sync contract

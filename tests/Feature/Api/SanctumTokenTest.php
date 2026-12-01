@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Models\User;
 
-// Proves the Sanctum wiring. The v1 API (SPEC §13) replaces the placeholder /api/user route.
+// Proves the Sanctum wiring through the v1 API (SPEC §13).
 
 it('rejects API requests without a token', function (): void {
-    $this->getJson('/api/user')->assertUnauthorized();
+    $this->getJson('/api/v1/me')->assertUnauthorized();
 });
 
 it('authenticates API requests with a personal access token', function (): void {
@@ -15,9 +15,9 @@ it('authenticates API requests with a personal access token', function (): void 
     $token = $user->createToken('test-device', ['read'])->plainTextToken;
 
     $this->withToken($token)
-        ->getJson('/api/user')
+        ->getJson('/api/v1/me')
         ->assertOk()
-        ->assertJsonPath('id', $user->id);
+        ->assertJsonPath('data.user.id', $user->id);
 });
 
 it('stores token abilities', function (): void {

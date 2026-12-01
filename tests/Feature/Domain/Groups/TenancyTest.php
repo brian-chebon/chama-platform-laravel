@@ -155,7 +155,7 @@ describe('ResolveCurrentGroup middleware', function (): void {
 
     it('binds tenant models in the same route inside the group', function (): void {
         Route::middleware(['web', 'auth', 'group'])
-            ->get('/_test/groups/{group}/members/{member}', fn (Group $group, Membership $member) => $member->member_no);
+            ->get('/_test/groups/{group}/members/{member}', fn (Membership $member) => $member->member_no);
 
         $group = Group::factory()->create();
         $other = Group::factory()->create();

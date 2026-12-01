@@ -6,6 +6,8 @@ namespace App\Domain\Groups\Tenancy;
 
 use App\Domain\Groups\Exceptions\MissingCurrentGroup;
 use App\Domain\Groups\Models\Group;
+use App\Domain\Groups\Models\Membership;
+use LogicException;
 
 /**
  * The group (tenant) the current request, job or command is acting for.
@@ -17,14 +19,26 @@ final class CurrentGroup
 {
     private ?Group $group = null;
 
-    public function set(Group $group): void
+    private ?Membership $membership = null;
+
+    public function set(Group $group, ?Membership $membership = null): void
     {
         $this->group = $group;
+        $this->membership = $membership;
     }
 
     public function forget(): void
     {
         $this->group = null;
+        $this->membership = null;
+    }
+
+    /**
+     * The membership of the person acting in this group: set for web and API requests, absent in jobs and commands.
+     */
+    public function membership(): Membership
+    {
+        return $this->membership ?? throw new LogicException('No acting membership: this is not a member request.');
     }
 
     public function has(): bool
