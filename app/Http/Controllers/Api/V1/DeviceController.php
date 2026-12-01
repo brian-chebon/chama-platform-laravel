@@ -15,14 +15,21 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Knuckles\Scribe\Attributes\Endpoint;
+use Knuckles\Scribe\Attributes\Group;
+use Knuckles\Scribe\Attributes\Response as DocResponse;
+use Knuckles\Scribe\Attributes\ResponseFromFile;
 
 /**
  * The person's signed-in devices (SPEC §12, §13): list them, register the current one for push, revoke any of them.
  *
  * The list is newest sign-in first; expired tokens are left out (the scheduler prunes them).
  */
+#[Group('Devices')]
 final class DeviceController extends Controller
 {
+    #[Endpoint('List my devices', 'Newest sign-in first. `current` marks the device making this request. Expired sign-ins are left out.')]
+    #[ResponseFromFile('docs/api/responses/devices.index.json')]
     public function index(Request $request): AnonymousResourceCollection
     {
         $tokens = PersonalAccessToken::query()
@@ -39,6 +46,8 @@ final class DeviceController extends Controller
      * Registers the FCM token of the device making the request. If the same FCM token was on an older sign-in (the
      * person signed in again on the same phone), it moves here, so the phone never gets a push twice.
      */
+    #[Endpoint('Register this device for push', 'Saves the FCM token on the sign-in making this request. If an older sign-in on the same phone had the token, it moves here, so the phone never gets a push twice.')]
+    #[ResponseFromFile('docs/api/responses/devices.store.json')]
     public function store(StoreDeviceRequest $request): DeviceResource
     {
         $token = $request->user()?->currentAccessToken();
@@ -69,6 +78,8 @@ final class DeviceController extends Controller
     /**
      * Revokes one of the person's own devices. Anyone else's is a 404.
      */
+    #[Endpoint('Sign out a device', 'Revokes one of your own devices. Anyone else\'s is a 404.')]
+    #[DocResponse(status: 204)]
     public function destroy(Request $request, int $token): Response
     {
         PersonalAccessToken::query()

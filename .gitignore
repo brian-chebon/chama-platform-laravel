@@ -1,6 +1,9 @@
 # Private notes (also guarded by docs/private/.gitignore)
 /docs/private/
 
+# Scribe's working files; the published docs are public/docs
+/.scribe
+
 # Laravel skeleton defaults
 /.phpunit.cache
 /node_modules

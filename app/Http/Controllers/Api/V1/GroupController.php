@@ -19,12 +19,18 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Knuckles\Scribe\Attributes\Endpoint;
+use Knuckles\Scribe\Attributes\Group;
+use Knuckles\Scribe\Attributes\ResponseFromFile;
 
+#[Group('You and your groups')]
 final class GroupController extends Controller
 {
     /**
      * GET /api/v1/groups: the groups the person is an active member of.
      */
+    #[Endpoint('My groups', 'The groups the person is an active member of, oldest membership first.')]
+    #[ResponseFromFile('docs/api/responses/groups.index.json')]
     public function index(Request $request): AnonymousResourceCollection
     {
         /** @var User $user */
@@ -41,6 +47,9 @@ final class GroupController extends Controller
     /**
      * GET /api/v1/groups/{group}: the home screen summary (app SPEC §3.2). Group totals are for officials only.
      */
+    #[Endpoint('Group home screen', 'The group, your membership, your balances, and where you stand on each contribution schedule. Officials also get the group\'s totals.')]
+    #[ResponseFromFile('docs/api/responses/groups.show.json')]
+    #[ResponseFromFile('docs/api/responses/errors.not-found.json', 404, description: 'Not an active member of this group')]
     public function show(CurrentGroup $currentGroup, LedgerService $ledger, ContributionArrears $arrears): JsonResponse
     {
         $group = $currentGroup->get();

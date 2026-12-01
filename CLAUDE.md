@@ -112,7 +112,10 @@ build) can't load PHPStan's native extension, and the tests need the MySQL/Postg
 - **Browser tests:** `sail composer test:browser`. The first time, install Chromium with
   `sail npx playwright install chromium`.
 - **Coverage:** `sail exec -e XDEBUG_MODE=coverage laravel.test php vendor/bin/pest --coverage --min=80`.
-- **API docs:** `sail artisan scribe:generate`.
+- **API docs:** `sail composer docs:api` regenerates `public/docs` (HTML, `openapi.yaml`, Postman collection), served
+  at `/docs`. Commit the result; CI fails if it is stale. Endpoints are described with Scribe attributes on the
+  controllers. The example responses in `docs/api/responses` are captured by `ApiExamplesTest`. After changing a
+  resource, run `sail exec -e API_EXAMPLES_WRITE=1 laravel.test php vendor/bin/pest tests/Feature/Api/V1/ApiExamplesTest.php`.
 - **Demo data:** `sail artisan migrate --seed` seeds it into an empty database. `sail artisan demo:reset` wipes the
   database and seeds it again; it needs `DEMO_MODE=true` in `.env` (ADR 0007). Demo logins: `demo.treasurer@example.com`
   and `demo.member@example.com`, password `password`.

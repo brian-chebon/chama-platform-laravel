@@ -56,9 +56,12 @@ Section references (§) point to `docs/SPEC.md`.
 - [ ] Contribution schedules and periods. Cash contributions (web + API). Arrears. Member statement as JSON and PDF (§6).
   - 2026-12-01: domain layer done (schedules, overrides, periods, record/void, arrears, JSON statement). Web, API
     and PDF still to do.
-- [ ] API v1 skeleton (§13):
-  - 2026-12-01: done except Scribe. Nested routes, problem+json, cursor pagination, the 60/min limit, and me, groups,
-    members, statements and contributions.
+- [x] API v1 skeleton (§13):
+  - 2026-12-01: nested routes, problem+json, cursor pagination, the 60/min limit, and me, groups, members, statements
+    and contributions.
+  - 2026-12-01: Scribe writes static docs to `public/docs`, served at `/docs`, with `openapi.yaml` and the Postman
+    collection committed. CI regenerates them and fails if the committed copy is stale. Example responses are
+    captured from real responses by `ApiExamplesTest`.
   - versioning, resources, problem+json errors, cursor pagination and rate limits;
   - Scribe docs generated in CI, with the OpenAPI file committed.
 - [ ] Sync push/pull with the idempotency log and tombstones (§14), which the app's offline mode needs.

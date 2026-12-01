@@ -47,4 +47,19 @@ final class VerifyOtpRequest extends FormRequest
     {
         return $this->enum('platform', DevicePlatform::class);
     }
+
+    /**
+     * What the API docs say about each parameter (Scribe reads this; validation uses rules()).
+     *
+     * @return array<string, array{description: string, example: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'phone' => ['description' => 'The same phone number the code was sent to.', 'example' => '+2547XXXXXXXX'],
+            'code' => ['description' => 'The six-digit code from the text message.', 'example' => '123456'],
+            'device_name' => ['description' => 'Shown in the person\'s device list.', 'example' => 'Pixel 8'],
+            'platform' => ['description' => '`android`, `ios` or `web`.', 'example' => 'android'],
+        ];
+    }
 }

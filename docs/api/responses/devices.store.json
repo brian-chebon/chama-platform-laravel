@@ -1,0 +1,12 @@
+{
+    "data": {
+        "id": 1,
+        "name": "Pixel 8",
+        "platform": "android",
+        "push_enabled": true,
+        "current": true,
+        "last_used_at": "2026-04-10T06:00:00+00:00",
+        "created_at": "2026-04-10T06:00:00+00:00",
+        "expires_at": "2026-05-10T06:00:00+00:00"
+    }
+}

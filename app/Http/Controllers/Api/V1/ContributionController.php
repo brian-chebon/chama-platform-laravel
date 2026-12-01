@@ -10,7 +10,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ContributionIndexRequest;
 use App\Http\Resources\V1\ContributionResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Knuckles\Scribe\Attributes\Endpoint;
+use Knuckles\Scribe\Attributes\Group;
+use Knuckles\Scribe\Attributes\QueryParam;
+use Knuckles\Scribe\Attributes\ResponseFromFile;
 
+#[Group('Contributions')]
 final class ContributionController extends Controller
 {
     /**
@@ -18,6 +23,9 @@ final class ContributionController extends Controller
      *
      * Officials see everyone's and can filter by member; members see only their own.
      */
+    #[Endpoint('List contributions', 'Newest first. Officials see everyone\'s and can filter by member; ordinary members see only their own.')]
+    #[QueryParam('cursor', 'string', 'Where to continue: `meta.next_cursor` from the previous page.', required: false, example: 'No-example')]
+    #[ResponseFromFile('docs/api/responses/contributions.index.json')]
     public function index(ContributionIndexRequest $request, CurrentGroup $currentGroup): AnonymousResourceCollection
     {
         $me = $currentGroup->membership();

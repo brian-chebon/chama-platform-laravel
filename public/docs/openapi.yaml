@@ -1,0 +1,1735 @@
+openapi: 3.0.3
+info:
+  title: 'Chama Platform API v1'
+  description: 'The REST API the mobile app uses (SPEC §13).'
+  version: 1.0.0
+servers:
+  -
+    url: 'http://localhost'
+tags:
+  -
+    name: 'Signing in'
+    description: ''
+  -
+    name: Devices
+    description: ''
+  -
+    name: 'You and your groups'
+    description: ''
+  -
+    name: Members
+    description: ''
+  -
+    name: Contributions
+    description: ''
+  -
+    name: Endpoints
+    description: ''
+components:
+  securitySchemes:
+    default:
+      type: http
+      scheme: bearer
+      description: 'Get a token by signing in with a code: <code>POST /api/v1/auth/otp/request</code>, then <code>POST /api/v1/auth/otp/verify</code>.'
+security:
+  -
+    default: []
+paths:
+  /api/v1/auth/otp/request:
+    post:
+      summary: 'Text me a sign-in code'
+      operationId: textMeASignInCode
+      description: "Texts a six-digit code if the number belongs to a member. The answer is the same 202 either way, so this can't be used to find out who is a member. A number gets at most 3 codes per 10 minutes, and an IP 10 requests a minute; past that, 429 with Retry-After."
+      parameters: []
+      responses:
+        202:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    message: 'If this number belongs to a member, a code is on its way.'
+                    expires_in: 300
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: 'If this number belongs to a member, a code is on its way.'
+                      expires_in:
+                        type: integer
+                        example: 300
+      tags:
+        - 'Signing in'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone:
+                  type: string
+                  description: "The member's phone number. Kenyan numbers may be written as 07XX XXX XXX, 2547XXXXXXXX or +2547XXXXXXXX; other countries need their + prefix. Must not be greater than 32 characters."
+                  example: +2547XXXXXXXX
+              required:
+                - phone
+      security: []
+  /api/v1/auth/otp/verify:
+    post:
+      summary: 'Swap a code for a token'
+      operationId: swapACodeForAToken
+      description: 'Returns a token for this device, valid for 30 days, and records the device. Every failure gets the same 422, which says nothing about whether the number is registered. A code allows 5 tries.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    token: 7|exampletokenexampletokenexampletoken0000
+                    token_type: Bearer
+                    expires_at: '2026-05-10T06:00:00+00:00'
+                    abilities:
+                      - chair
+                      - pay
+                      - read
+                    user:
+                      id: 1
+                      name: 'Neema Mfano'
+                      phone: +2547XXXXXXXX
+                      email: neema@example.com
+                      locale: en
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                        example: 7|exampletokenexampletokenexampletoken0000
+                      token_type:
+                        type: string
+                        example: Bearer
+                      expires_at:
+                        type: string
+                        example: '2026-05-10T06:00:00+00:00'
+                      abilities:
+                        type: array
+                        example:
+                          - chair
+                          - pay
+                          - read
+                        items:
+                          type: string
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            example: 1
+                          name:
+                            type: string
+                            example: 'Neema Mfano'
+                          phone:
+                            type: string
+                            example: +2547XXXXXXXX
+                          email:
+                            type: string
+                            example: neema@example.com
+                          locale:
+                            type: string
+                            example: en
+        422:
+          description: 'Wrong or expired code'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'The request has invalid fields.'
+                  status: 422
+                  detail: 'That code is wrong or has expired. Ask for a new one.'
+                  instance: /api/v1/auth/otp/verify
+                  code: validation_failed
+                  errors:
+                    code:
+                      - 'That code is wrong or has expired. Ask for a new one.'
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'The request has invalid fields.'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'That code is wrong or has expired. Ask for a new one.'
+                  instance:
+                    type: string
+                    example: /api/v1/auth/otp/verify
+                  code:
+                    type: string
+                    example: validation_failed
+                  errors:
+                    type: object
+                    properties:
+                      code:
+                        type: array
+                        example:
+                          - 'That code is wrong or has expired. Ask for a new one.'
+                        items:
+                          type: string
+      tags:
+        - 'Signing in'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone:
+                  type: string
+                  description: 'The same phone number the code was sent to. Must not be greater than 32 characters.'
+                  example: +2547XXXXXXXX
+                code:
+                  type: string
+                  description: 'The six-digit code from the text message. Must match the regex /^\d{6}$/.'
+                  example: '123456'
+                device_name:
+                  type: string
+                  description: "Shown in the person's device list. Must not be greater than 100 characters."
+                  example: 'Pixel 8'
+                platform:
+                  type: string
+                  description: '`android`, `ios` or `web`.'
+                  example: android
+                  enum:
+                    - android
+                    - ios
+                    - web
+              required:
+                - phone
+                - code
+                - device_name
+      security: []
+  /api/v1/auth/logout:
+    post:
+      summary: 'Sign out this device'
+      operationId: signOutThisDevice
+      description: "Revokes the token this request used, and the device's push registration with it. Other devices stay signed in."
+      parameters: []
+      responses:
+        204:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                nullable: true
+      tags:
+        - 'Signing in'
+  /api/v1/devices:
+    get:
+      summary: 'List my devices'
+      operationId: listMyDevices
+      description: 'Newest sign-in first. `current` marks the device making this request. Expired sign-ins are left out.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 1
+                      name: 'Pixel 8'
+                      platform: android
+                      push_enabled: true
+                      current: true
+                      last_used_at: '2026-04-10T06:00:00+00:00'
+                      created_at: '2026-04-10T06:00:00+00:00'
+                      expires_at: '2026-05-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        name: 'Pixel 8'
+                        platform: android
+                        push_enabled: true
+                        current: true
+                        last_used_at: '2026-04-10T06:00:00+00:00'
+                        created_at: '2026-04-10T06:00:00+00:00'
+                        expires_at: '2026-05-10T06:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        name:
+                          type: string
+                          example: 'Pixel 8'
+                        platform:
+                          type: string
+                          example: android
+                        push_enabled:
+                          type: boolean
+                          example: true
+                        current:
+                          type: boolean
+                          example: true
+                        last_used_at:
+                          type: string
+                          example: '2026-04-10T06:00:00+00:00'
+                        created_at:
+                          type: string
+                          example: '2026-04-10T06:00:00+00:00'
+                        expires_at:
+                          type: string
+                          example: '2026-05-10T06:00:00+00:00'
+      tags:
+        - Devices
+    post:
+      summary: 'Register this device for push'
+      operationId: registerThisDeviceForPush
+      description: 'Saves the FCM token on the sign-in making this request. If an older sign-in on the same phone had the token, it moves here, so the phone never gets a push twice.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    name: 'Pixel 8'
+                    platform: android
+                    push_enabled: true
+                    current: true
+                    last_used_at: '2026-04-10T06:00:00+00:00'
+                    created_at: '2026-04-10T06:00:00+00:00'
+                    expires_at: '2026-05-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: 'Pixel 8'
+                      platform:
+                        type: string
+                        example: android
+                      push_enabled:
+                        type: boolean
+                        example: true
+                      current:
+                        type: boolean
+                        example: true
+                      last_used_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      created_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      expires_at:
+                        type: string
+                        example: '2026-05-10T06:00:00+00:00'
+      tags:
+        - Devices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fcm_token:
+                  type: string
+                  description: 'The Firebase Cloud Messaging registration token for push notifications. Must not be greater than 512 characters.'
+                  example: fcm-registration-token-from-the-firebase-sdk
+                platform:
+                  type: string
+                  description: '`android`, `ios` or `web`.'
+                  example: android
+                  enum:
+                    - android
+                    - ios
+                    - web
+              required:
+                - fcm_token
+                - platform
+  '/api/v1/devices/{token}':
+    delete:
+      summary: 'Sign out a device'
+      operationId: signOutADevice
+      description: "Revokes one of your own devices. Anyone else's is a 404."
+      parameters: []
+      responses:
+        204:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                nullable: true
+      tags:
+        - Devices
+    parameters:
+      -
+        in: path
+        name: token
+        description: "The device's ID, from GET devices."
+        example: 12
+        required: true
+        schema:
+          type: integer
+  /api/v1/me:
+    get:
+      summary: 'Who am I'
+      operationId: whoAmI
+      description: 'The signed-in person and the groups they can switch between, including invites waiting for an answer (`status: invited`).'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    user:
+                      id: 1
+                      name: 'Neema Mfano'
+                      phone: +2547XXXXXXXX
+                      email: neema@example.com
+                      locale: en
+                    memberships:
+                      -
+                        id: 01m8s8wr5eg2ykv17csyzr0zg7
+                        member_no: '0001'
+                        role: chairperson
+                        status: active
+                        joined_at: '2026-01-01'
+                        abilities:
+                          - read
+                          - pay
+                          - chair
+                        group:
+                          id: 01m8s8wr37pjjwh9dycjgf31rw
+                          name: 'Umoja Women Group'
+                          slug: umoja-women-group
+                          type: chama
+                          locale: en
+                          timezone: Africa/Nairobi
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            example: 1
+                          name:
+                            type: string
+                            example: 'Neema Mfano'
+                          phone:
+                            type: string
+                            example: +2547XXXXXXXX
+                          email:
+                            type: string
+                            example: neema@example.com
+                          locale:
+                            type: string
+                            example: en
+                      memberships:
+                        type: array
+                        example:
+                          -
+                            id: 01m8s8wr5eg2ykv17csyzr0zg7
+                            member_no: '0001'
+                            role: chairperson
+                            status: active
+                            joined_at: '2026-01-01'
+                            abilities:
+                              - read
+                              - pay
+                              - chair
+                            group:
+                              id: 01m8s8wr37pjjwh9dycjgf31rw
+                              name: 'Umoja Women Group'
+                              slug: umoja-women-group
+                              type: chama
+                              locale: en
+                              timezone: Africa/Nairobi
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01m8s8wr5eg2ykv17csyzr0zg7
+                            member_no:
+                              type: string
+                              example: '0001'
+                            role:
+                              type: string
+                              example: chairperson
+                            status:
+                              type: string
+                              example: active
+                            joined_at:
+                              type: string
+                              example: '2026-01-01'
+                            abilities:
+                              type: array
+                              example:
+                                - read
+                                - pay
+                                - chair
+                              items:
+                                type: string
+                            group:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01m8s8wr37pjjwh9dycjgf31rw
+                                name:
+                                  type: string
+                                  example: 'Umoja Women Group'
+                                slug:
+                                  type: string
+                                  example: umoja-women-group
+                                type:
+                                  type: string
+                                  example: chama
+                                locale:
+                                  type: string
+                                  example: en
+                                timezone:
+                                  type: string
+                                  example: Africa/Nairobi
+        401:
+          description: 'No token, or an expired one'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'Sign in to continue.'
+                  status: 401
+                  instance: /api/v1/me
+                  code: unauthenticated
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'Sign in to continue.'
+                  status:
+                    type: integer
+                    example: 401
+                  instance:
+                    type: string
+                    example: /api/v1/me
+                  code:
+                    type: string
+                    example: unauthenticated
+      tags:
+        - 'You and your groups'
+  /api/v1/groups:
+    get:
+      summary: 'My groups'
+      operationId: myGroups
+      description: 'The groups the person is an active member of, oldest membership first.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01m8s8wr5eg2ykv17csyzr0zg7
+                      member_no: '0001'
+                      role: chairperson
+                      status: active
+                      joined_at: '2026-01-01'
+                      abilities:
+                        - read
+                        - pay
+                        - chair
+                      group:
+                        id: 01m8s8wr37pjjwh9dycjgf31rw
+                        name: 'Umoja Women Group'
+                        slug: umoja-women-group
+                        type: chama
+                        locale: en
+                        timezone: Africa/Nairobi
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01m8s8wr5eg2ykv17csyzr0zg7
+                        member_no: '0001'
+                        role: chairperson
+                        status: active
+                        joined_at: '2026-01-01'
+                        abilities:
+                          - read
+                          - pay
+                          - chair
+                        group:
+                          id: 01m8s8wr37pjjwh9dycjgf31rw
+                          name: 'Umoja Women Group'
+                          slug: umoja-women-group
+                          type: chama
+                          locale: en
+                          timezone: Africa/Nairobi
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01m8s8wr5eg2ykv17csyzr0zg7
+                        member_no:
+                          type: string
+                          example: '0001'
+                        role:
+                          type: string
+                          example: chairperson
+                        status:
+                          type: string
+                          example: active
+                        joined_at:
+                          type: string
+                          example: '2026-01-01'
+                        abilities:
+                          type: array
+                          example:
+                            - read
+                            - pay
+                            - chair
+                          items:
+                            type: string
+                        group:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01m8s8wr37pjjwh9dycjgf31rw
+                            name:
+                              type: string
+                              example: 'Umoja Women Group'
+                            slug:
+                              type: string
+                              example: umoja-women-group
+                            type:
+                              type: string
+                              example: chama
+                            locale:
+                              type: string
+                              example: en
+                            timezone:
+                              type: string
+                              example: Africa/Nairobi
+      tags:
+        - 'You and your groups'
+  '/api/v1/groups/{group}':
+    get:
+      summary: 'Group home screen'
+      operationId: groupHomeScreen
+      description: "The group, your membership, your balances, and where you stand on each contribution schedule. Officials also get the group's totals."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    group:
+                      id: 01m8s8wr37pjjwh9dycjgf31rw
+                      name: 'Umoja Women Group'
+                      slug: umoja-women-group
+                      type: chama
+                      locale: en
+                      timezone: Africa/Nairobi
+                    my_membership:
+                      id: 01m8s8wr5eg2ykv17csyzr0zg7
+                      member_no: '0001'
+                      role: chairperson
+                      status: active
+                      joined_at: '2026-01-01'
+                      abilities:
+                        - read
+                        - pay
+                        - chair
+                      group:
+                        id: 01m8s8wr37pjjwh9dycjgf31rw
+                        name: 'Umoja Women Group'
+                        slug: umoja-women-group
+                        type: chama
+                        locale: en
+                        timezone: Africa/Nairobi
+                    my_balances:
+                      savings:
+                        minor: 0
+                        currency: KES
+                        formatted: 'KES 0.00'
+                      loans:
+                        minor: 0
+                        currency: KES
+                        formatted: 'KES 0.00'
+                      fines:
+                        minor: 0
+                        currency: KES
+                        formatted: 'KES 0.00'
+                      merry_go_round:
+                        minor: 0
+                        currency: KES
+                        formatted: 'KES 0.00'
+                    my_contributions:
+                      -
+                        schedule:
+                          id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                          name: 'Monthly savings'
+                        member_id: 01m8s8wr5eg2ykv17csyzr0zg7
+                        expected:
+                          minor: 400000
+                          currency: KES
+                          formatted: 'KES 4,000.00'
+                        paid:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        arrears:
+                          minor: 400000
+                          currency: KES
+                          formatted: 'KES 4,000.00'
+                        advance:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                    totals:
+                      active_members: 2
+                      cash_at_hand:
+                        minor: 100000
+                        currency: KES
+                        formatted: 'KES 1,000.00'
+                      mpesa:
+                        minor: 150000
+                        currency: KES
+                        formatted: 'KES 1,500.00'
+                      savings:
+                        minor: 250000
+                        currency: KES
+                        formatted: 'KES 2,500.00'
+                      loans_outstanding:
+                        minor: 0
+                        currency: KES
+                        formatted: 'KES 0.00'
+                      welfare_fund:
+                        minor: 0
+                        currency: KES
+                        formatted: 'KES 0.00'
+                      unallocated_receipts:
+                        minor: 0
+                        currency: KES
+                        formatted: 'KES 0.00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      group:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01m8s8wr37pjjwh9dycjgf31rw
+                          name:
+                            type: string
+                            example: 'Umoja Women Group'
+                          slug:
+                            type: string
+                            example: umoja-women-group
+                          type:
+                            type: string
+                            example: chama
+                          locale:
+                            type: string
+                            example: en
+                          timezone:
+                            type: string
+                            example: Africa/Nairobi
+                      my_membership:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01m8s8wr5eg2ykv17csyzr0zg7
+                          member_no:
+                            type: string
+                            example: '0001'
+                          role:
+                            type: string
+                            example: chairperson
+                          status:
+                            type: string
+                            example: active
+                          joined_at:
+                            type: string
+                            example: '2026-01-01'
+                          abilities:
+                            type: array
+                            example:
+                              - read
+                              - pay
+                              - chair
+                            items:
+                              type: string
+                          group:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                example: 01m8s8wr37pjjwh9dycjgf31rw
+                              name:
+                                type: string
+                                example: 'Umoja Women Group'
+                              slug:
+                                type: string
+                                example: umoja-women-group
+                              type:
+                                type: string
+                                example: chama
+                              locale:
+                                type: string
+                                example: en
+                              timezone:
+                                type: string
+                                example: Africa/Nairobi
+                      my_balances:
+                        type: object
+                        properties:
+                          savings:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 0
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 0.00'
+                          loans:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 0
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 0.00'
+                          fines:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 0
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 0.00'
+                          merry_go_round:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 0
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 0.00'
+                      my_contributions:
+                        type: array
+                        example:
+                          -
+                            schedule:
+                              id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                              name: 'Monthly savings'
+                            member_id: 01m8s8wr5eg2ykv17csyzr0zg7
+                            expected:
+                              minor: 400000
+                              currency: KES
+                              formatted: 'KES 4,000.00'
+                            paid:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            arrears:
+                              minor: 400000
+                              currency: KES
+                              formatted: 'KES 4,000.00'
+                            advance:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                        items:
+                          type: object
+                          properties:
+                            schedule:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                                name:
+                                  type: string
+                                  example: 'Monthly savings'
+                            member_id:
+                              type: string
+                              example: 01m8s8wr5eg2ykv17csyzr0zg7
+                            expected:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 400000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 4,000.00'
+                            paid:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 0
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 0.00'
+                            arrears:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 400000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 4,000.00'
+                            advance:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 0
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 0.00'
+                      totals:
+                        type: object
+                        properties:
+                          active_members:
+                            type: integer
+                            example: 2
+                          cash_at_hand:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 100000
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 1,000.00'
+                          mpesa:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 150000
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 1,500.00'
+                          savings:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 250000
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 2,500.00'
+                          loans_outstanding:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 0
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 0.00'
+                          welfare_fund:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 0
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 0.00'
+                          unallocated_receipts:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 0
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 0.00'
+        404:
+          description: 'Not an active member of this group'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'Not found.'
+                  status: 404
+                  instance: /api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra
+                  code: not_found
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'Not found.'
+                  status:
+                    type: integer
+                    example: 404
+                  instance:
+                    type: string
+                    example: /api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra
+                  code:
+                    type: string
+                    example: not_found
+      tags:
+        - 'You and your groups'
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/members/{member}/statement':
+    get:
+      summary: "A member's statement"
+      operationId: aMembersStatement
+      description: "Every movement on the member's savings, loans, fines and merry-go-round accounts in the period, with opening and closing balances. Members can read their own; officials can read anyone's, and anyone else gets a 403."
+      parameters:
+        -
+          in: query
+          name: from
+          description: 'First day, as YYYY-MM-DD. Defaults to 1 January of the year `to` falls in. Must be a valid date in the format <code>Y-m-d</code>.'
+          example: '2026-01-01'
+          required: false
+          schema:
+            type: string
+            description: 'First day, as YYYY-MM-DD. Defaults to 1 January of the year `to` falls in. Must be a valid date in the format <code>Y-m-d</code>.'
+            example: '2026-01-01'
+        -
+          in: query
+          name: to
+          description: "Last day, as YYYY-MM-DD, on or after `from`. Defaults to today in the group's timezone. Must be a valid date in the format <code>Y-m-d</code>."
+          example: '2026-06-30'
+          required: false
+          schema:
+            type: string
+            description: "Last day, as YYYY-MM-DD, on or after `from`. Defaults to today in the group's timezone. Must be a valid date in the format <code>Y-m-d</code>."
+            example: '2026-06-30'
+        -
+          in: query
+          name: format
+          description: 'Only `json` for now; PDF statements come later.'
+          example: json
+          required: false
+          schema:
+            type: string
+            description: 'Only `json` for now; PDF statements come later.'
+            example: json
+            enum:
+              - json
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    member:
+                      id: 01m8s8wr5p1bbej22zw0ex7wwe
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    from: '2026-01-01'
+                    to: '2026-04-10'
+                    accounts:
+                      -
+                        code: '2000'
+                        name: 'Member savings'
+                        opening:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        closing:
+                          minor: 250000
+                          currency: KES
+                          formatted: 'KES 2,500.00'
+                        lines:
+                          -
+                            date: '2026-01-05'
+                            entry_id: 01m8s8wr7a0a74285zcy4y0fb9
+                            type: contribution
+                            description: 'Monthly savings: member 0002 (mpesa)'
+                            amount:
+                              minor: 100000
+                              currency: KES
+                              formatted: 'KES 1,000.00'
+                            balance:
+                              minor: 100000
+                              currency: KES
+                              formatted: 'KES 1,000.00'
+                          -
+                            date: '2026-02-07'
+                            entry_id: 01m8s8wr7yxf48r8apznyvzvzp
+                            type: contribution
+                            description: 'Monthly savings: member 0002 (cash)'
+                            amount:
+                              minor: 100000
+                              currency: KES
+                              formatted: 'KES 1,000.00'
+                            balance:
+                              minor: 200000
+                              currency: KES
+                              formatted: 'KES 2,000.00'
+                          -
+                            date: '2026-03-05'
+                            entry_id: 01m8s8wr8cmnatqdpyx2e019h0
+                            type: contribution
+                            description: 'Monthly savings: member 0002 (mpesa)'
+                            amount:
+                              minor: 50000
+                              currency: KES
+                              formatted: 'KES 500.00'
+                            balance:
+                              minor: 250000
+                              currency: KES
+                              formatted: 'KES 2,500.00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01m8s8wr5p1bbej22zw0ex7wwe
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      from:
+                        type: string
+                        example: '2026-01-01'
+                      to:
+                        type: string
+                        example: '2026-04-10'
+                      accounts:
+                        type: array
+                        example:
+                          -
+                            code: '2000'
+                            name: 'Member savings'
+                            opening:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            closing:
+                              minor: 250000
+                              currency: KES
+                              formatted: 'KES 2,500.00'
+                            lines:
+                              -
+                                date: '2026-01-05'
+                                entry_id: 01m8s8wr7a0a74285zcy4y0fb9
+                                type: contribution
+                                description: 'Monthly savings: member 0002 (mpesa)'
+                                amount:
+                                  minor: 100000
+                                  currency: KES
+                                  formatted: 'KES 1,000.00'
+                                balance:
+                                  minor: 100000
+                                  currency: KES
+                                  formatted: 'KES 1,000.00'
+                              -
+                                date: '2026-02-07'
+                                entry_id: 01m8s8wr7yxf48r8apznyvzvzp
+                                type: contribution
+                                description: 'Monthly savings: member 0002 (cash)'
+                                amount:
+                                  minor: 100000
+                                  currency: KES
+                                  formatted: 'KES 1,000.00'
+                                balance:
+                                  minor: 200000
+                                  currency: KES
+                                  formatted: 'KES 2,000.00'
+                              -
+                                date: '2026-03-05'
+                                entry_id: 01m8s8wr8cmnatqdpyx2e019h0
+                                type: contribution
+                                description: 'Monthly savings: member 0002 (mpesa)'
+                                amount:
+                                  minor: 50000
+                                  currency: KES
+                                  formatted: 'KES 500.00'
+                                balance:
+                                  minor: 250000
+                                  currency: KES
+                                  formatted: 'KES 2,500.00'
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                              example: '2000'
+                            name:
+                              type: string
+                              example: 'Member savings'
+                            opening:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 0
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 0.00'
+                            closing:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 250000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 2,500.00'
+                            lines:
+                              type: array
+                              example:
+                                -
+                                  date: '2026-01-05'
+                                  entry_id: 01m8s8wr7a0a74285zcy4y0fb9
+                                  type: contribution
+                                  description: 'Monthly savings: member 0002 (mpesa)'
+                                  amount:
+                                    minor: 100000
+                                    currency: KES
+                                    formatted: 'KES 1,000.00'
+                                  balance:
+                                    minor: 100000
+                                    currency: KES
+                                    formatted: 'KES 1,000.00'
+                                -
+                                  date: '2026-02-07'
+                                  entry_id: 01m8s8wr7yxf48r8apznyvzvzp
+                                  type: contribution
+                                  description: 'Monthly savings: member 0002 (cash)'
+                                  amount:
+                                    minor: 100000
+                                    currency: KES
+                                    formatted: 'KES 1,000.00'
+                                  balance:
+                                    minor: 200000
+                                    currency: KES
+                                    formatted: 'KES 2,000.00'
+                                -
+                                  date: '2026-03-05'
+                                  entry_id: 01m8s8wr8cmnatqdpyx2e019h0
+                                  type: contribution
+                                  description: 'Monthly savings: member 0002 (mpesa)'
+                                  amount:
+                                    minor: 50000
+                                    currency: KES
+                                    formatted: 'KES 500.00'
+                                  balance:
+                                    minor: 250000
+                                    currency: KES
+                                    formatted: 'KES 2,500.00'
+                              items:
+                                type: object
+                                properties:
+                                  date:
+                                    type: string
+                                    example: '2026-01-05'
+                                  entry_id:
+                                    type: string
+                                    example: 01m8s8wr7a0a74285zcy4y0fb9
+                                  type:
+                                    type: string
+                                    example: contribution
+                                  description:
+                                    type: string
+                                    example: 'Monthly savings: member 0002 (mpesa)'
+                                  amount:
+                                    type: object
+                                    properties:
+                                      minor: { type: integer, example: 100000 }
+                                      currency: { type: string, example: KES }
+                                      formatted: { type: string, example: 'KES 1,000.00' }
+                                  balance:
+                                    type: object
+                                    properties:
+                                      minor: { type: integer, example: 100000 }
+                                      currency: { type: string, example: KES }
+                                      formatted: { type: string, example: 'KES 1,000.00' }
+      tags:
+        - Members
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: member
+        description: "The member's ID (a ULID)."
+        example: 01je6q4nb8c2m4w6y0qj7s1vde
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/contributions':
+    get:
+      summary: 'List contributions'
+      operationId: listContributions
+      description: "Newest first. Officials see everyone's and can filter by member; ordinary members see only their own."
+      parameters:
+        -
+          in: query
+          name: member
+          description: "Officials only: one member's contributions (a membership ID). Ignored for ordinary members, who always see their own. Must be 26 characters."
+          example: 01je6q4nb8c2m4w6y0qj7s1vde
+          required: false
+          schema:
+            type: string
+            description: "Officials only: one member's contributions (a membership ID). Ignored for ordinary members, who always see their own. Must be 26 characters."
+            example: 01je6q4nb8c2m4w6y0qj7s1vde
+        -
+          in: query
+          name: schedule
+          description: 'Only this contribution schedule (its ID). Must be 26 characters.'
+          example: 01je6q4r5t7v9x1z3b5d7f9h1k
+          required: false
+          schema:
+            type: string
+            description: 'Only this contribution schedule (its ID). Must be 26 characters.'
+            example: 01je6q4r5t7v9x1z3b5d7f9h1k
+        -
+          in: query
+          name: status
+          description: '`counted` for live contributions, `voided` for cancelled ones. Both when left out.'
+          example: counted
+          required: false
+          schema:
+            type: string
+            description: '`counted` for live contributions, `voided` for cancelled ones. Both when left out.'
+            example: counted
+            enum:
+              - counted
+              - voided
+        -
+          in: query
+          name: per_page
+          description: 'Page size. Default 25. Must be between 1 and 100.'
+          example: 25
+          required: false
+          schema:
+            type: integer
+            description: 'Page size. Default 25. Must be between 1 and 100.'
+            example: 25
+        -
+          in: query
+          name: cursor
+          description: 'Where to continue: `meta.next_cursor` from the previous page.'
+          example: null
+          required: false
+          schema:
+            type: string
+            description: 'Where to continue: `meta.next_cursor` from the previous page.'
+            example: null
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01m8s8wr8709ry8hw8jhr6c5yb
+                      schedule:
+                        id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                        name: 'Monthly savings'
+                      member:
+                        id: 01m8s8wr5p1bbej22zw0ex7wwe
+                        member_no: '0002'
+                        name: 'Baraka Mfano'
+                      amount:
+                        minor: 50000
+                        currency: KES
+                        formatted: 'KES 500.00'
+                      method: mpesa
+                      received_on: '2026-03-05'
+                      voided: false
+                      void_reason: null
+                      recorded_at: '2026-04-10T06:00:00+00:00'
+                    -
+                      id: 01m8s8wr7s9tb3spyyj5x57895
+                      schedule:
+                        id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                        name: 'Monthly savings'
+                      member:
+                        id: 01m8s8wr5p1bbej22zw0ex7wwe
+                        member_no: '0002'
+                        name: 'Baraka Mfano'
+                      amount:
+                        minor: 100000
+                        currency: KES
+                        formatted: 'KES 1,000.00'
+                      method: cash
+                      received_on: '2026-02-07'
+                      voided: false
+                      void_reason: null
+                      recorded_at: '2026-04-10T06:00:00+00:00'
+                    -
+                      id: 01m8s8wr6wp0wvdpxfj9njg9t0
+                      schedule:
+                        id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                        name: 'Monthly savings'
+                      member:
+                        id: 01m8s8wr5p1bbej22zw0ex7wwe
+                        member_no: '0002'
+                        name: 'Baraka Mfano'
+                      amount:
+                        minor: 100000
+                        currency: KES
+                        formatted: 'KES 1,000.00'
+                      method: mpesa
+                      received_on: '2026-01-05'
+                      voided: false
+                      void_reason: null
+                      recorded_at: '2026-04-10T06:00:00+00:00'
+                  links:
+                    first: null
+                    last: null
+                    prev: null
+                    next: null
+                  meta:
+                    path: 'http://localhost/api/v1/groups/01m8s8wr37pjjwh9dycjgf31rw/contributions'
+                    per_page: 25
+                    next_cursor: null
+                    prev_cursor: null
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01m8s8wr8709ry8hw8jhr6c5yb
+                        schedule:
+                          id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                          name: 'Monthly savings'
+                        member:
+                          id: 01m8s8wr5p1bbej22zw0ex7wwe
+                          member_no: '0002'
+                          name: 'Baraka Mfano'
+                        amount:
+                          minor: 50000
+                          currency: KES
+                          formatted: 'KES 500.00'
+                        method: mpesa
+                        received_on: '2026-03-05'
+                        voided: false
+                        void_reason: null
+                        recorded_at: '2026-04-10T06:00:00+00:00'
+                      -
+                        id: 01m8s8wr7s9tb3spyyj5x57895
+                        schedule:
+                          id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                          name: 'Monthly savings'
+                        member:
+                          id: 01m8s8wr5p1bbej22zw0ex7wwe
+                          member_no: '0002'
+                          name: 'Baraka Mfano'
+                        amount:
+                          minor: 100000
+                          currency: KES
+                          formatted: 'KES 1,000.00'
+                        method: cash
+                        received_on: '2026-02-07'
+                        voided: false
+                        void_reason: null
+                        recorded_at: '2026-04-10T06:00:00+00:00'
+                      -
+                        id: 01m8s8wr6wp0wvdpxfj9njg9t0
+                        schedule:
+                          id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                          name: 'Monthly savings'
+                        member:
+                          id: 01m8s8wr5p1bbej22zw0ex7wwe
+                          member_no: '0002'
+                          name: 'Baraka Mfano'
+                        amount:
+                          minor: 100000
+                          currency: KES
+                          formatted: 'KES 1,000.00'
+                        method: mpesa
+                        received_on: '2026-01-05'
+                        voided: false
+                        void_reason: null
+                        recorded_at: '2026-04-10T06:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01m8s8wr8709ry8hw8jhr6c5yb
+                        schedule:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                            name:
+                              type: string
+                              example: 'Monthly savings'
+                        member:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01m8s8wr5p1bbej22zw0ex7wwe
+                            member_no:
+                              type: string
+                              example: '0002'
+                            name:
+                              type: string
+                              example: 'Baraka Mfano'
+                        amount:
+                          type: object
+                          properties:
+                            minor:
+                              type: integer
+                              example: 50000
+                            currency:
+                              type: string
+                              example: KES
+                            formatted:
+                              type: string
+                              example: 'KES 500.00'
+                        method:
+                          type: string
+                          example: mpesa
+                        received_on:
+                          type: string
+                          example: '2026-03-05'
+                        voided:
+                          type: boolean
+                          example: false
+                        void_reason:
+                          type: string
+                          example: null
+                          nullable: true
+                        recorded_at:
+                          type: string
+                          example: '2026-04-10T06:00:00+00:00'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                        example: null
+                        nullable: true
+                      last:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev:
+                        type: string
+                        example: null
+                        nullable: true
+                      next:
+                        type: string
+                        example: null
+                        nullable: true
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type: string
+                        example: 'http://localhost/api/v1/groups/01m8s8wr37pjjwh9dycjgf31rw/contributions'
+                      per_page:
+                        type: integer
+                        example: 25
+                      next_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+      tags:
+        - Contributions
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/members':
+    get:
+      summary: 'GET /api/v1/groups/{group}/members, ordered by member number, cursor-paginated.'
+      operationId: gETapiv1groupsgroupmembersOrderedByMemberNumberCursorPaginated
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Endpoints
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/members/{member}':
+    get:
+      summary: 'GET /api/v1/groups/{group}/members/{member}. A member of another group is a 404.'
+      operationId: gETapiv1groupsgroupmembersmemberAMemberOfAnotherGroupIsA404
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Endpoints
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: member
+        description: "The member's ID (a ULID)."
+        example: 01je6q4nb8c2m4w6y0qj7s1vde
+        required: true
+        schema:
+          type: string

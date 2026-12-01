@@ -25,4 +25,16 @@ final class SendOtpRequest extends FormRequest
     {
         return PhoneNumber::parse($this->string('phone')->toString());
     }
+
+    /**
+     * What the API docs say about each parameter (Scribe reads this; validation uses rules()).
+     *
+     * @return array<string, array{description: string, example: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'phone' => ['description' => 'The member\'s phone number. Kenyan numbers may be written as 07XX XXX XXX, 2547XXXXXXXX or +2547XXXXXXXX; other countries need their + prefix.', 'example' => '+2547XXXXXXXX'],
+        ];
+    }
 }

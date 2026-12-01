@@ -1,0 +1,7 @@
+{
+    "type": "about:blank",
+    "title": "Sign in to continue.",
+    "status": 401,
+    "instance": "/api/v1/me",
+    "code": "unauthenticated"
+}

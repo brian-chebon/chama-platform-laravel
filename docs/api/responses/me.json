@@ -1,0 +1,33 @@
+{
+    "data": {
+        "user": {
+            "id": 1,
+            "name": "Neema Mfano",
+            "phone": "+2547XXXXXXXX",
+            "email": "neema@example.com",
+            "locale": "en"
+        },
+        "memberships": [
+            {
+                "id": "01m8s8wr5eg2ykv17csyzr0zg7",
+                "member_no": "0001",
+                "role": "chairperson",
+                "status": "active",
+                "joined_at": "2026-01-01",
+                "abilities": [
+                    "read",
+                    "pay",
+                    "chair"
+                ],
+                "group": {
+                    "id": "01m8s8wr37pjjwh9dycjgf31rw",
+                    "name": "Umoja Women Group",
+                    "slug": "umoja-women-group",
+                    "type": "chama",
+                    "locale": "en",
+                    "timezone": "Africa/Nairobi"
+                }
+            }
+        ]
+    }
+}

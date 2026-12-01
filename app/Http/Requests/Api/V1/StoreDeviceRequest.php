@@ -31,4 +31,17 @@ final class StoreDeviceRequest extends FormRequest
     {
         return $this->enum('platform', DevicePlatform::class) ?? DevicePlatform::Android;
     }
+
+    /**
+     * What the API docs say about each parameter (Scribe reads this; validation uses rules()).
+     *
+     * @return array<string, array{description: string, example: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'fcm_token' => ['description' => 'The Firebase Cloud Messaging registration token for push notifications.', 'example' => 'fcm-registration-token-from-the-firebase-sdk'],
+            'platform' => ['description' => '`android`, `ios` or `web`.', 'example' => 'android'],
+        ];
+    }
 }

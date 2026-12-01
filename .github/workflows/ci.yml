@@ -75,6 +75,14 @@ jobs:
       - name: Vitest
         run: npm run test
 
+      # The docs in public/docs are committed and served at /docs (SPEC §13). Regenerate them and fail if the committed
+      # copy is out of date, so the published API docs always match the code.
+      - name: API docs are current
+        run: |
+          composer docs:api
+          git diff --exit-code -- public/docs || { echo "::error::public/docs is out of date. Run 'composer docs:api' and commit the result."; exit 1; }
+          test -z "$(git status --porcelain -- public/docs)" || { echo "::error::public/docs has new files. Run 'composer docs:api' and commit them."; exit 1; }
+
   tests:
     name: Tests (${{ matrix.db }})
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository

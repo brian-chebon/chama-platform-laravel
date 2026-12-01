@@ -1,0 +1,143 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Contributions\Actions\CreateSchedule;
+use App\Domain\Contributions\Actions\GeneratePeriods;
+use App\Domain\Contributions\Actions\RecordContribution;
+use App\Domain\Contributions\Enums\Frequency;
+use App\Domain\Contributions\Enums\PaymentMethod;
+use App\Domain\Groups\Enums\MembershipRole;
+use App\Domain\Groups\Models\Membership;
+use App\Domain\Groups\Tenancy\CurrentGroup;
+use App\Domain\Messaging\Sms\ArraySmsSender;
+use App\Domain\Messaging\Sms\SmsSender;
+use App\Domain\Shared\Money;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Testing\TestResponse;
+use Tests\Concerns\InteractsWithGroups;
+
+/*
+| The example responses in the API docs (docs/api/responses, which Scribe reads) are real responses captured here, so
+| they can't drift from the code. After changing a resource, rewrite them with
+|   API_EXAMPLES_WRITE=1 php vendor/bin/pest tests/Feature/Api/V1/ApiExamplesTest.php
+| then run `composer docs:api`. Without the variable, this test fails when a response's fields stop matching its example.
+*/
+
+uses(InteractsWithGroups::class);
+
+it('matches every documented example response', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-04-10 09:00', 'Africa/Nairobi'));
+    $group = $this->createGroupWithChart(['name' => 'Umoja Women Group', 'slug' => 'umoja-women-group']);
+    $phone = '+254700000010';
+
+    [$chair, $member] = resolve(CurrentGroup::class)->run($group, function () use ($phone): array {
+        $chair = Membership::factory()->role(MembershipRole::Chairperson)
+            ->for(User::factory()->create(['name' => 'Neema Mfano', 'email' => 'neema@example.com', 'phone' => $phone]))
+            ->create(['member_no' => '0001', 'joined_at' => '2026-01-01']);
+        $member = Membership::factory()
+            ->for(User::factory()->create(['name' => 'Baraka Mfano', 'email' => 'baraka@example.com', 'phone' => '+254700000011']))
+            ->create(['member_no' => '0002', 'joined_at' => '2026-01-01']);
+
+        $schedule = resolve(CreateSchedule::class)->handle(
+            'Monthly savings', Money::parse('1000'), Frequency::Monthly, 5, CarbonImmutable::parse('2026-01-01'),
+        );
+        resolve(GeneratePeriods::class)->handle($schedule, CarbonImmutable::now());
+
+        foreach ([['2026-01-05', '1000', PaymentMethod::Mpesa], ['2026-02-07', '1000', PaymentMethod::Cash], ['2026-03-05', '500', PaymentMethod::Mpesa]] as [$on, $amount, $method]) {
+            resolve(RecordContribution::class)->handle($member, $schedule, Money::parse($amount), $method, CarbonImmutable::parse($on), $chair);
+        }
+
+        return [$chair, $member];
+    });
+    resolve(CurrentGroup::class)->forget();
+
+    // Errors first: once a request has signed in, the test client stays signed in.
+    documentedExample('errors.unauthenticated', $this->getJson('/api/v1/me')->assertUnauthorized());
+
+    documentedExample('auth.otp.request', $this->postJson('/api/v1/auth/otp/request', ['phone' => $phone])->assertAccepted());
+    preg_match('/\b(\d{6})\b/', resolve(SmsSender::class) instanceof ArraySmsSender ? resolve(SmsSender::class)->messagesTo($phone)[0] : '', $code);
+
+    documentedExample('errors.validation', $this->postJson('/api/v1/auth/otp/verify', [
+        'phone' => $phone, 'code' => $code[1] === '000000' ? '111111' : '000000', 'device_name' => 'Pixel 8',
+    ])->assertUnprocessable());
+
+    $verified = $this->postJson('/api/v1/auth/otp/verify', [
+        'phone' => $phone, 'code' => $code[1], 'device_name' => 'Pixel 8', 'platform' => 'android',
+    ])->assertOk();
+    documentedExample('auth.otp.verify', $verified);
+    $this->withToken($verified->json('data.token'));
+
+    documentedExample('me', $this->getJson('/api/v1/me')->assertOk());
+    documentedExample('devices.store', $this->postJson('/api/v1/devices', ['fcm_token' => 'fcm-registration-token', 'platform' => 'android'])->assertOk());
+    documentedExample('devices.index', $this->getJson('/api/v1/devices')->assertOk());
+    documentedExample('groups.index', $this->getJson('/api/v1/groups')->assertOk());
+    documentedExample('groups.show', $this->getJson("/api/v1/groups/{$group->id}")->assertOk());
+    documentedExample('errors.not-found', $this->getJson('/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra')->assertNotFound());
+    documentedExample('members.index', $this->getJson("/api/v1/groups/{$group->id}/members")->assertOk());
+    documentedExample('members.show', $this->getJson("/api/v1/groups/{$group->id}/members/{$member->id}")->assertOk());
+    documentedExample('members.statement', $this->getJson("/api/v1/groups/{$group->id}/members/{$member->id}/statement?from=2026-01-01")->assertOk());
+    documentedExample('contributions.index', $this->getJson("/api/v1/groups/{$group->id}/contributions")->assertOk());
+
+    expect($chair->role)->toBe(MembershipRole::Chairperson);
+});
+
+function documentedExample(string $name, TestResponse $response): void
+{
+    $path = base_path("docs/api/responses/{$name}.json");
+    $actual = $response->json();
+
+    if (getenv('API_EXAMPLES_WRITE')) {
+        file_put_contents($path, json_encode(maskForDocs($actual), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
+    }
+
+    expect(is_file($path))->toBeTrue("{$path} is missing: run this test with API_EXAMPLES_WRITE=1.");
+
+    $documented = json_decode((string) file_get_contents($path), true);
+
+    expect(jsonShape($actual))->toBe(
+        jsonShape($documented),
+        "The response no longer matches docs/api/responses/{$name}.json: rewrite it with API_EXAMPLES_WRITE=1.",
+    );
+}
+
+/**
+ * The structure of a JSON value: object keys all the way down, with every scalar (and null) the same.
+ */
+function jsonShape(mixed $value): mixed
+{
+    if (! is_array($value)) {
+        return 'value';
+    }
+
+    if (array_is_list($value)) {
+        return $value === [] ? [] : [jsonShape($value[0])];
+    }
+
+    ksort($value);
+
+    return array_map(jsonShape(...), $value);
+}
+
+/**
+ * Tokens and phone numbers don't belong in published docs, even from a test database.
+ */
+function maskForDocs(mixed $value, int|string|null $key = null): mixed
+{
+    if (is_array($value)) {
+        $masked = [];
+
+        foreach ($value as $childKey => $child) {
+            $masked[$childKey] = maskForDocs($child, $childKey);
+        }
+
+        return $masked;
+    }
+
+    return match (true) {
+        $key === 'token' && is_string($value) => '7|exampletokenexampletokenexampletoken0000',
+        $key === 'phone' && is_string($value) => '+2547XXXXXXXX',
+        default => $value,
+    };
+}

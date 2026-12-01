@@ -1,0 +1,34 @@
+{
+    "data": [
+        {
+            "id": "01m8s8wr5eg2ykv17csyzr0zg7",
+            "member_no": "0001",
+            "name": "Neema Mfano",
+            "role": "chairperson",
+            "status": "active",
+            "joined_at": "2026-01-01",
+            "phone": "+2547XXXXXXXX"
+        },
+        {
+            "id": "01m8s8wr5p1bbej22zw0ex7wwe",
+            "member_no": "0002",
+            "name": "Baraka Mfano",
+            "role": "member",
+            "status": "active",
+            "joined_at": "2026-01-01",
+            "phone": "+2547XXXXXXXX"
+        }
+    ],
+    "links": {
+        "first": null,
+        "last": null,
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "path": "http://localhost/api/v1/groups/01m8s8wr37pjjwh9dycjgf31rw/members",
+        "per_page": 50,
+        "next_cursor": null,
+        "prev_cursor": null
+    }
+}

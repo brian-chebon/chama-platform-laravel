@@ -25,6 +25,7 @@
     "require-dev": {
         "driftingly/rector-laravel": "^2.7",
         "fakerphp/faker": "^1.24",
+        "knuckleswtf/scribe": "^5.11",
         "larastan/larastan": "^3.9",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
@@ -86,6 +87,9 @@
         ],
         "types": [
             "phpstan analyse --no-progress"
+        ],
+        "docs:api": [
+            "@php artisan scribe:generate --force --no-interaction"
         ],
         "types:check": [
             "@types"

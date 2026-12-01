@@ -1,0 +1,19 @@
+{
+    "data": {
+        "token": "7|exampletokenexampletokenexampletoken0000",
+        "token_type": "Bearer",
+        "expires_at": "2026-05-10T06:00:00+00:00",
+        "abilities": [
+            "chair",
+            "pay",
+            "read"
+        ],
+        "user": {
+            "id": 1,
+            "name": "Neema Mfano",
+            "phone": "+2547XXXXXXXX",
+            "email": "neema@example.com",
+            "locale": "en"
+        }
+    }
+}

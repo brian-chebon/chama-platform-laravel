@@ -1,0 +1,77 @@
+{
+    "data": {
+        "member": {
+            "id": "01m8s8wr5p1bbej22zw0ex7wwe",
+            "member_no": "0002",
+            "name": "Baraka Mfano"
+        },
+        "from": "2026-01-01",
+        "to": "2026-04-10",
+        "accounts": [
+            {
+                "code": "2000",
+                "name": "Member savings",
+                "opening": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "closing": {
+                    "minor": 250000,
+                    "currency": "KES",
+                    "formatted": "KES 2,500.00"
+                },
+                "lines": [
+                    {
+                        "date": "2026-01-05",
+                        "entry_id": "01m8s8wr7a0a74285zcy4y0fb9",
+                        "type": "contribution",
+                        "description": "Monthly savings: member 0002 (mpesa)",
+                        "amount": {
+                            "minor": 100000,
+                            "currency": "KES",
+                            "formatted": "KES 1,000.00"
+                        },
+                        "balance": {
+                            "minor": 100000,
+                            "currency": "KES",
+                            "formatted": "KES 1,000.00"
+                        }
+                    },
+                    {
+                        "date": "2026-02-07",
+                        "entry_id": "01m8s8wr7yxf48r8apznyvzvzp",
+                        "type": "contribution",
+                        "description": "Monthly savings: member 0002 (cash)",
+                        "amount": {
+                            "minor": 100000,
+                            "currency": "KES",
+                            "formatted": "KES 1,000.00"
+                        },
+                        "balance": {
+                            "minor": 200000,
+                            "currency": "KES",
+                            "formatted": "KES 2,000.00"
+                        }
+                    },
+                    {
+                        "date": "2026-03-05",
+                        "entry_id": "01m8s8wr8cmnatqdpyx2e019h0",
+                        "type": "contribution",
+                        "description": "Monthly savings: member 0002 (mpesa)",
+                        "amount": {
+                            "minor": 50000,
+                            "currency": "KES",
+                            "formatted": "KES 500.00"
+                        },
+                        "balance": {
+                            "minor": 250000,
+                            "currency": "KES",
+                            "formatted": "KES 2,500.00"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

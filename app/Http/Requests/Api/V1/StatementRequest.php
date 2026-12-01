@@ -74,4 +74,18 @@ final class StatementRequest extends FormRequest
 
         return [$start, $end];
     }
+
+    /**
+     * Query parameters, as the API docs say about each parameter (Scribe reads this; validation uses rules()).
+     *
+     * @return array<string, array{description: string, example: mixed}>
+     */
+    public function queryParameters(): array
+    {
+        return [
+            'from' => ['description' => 'First day, as YYYY-MM-DD. Defaults to 1 January of the year `to` falls in.', 'example' => '2026-01-01'],
+            'to' => ['description' => 'Last day, as YYYY-MM-DD, on or after `from`. Defaults to today in the group\'s timezone.', 'example' => '2026-06-30'],
+            'format' => ['description' => 'Only `json` for now; PDF statements come later.', 'example' => 'json'],
+        ];
+    }
 }

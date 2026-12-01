@@ -1,0 +1,82 @@
+{
+    "data": [
+        {
+            "id": "01m8s8wr8709ry8hw8jhr6c5yb",
+            "schedule": {
+                "id": "01m8s8wr5zpy6yyz8rxnwzkpwj",
+                "name": "Monthly savings"
+            },
+            "member": {
+                "id": "01m8s8wr5p1bbej22zw0ex7wwe",
+                "member_no": "0002",
+                "name": "Baraka Mfano"
+            },
+            "amount": {
+                "minor": 50000,
+                "currency": "KES",
+                "formatted": "KES 500.00"
+            },
+            "method": "mpesa",
+            "received_on": "2026-03-05",
+            "voided": false,
+            "void_reason": null,
+            "recorded_at": "2026-04-10T06:00:00+00:00"
+        },
+        {
+            "id": "01m8s8wr7s9tb3spyyj5x57895",
+            "schedule": {
+                "id": "01m8s8wr5zpy6yyz8rxnwzkpwj",
+                "name": "Monthly savings"
+            },
+            "member": {
+                "id": "01m8s8wr5p1bbej22zw0ex7wwe",
+                "member_no": "0002",
+                "name": "Baraka Mfano"
+            },
+            "amount": {
+                "minor": 100000,
+                "currency": "KES",
+                "formatted": "KES 1,000.00"
+            },
+            "method": "cash",
+            "received_on": "2026-02-07",
+            "voided": false,
+            "void_reason": null,
+            "recorded_at": "2026-04-10T06:00:00+00:00"
+        },
+        {
+            "id": "01m8s8wr6wp0wvdpxfj9njg9t0",
+            "schedule": {
+                "id": "01m8s8wr5zpy6yyz8rxnwzkpwj",
+                "name": "Monthly savings"
+            },
+            "member": {
+                "id": "01m8s8wr5p1bbej22zw0ex7wwe",
+                "member_no": "0002",
+                "name": "Baraka Mfano"
+            },
+            "amount": {
+                "minor": 100000,
+                "currency": "KES",
+                "formatted": "KES 1,000.00"
+            },
+            "method": "mpesa",
+            "received_on": "2026-01-05",
+            "voided": false,
+            "void_reason": null,
+            "recorded_at": "2026-04-10T06:00:00+00:00"
+        }
+    ],
+    "links": {
+        "first": null,
+        "last": null,
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "path": "http://localhost/api/v1/groups/01m8s8wr37pjjwh9dycjgf31rw/contributions",
+        "per_page": 25,
+        "next_cursor": null,
+        "prev_cursor": null
+    }
+}
