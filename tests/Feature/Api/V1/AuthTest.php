@@ -7,7 +7,7 @@ use App\Domain\Groups\Enums\MembershipStatus;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Identity\Actions\IssueDeviceToken;
 use App\Domain\Identity\Enums\DevicePlatform;
-use App\Domain\Messaging\Jobs\SendSms;
+use App\Domain\Identity\Jobs\IssueOtp;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\SmsSender;
 use App\Models\Device;
@@ -58,6 +58,7 @@ describe('requesting a code', function (): void {
 
         expect($this->sms->sent)->toHaveCount(1)
             ->and($this->sms->sent[0]['to'])->toBe('+254700000010')
+            ->and($this->sms->sent[0]['message'])->toStartWith('Your '.config('app.name').' code is ')
             ->and(($this->lastCode)())->toMatch('/^\d{6}$/');
     });
 
@@ -66,7 +67,7 @@ describe('requesting a code', function (): void {
 
         ($this->sendCode)()->assertAccepted();
 
-        expect($this->sms->sent[0]['message'])->toStartWith('Msimbo wako wa Chama Ledger ni');
+        expect($this->sms->sent[0]['message'])->toStartWith('Msimbo wako wa '.config('app.name').' ni ');
     });
 
     it('answers an unknown number the same way and texts nobody', function (): void {
@@ -116,13 +117,16 @@ describe('requesting a code', function (): void {
         ($this->sendCode)('+254700000022')->assertTooManyRequests()->assertJsonPath('code', 'rate_limited');
     });
 
-    it('queues the text encrypted', function (): void {
+    it('queues the same encrypted job for known and unknown numbers', function (): void {
         Queue::fake();
 
         ($this->sendCode)()->assertAccepted();
+        ($this->sendCode)('+254700000099')->assertAccepted();
 
-        Queue::assertPushed(SendSms::class, fn (SendSms $job): bool => $job->to === '+254700000010');
-        expect(new SendSms('+254700000010', 'x'))->toBeInstanceOf(ShouldBeEncrypted::class);
+        Queue::assertPushed(IssueOtp::class, 2);
+        Queue::assertPushed(IssueOtp::class, fn (IssueOtp $job): bool => $job->phone === '+254700000099');
+        expect(new IssueOtp('+254700000010'))->toBeInstanceOf(ShouldBeEncrypted::class)
+            ->and(OtpCode::query()->count())->toBe(0);
     });
 
     it('stores only a hash of the code', function (): void {
@@ -191,6 +195,27 @@ describe('verifying a code', function (): void {
         }
 
         ($this->verify)($code)->assertUnprocessable();
+    });
+
+    it('caps wrong tries per number at twenty a day, across codes', function (): void {
+        foreach (range(1, 4) as $ignored) {
+            ($this->sendCode)()->assertAccepted();
+            $wrong = ($this->lastCode)() === '000000' ? '111111' : '000000';
+
+            foreach (range(1, 5) as $alsoIgnored) {
+                ($this->verify)($wrong)->assertUnprocessable();
+            }
+
+            $this->travel(601)->seconds();
+        }
+
+        ($this->sendCode)()->assertAccepted();
+        ($this->verify)(($this->lastCode)())->assertUnprocessable();
+
+        $this->travel(1)->days();
+
+        ($this->sendCode)()->assertAccepted();
+        ($this->verify)(($this->lastCode)())->assertOk();
     });
 
     it('expires codes after five minutes', function (): void {

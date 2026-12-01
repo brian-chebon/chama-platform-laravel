@@ -224,9 +224,13 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 - **Templates:** in `lang/en` and `lang/sw`. Every send is queued and rate-limited.
 - **OTP:** 6 digits, stored as an HMAC-SHA256 (keyed with the app key, bound to the phone), valid 5 minutes, at most 5
   attempts; then the code is burnt. A new code replaces the previous one, and each code works once.
-  - Limit: 3 sends per phone per 10 minutes, plus 10 requests/min per IP on the `auth/otp/*` routes.
+  - Limits: 3 sends per phone per 10 minutes; 20 wrong tries per phone per day across its codes; 10 requests/min per
+    IP on the `auth/otp/*` routes.
   - Unknown numbers get the same answers and the same limits as known ones, so the API never reveals who is
-    registered. People join through their group (an official adds or invites them); there is no self sign-up.
+    registered. The request does the same work for both (a rate-limit hit and a queued job); looking the number up,
+    creating the code and texting it happen in the job. People join through their group (an official adds or invites
+    them); there is no self sign-up.
+  - Texts name the product from `APP_NAME`, which is not final yet.
   - Drivers (`SMS_DRIVER`): `africastalking` (plain HTTP, no SDK), `log` for development and `array` for tests.
     Production refuses the last two. Texts go through an encrypted queued job, because they can hold a code.
   - The SMS must contain the code (4–10 characters, at least one digit) and come from a sender that isn't in the

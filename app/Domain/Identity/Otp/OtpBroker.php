@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Otp;
 
+use App\Domain\Identity\Jobs\IssueOtp;
 use App\Domain\Identity\PhoneNumber;
-use App\Domain\Messaging\Jobs\SendSms;
+use App\Domain\Messaging\Sms\SmsSender;
 use App\Models\OtpCode;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -15,10 +16,13 @@ use Illuminate\Support\Facades\RateLimiter;
  * Sends and checks the six-digit sign-in codes for the app (SPEC §11, §12).
  *
  * - A code is valid for 5 minutes and survives 5 wrong tries; then it is burnt.
- * - A phone gets at most 3 codes per 10 minutes. Sending a new code replaces the old one.
+ * - A phone gets at most 3 codes per 10 minutes, and at most 20 wrong tries a day across all its codes. Sending a new
+ *   code replaces the old one.
  * - Only an HMAC-SHA256 of the code (keyed with the app key and bound to the phone) is stored.
  * - Unknown numbers get the same answers and the same limits as known ones, so the API never reveals who is
- *   registered. People join through their group (an official adds them), not by signing up here.
+ *   registered. The request does the same work for both (a rate-limit hit and a queued IssueOtp job); the lookup,
+ *   the code and the text happen in the job. People join through their group (an official adds them), not by signing
+ *   up here.
  */
 final readonly class OtpBroker
 {
@@ -32,7 +36,13 @@ final readonly class OtpBroker
 
     public const int SEND_WINDOW_SECONDS = 600;
 
+    public const int MAX_FAILED_VERIFIES_PER_DAY = 20;
+
+    public function __construct(private SmsSender $sms) {}
+
     /**
+     * Rate-limits the request and queues the code.
+     *
      * @throws TooManyOtpRequests
      */
     public function send(PhoneNumber $phone): void
@@ -45,6 +55,14 @@ final readonly class OtpBroker
 
         RateLimiter::hit($key, self::SEND_WINDOW_SECONDS);
 
+        dispatch(new IssueOtp($phone->e164));
+    }
+
+    /**
+     * Creates a code and texts it, if someone has this number. Runs in the IssueOtp job.
+     */
+    public function issue(PhoneNumber $phone): void
+    {
         $user = User::query()->where('phone', $phone->e164)->first();
 
         if ($user === null) {
@@ -63,10 +81,13 @@ final readonly class OtpBroker
             ]);
         });
 
-        dispatch(new SendSms($phone->e164, __('sms.otp', [
+        $message = __('sms.otp', [
+            'app' => config()->string('app.name'),
             'code' => $code,
             'minutes' => intdiv(self::TTL_SECONDS, 60),
-        ], $user->locale)));
+        ], $user->locale);
+
+        $this->sms->send($phone->e164, is_string($message) ? $message : $code);
     }
 
     /**
@@ -75,6 +96,13 @@ final readonly class OtpBroker
      */
     public function verify(PhoneNumber $phone, string $code): ?User
     {
+        $failures = 'otp-verify-failures:'.$phone->e164;
+
+        // Bounds guessing from many IPs: 3 codes × 5 tries every 10 minutes would otherwise allow ~2,000 tries a day.
+        if (RateLimiter::tooManyAttempts($failures, self::MAX_FAILED_VERIFIES_PER_DAY)) {
+            return null;
+        }
+
         $accepted = DB::transaction(function () use ($phone, $code): bool {
             // The lock serialises guesses, so parallel requests can't get more than MAX_ATTEMPTS tries at one code.
             $otp = OtpCode::query()
@@ -102,8 +130,12 @@ final readonly class OtpBroker
         });
 
         if (! $accepted) {
+            RateLimiter::hit($failures, 86_400);
+
             return null;
         }
+
+        RateLimiter::clear($failures);
 
         $user = User::query()->where('phone', $phone->e164)->first();
 
