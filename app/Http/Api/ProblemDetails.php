@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Api;
 
-use App\Domain\Contributions\Exceptions\InvalidContribution;
-use App\Domain\Ledger\Exceptions\InvalidPosting;
+use App\Domain\Shared\DomainRuleViolation;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -58,8 +57,8 @@ final class ProblemDetails
             $e instanceof AuthenticationException => [401, 'unauthenticated', 'Sign in to continue.', null, []],
             $e instanceof AuthorizationException => [403, 'forbidden', 'You are not allowed to do this.', null, []],
             $e instanceof ModelNotFoundException => [404, 'not_found', 'Not found.', null, []],
-            $e instanceof InvalidPosting, $e instanceof InvalidContribution => [
-                422, 'domain_rule', 'The request breaks a rule of the ledger.', $e->getMessage(), [],
+            $e instanceof DomainRuleViolation => [
+                422, 'domain_rule', 'The request breaks a rule of the group or the ledger.', $e->getMessage(), [],
             ],
             $e instanceof HttpExceptionInterface => self::describeHttp($e),
             default => [

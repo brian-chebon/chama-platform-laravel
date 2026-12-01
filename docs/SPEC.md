@@ -255,7 +255,7 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 - Everything sits under `/api/v1`, uses JSON and API Resources, and paginates by cursor (`cursor`, `per_page`).
 - **Everything a group owns is nested under `/api/v1/groups/{group}/…`** (decided 2026-12-01). The `group` middleware
   checks for an active membership (404 otherwise) and sets the current group before route-model binding, so records
-  from another group are a 404 too. Only `me`, `groups`, `auth/*` and `devices` sit outside.
+  from another group are a 404 too. Only `me`, `groups`, `auth/*`, `devices` and `invites/*` sit outside.
 - Errors use RFC 9457 (formerly 7807) `application/problem+json`, with a machine-readable `code` member
   (`validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `method_not_allowed`, `rate_limited`,
   `domain_rule`, `http_error` for any other 4xx, `server_error`). Validation problems carry `errors`; `rate_limited`
@@ -267,6 +267,11 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 - **Sign-in:** `POST auth/otp/request {phone}` always answers 202 for a well-formed number. `POST auth/otp/verify
   {phone, code, device_name, platform?}` answers `{token, token_type: "Bearer", expires_at, abilities, user}`; a wrong,
   expired or used code is a 422 on `code`. Phones are accepted as `0712 345 678`, `712345678`, `254…` or `+254…`.
+- **Invites:** an official sends `{name, phone, email?, role?}`; only the chairperson may invite straight into an
+  official role. A new number creates a user with no password and no email unless given; an existing user keeps their
+  own name and email. The membership is `invited` with the next member number and becomes `active` (with `joined_at`)
+  on accept; decline makes it `exited`, so the number is never reused. Someone who exited is invited back under their
+  old number; a suspended member can't be. The invitee gets a text; officials may send 30 invites an hour.
 - **Devices:** each app sign-in is one Sanctum token plus a `devices` row. `GET devices` lists the person's unexpired
   tokens (`current` marks the caller); `DELETE devices/{id}` revokes one (someone else's is a 404); `POST devices
   {fcm_token, platform}` registers the caller's device for push, moving the FCM token off any older sign-in.
@@ -278,7 +283,8 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 | Area | Endpoints |
 |---|---|
 | Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `POST auth/logout`, `GET me`, `GET/DELETE devices`, `POST devices` (FCM token) |
-| Groups | `GET groups`, `GET groups/{g}` (home summary), `GET groups/{g}/members[/{m}]`, `GET groups/{g}/members/{m}/statement?from&to&format=json\|pdf` |
+| Groups | `GET groups`, `GET groups/{g}` (home summary), `GET groups/{g}/members[/{m}]?status=`, `POST groups/{g}/members` (invite), `GET groups/{g}/members/{m}/statement?from&to&format=json\|pdf` |
+| Invites | `POST invites/{membership}/accept`, `POST invites/{membership}/decline` (pending invites are listed by `GET me`) |
 | Contributions | `GET groups/{g}/contributions?member=&schedule=&status=counted\|voided` |
 | Payments | `POST groups/{g}/payments/stk` (202 + payment), `GET groups/{g}/payments/{p}` |
 | Loans | `GET groups/{g}/loan-products`, `GET/POST groups/{g}/loans`, `GET groups/{g}/loans/{l}` (+ schedule), `POST groups/{g}/loans/{l}/approve\|reject\|disburse` |

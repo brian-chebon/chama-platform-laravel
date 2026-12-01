@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Groups\Policies;
 
+use App\Domain\Groups\Enums\MembershipRole;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Models\User;
@@ -34,5 +35,18 @@ final readonly class MembershipPolicy
     public function viewContactDetails(User $user, Membership $member): bool
     {
         return $this->viewStatement($user, $member);
+    }
+
+    /**
+     * Any official can add members. Only the chairperson can add someone straight into an official role, because
+     * officials approve each other's work (maker ≠ checker, SPEC §1).
+     */
+    public function invite(User $user, MembershipRole $role): bool
+    {
+        $actor = $this->currentGroup->membership();
+
+        return $actor->user_id === $user->getKey()
+            && $actor->isOfficial()
+            && ($role === MembershipRole::Member || $actor->role === MembershipRole::Chairperson);
     }
 }

@@ -44,6 +44,8 @@ Section references (§) point to `docs/SPEC.md`.
 - [x] Domain folders `app/Domain/*`. Groups table, `BelongsToGroup` trait, `CurrentGroup` resolver, and an arch test
   plus cross-tenant feature tests (§3, CLAUDE.md rule 1).
 - [ ] Users, memberships and invites (SMS/email link). Roles as a membership column (ADR 0006). Policies (§1, §12).
+  - [x] Invite by phone over the API with an SMS, accept/decline, re-invite after exit, phone-only users.
+  - [ ] Email invite link, and the web screens for inviting.
 - [ ] Web auth from the starter kit, with 2FA enforced for officials. API OTP login (fake SMS driver), Sanctum device
   tokens with abilities, and device management (§12).
   - [x] API OTP login with `log`/`array`/Africa's Talking drivers, 30-day device tokens with role abilities, logout,

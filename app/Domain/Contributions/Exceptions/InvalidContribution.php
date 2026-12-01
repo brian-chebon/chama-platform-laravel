@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Contributions\Exceptions;
 
+use App\Domain\Shared\DomainRuleViolation;
 use DomainException;
 
-final class InvalidContribution extends DomainException
+final class InvalidContribution extends DomainException implements DomainRuleViolation
 {
     public static function notPositive(): self
     {
