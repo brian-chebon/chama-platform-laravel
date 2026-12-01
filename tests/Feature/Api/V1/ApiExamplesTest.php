@@ -15,7 +15,9 @@ use App\Domain\Messaging\Sms\SmsSender;
 use App\Domain\Shared\Money;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\Uid\Ulid;
 use Tests\Concerns\InteractsWithGroups;
 
 /*
@@ -29,6 +31,12 @@ uses(InteractsWithGroups::class);
 
 it('matches every documented example response', function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-04-10 09:00', 'Africa/Nairobi'));
+
+    // Fixed ids, so rewriting the examples changes only what really changed.
+    $sequence = 0;
+    Str::createUlidsUsing(function () use (&$sequence): Ulid {
+        return new Ulid(sprintf('01JE6Q4M2Z%016d', ++$sequence));
+    });
     $group = $this->createGroupWithChart(['name' => 'Umoja Women Group', 'slug' => 'umoja-women-group']);
     $phone = '+254700000010';
 
@@ -79,8 +87,19 @@ it('matches every documented example response', function (): void {
     documentedExample('members.show', $this->getJson("/api/v1/groups/{$group->id}/members/{$member->id}")->assertOk());
     documentedExample('members.statement', $this->getJson("/api/v1/groups/{$group->id}/members/{$member->id}/statement?from=2026-01-01")->assertOk());
     documentedExample('contributions.index', $this->getJson("/api/v1/groups/{$group->id}/contributions")->assertOk());
+    documentedExample('members.store', $this->postJson("/api/v1/groups/{$group->id}/members", [
+        'name' => 'Amani Mfano', 'phone' => '+254700000012',
+    ])->assertCreated());
+
+    // The invitee answers from their own sign-in.
+    $invite = $this->getJson("/api/v1/groups/{$group->id}/members?status=invited")->assertOk()->json('data.0.id');
+    $inviteeToken = User::query()->where('phone', '+254700000012')->sole()->createToken('Tecno Spark')->plainTextToken;
+    $this->app['auth']->forgetGuards();
+    documentedExample('invites.accept', $this->withToken($inviteeToken)->postJson("/api/v1/invites/{$invite}/accept")->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);
+
+    Str::createUlidsNormally();
 });
 
 function documentedExample(string $name, TestResponse $response): void

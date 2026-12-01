@@ -279,7 +279,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\n    \"data\": {\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"Neema Mfano\",\n            \"phone\": \"+2547XXXXXXXX\",\n            \"email\": \"neema@example.com\",\n            \"locale\": \"en\"\n        },\n        \"memberships\": [\n            {\n                \"id\": \"01m8s8wr5eg2ykv17csyzr0zg7\",\n                \"member_no\": \"0001\",\n                \"role\": \"chairperson\",\n                \"status\": \"active\",\n                \"joined_at\": \"2026-01-01\",\n                \"abilities\": [\n                    \"read\",\n                    \"pay\",\n                    \"chair\"\n                ],\n                \"group\": {\n                    \"id\": \"01m8s8wr37pjjwh9dycjgf31rw\",\n                    \"name\": \"Umoja Women Group\",\n                    \"slug\": \"umoja-women-group\",\n                    \"type\": \"chama\",\n                    \"locale\": \"en\",\n                    \"timezone\": \"Africa\/Nairobi\"\n                }\n            }\n        ]\n    }\n}\n",
+                            "body": "{\n    \"data\": {\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"Neema Mfano\",\n            \"phone\": \"+2547XXXXXXXX\",\n            \"email\": \"neema@example.com\",\n            \"locale\": \"en\"\n        },\n        \"memberships\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000016\",\n                \"member_no\": \"0001\",\n                \"role\": \"chairperson\",\n                \"status\": \"active\",\n                \"joined_at\": \"2026-01-01\",\n                \"abilities\": [\n                    \"read\",\n                    \"pay\",\n                    \"chair\"\n                ],\n                \"group\": {\n                    \"id\": \"01je6q4m2z0000000000000001\",\n                    \"name\": \"Umoja Women Group\",\n                    \"slug\": \"umoja-women-group\",\n                    \"type\": \"chama\",\n                    \"locale\": \"en\",\n                    \"timezone\": \"Africa\/Nairobi\"\n                }\n            }\n        ]\n    }\n}\n",
                             "name": ""
                         },
                         {
@@ -317,7 +317,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01m8s8wr5eg2ykv17csyzr0zg7\",\n            \"member_no\": \"0001\",\n            \"role\": \"chairperson\",\n            \"status\": \"active\",\n            \"joined_at\": \"2026-01-01\",\n            \"abilities\": [\n                \"read\",\n                \"pay\",\n                \"chair\"\n            ],\n            \"group\": {\n                \"id\": \"01m8s8wr37pjjwh9dycjgf31rw\",\n                \"name\": \"Umoja Women Group\",\n                \"slug\": \"umoja-women-group\",\n                \"type\": \"chama\",\n                \"locale\": \"en\",\n                \"timezone\": \"Africa\/Nairobi\"\n            }\n        }\n    ]\n}\n",
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01je6q4m2z0000000000000016\",\n            \"member_no\": \"0001\",\n            \"role\": \"chairperson\",\n            \"status\": \"active\",\n            \"joined_at\": \"2026-01-01\",\n            \"abilities\": [\n                \"read\",\n                \"pay\",\n                \"chair\"\n            ],\n            \"group\": {\n                \"id\": \"01je6q4m2z0000000000000001\",\n                \"name\": \"Umoja Women Group\",\n                \"slug\": \"umoja-women-group\",\n                \"type\": \"chama\",\n                \"locale\": \"en\",\n                \"timezone\": \"Africa\/Nairobi\"\n            }\n        }\n    ]\n}\n",
                             "name": ""
                         }
                     ]
@@ -357,7 +357,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\n    \"data\": {\n        \"group\": {\n            \"id\": \"01m8s8wr37pjjwh9dycjgf31rw\",\n            \"name\": \"Umoja Women Group\",\n            \"slug\": \"umoja-women-group\",\n            \"type\": \"chama\",\n            \"locale\": \"en\",\n            \"timezone\": \"Africa\/Nairobi\"\n        },\n        \"my_membership\": {\n            \"id\": \"01m8s8wr5eg2ykv17csyzr0zg7\",\n            \"member_no\": \"0001\",\n            \"role\": \"chairperson\",\n            \"status\": \"active\",\n            \"joined_at\": \"2026-01-01\",\n            \"abilities\": [\n                \"read\",\n                \"pay\",\n                \"chair\"\n            ],\n            \"group\": {\n                \"id\": \"01m8s8wr37pjjwh9dycjgf31rw\",\n                \"name\": \"Umoja Women Group\",\n                \"slug\": \"umoja-women-group\",\n                \"type\": \"chama\",\n                \"locale\": \"en\",\n                \"timezone\": \"Africa\/Nairobi\"\n            }\n        },\n        \"my_balances\": {\n            \"savings\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            },\n            \"loans\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            },\n            \"fines\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            },\n            \"merry_go_round\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            }\n        },\n        \"my_contributions\": [\n            {\n                \"schedule\": {\n                    \"id\": \"01m8s8wr5zpy6yyz8rxnwzkpwj\",\n                    \"name\": \"Monthly savings\"\n                },\n                \"member_id\": \"01m8s8wr5eg2ykv17csyzr0zg7\",\n                \"expected\": {\n                    \"minor\": 400000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 4,000.00\"\n                },\n                \"paid\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"arrears\": {\n                    \"minor\": 400000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 4,000.00\"\n                },\n                \"advance\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            }\n        ],\n        \"totals\": {\n            \"active_members\": 2,\n            \"cash_at_hand\": {\n                \"minor\": 100000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 1,000.00\"\n            },\n            \"mpesa\": {\n                \"minor\": 150000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 1,500.00\"\n            },\n            \"savings\": {\n                \"minor\": 250000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 2,500.00\"\n            },\n            \"loans_outstanding\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            },\n            \"welfare_fund\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            },\n            \"unallocated_receipts\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            }\n        }\n    }\n}\n",
+                            "body": "{\n    \"data\": {\n        \"group\": {\n            \"id\": \"01je6q4m2z0000000000000001\",\n            \"name\": \"Umoja Women Group\",\n            \"slug\": \"umoja-women-group\",\n            \"type\": \"chama\",\n            \"locale\": \"en\",\n            \"timezone\": \"Africa\/Nairobi\"\n        },\n        \"my_membership\": {\n            \"id\": \"01je6q4m2z0000000000000016\",\n            \"member_no\": \"0001\",\n            \"role\": \"chairperson\",\n            \"status\": \"active\",\n            \"joined_at\": \"2026-01-01\",\n            \"abilities\": [\n                \"read\",\n                \"pay\",\n                \"chair\"\n            ],\n            \"group\": {\n                \"id\": \"01je6q4m2z0000000000000001\",\n                \"name\": \"Umoja Women Group\",\n                \"slug\": \"umoja-women-group\",\n                \"type\": \"chama\",\n                \"locale\": \"en\",\n                \"timezone\": \"Africa\/Nairobi\"\n            }\n        },\n        \"my_balances\": {\n            \"savings\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            },\n            \"loans\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            },\n            \"fines\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            },\n            \"merry_go_round\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            }\n        },\n        \"my_contributions\": [\n            {\n                \"schedule\": {\n                    \"id\": \"01je6q4m2z0000000000000018\",\n                    \"name\": \"Monthly savings\"\n                },\n                \"member_id\": \"01je6q4m2z0000000000000016\",\n                \"expected\": {\n                    \"minor\": 400000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 4,000.00\"\n                },\n                \"paid\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"arrears\": {\n                    \"minor\": 400000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 4,000.00\"\n                },\n                \"advance\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            }\n        ],\n        \"totals\": {\n            \"active_members\": 2,\n            \"cash_at_hand\": {\n                \"minor\": 100000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 1,000.00\"\n            },\n            \"mpesa\": {\n                \"minor\": 150000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 1,500.00\"\n            },\n            \"savings\": {\n                \"minor\": 250000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 2,500.00\"\n            },\n            \"loans_outstanding\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            },\n            \"welfare_fund\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            },\n            \"unallocated_receipts\": {\n                \"minor\": 0,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 0.00\"\n            }\n        }\n    }\n}\n",
                             "name": ""
                         },
                         {
@@ -371,9 +371,267 @@
             ]
         },
         {
+            "name": "Invites",
+            "description": "",
+            "item": [
+                {
+                    "name": "Accept an invite",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/invites\/:invite\/accept",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/invites\/:invite\/accept",
+                            "variable": [
+                                {
+                                    "id": "invite",
+                                    "key": "invite",
+                                    "value": "01je6q5p3r7tz2k9h4d6f8g0wx",
+                                    "description": "The invite (the invited membership)'s ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Joins the group: the membership becomes active from today. `invite` is a membership id that `GET me` lists with status `invited`. Someone else's invite, or one already answered, is a 404."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000038\",\n        \"member_no\": \"0003\",\n        \"role\": \"member\",\n        \"status\": \"active\",\n        \"joined_at\": \"2026-04-10\",\n        \"abilities\": [\n            \"read\",\n            \"pay\"\n        ],\n        \"group\": {\n            \"id\": \"01je6q4m2z0000000000000001\",\n            \"name\": \"Umoja Women Group\",\n            \"slug\": \"umoja-women-group\",\n            \"type\": \"chama\",\n            \"locale\": \"en\",\n            \"timezone\": \"Africa\/Nairobi\"\n        }\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Not found.\",\n    \"status\": 404,\n    \"instance\": \"\/api\/v1\/groups\/01je6q4m2z8xkx7yv3b9n5t0ra\",\n    \"code\": \"not_found\"\n}\n",
+                            "name": "Not your pending invite"
+                        }
+                    ]
+                },
+                {
+                    "name": "Decline an invite",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/invites\/:invite\/decline",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/invites\/:invite\/decline",
+                            "variable": [
+                                {
+                                    "id": "invite",
+                                    "key": "invite",
+                                    "value": "01je6q5p3r7tz2k9h4d6f8g0wx",
+                                    "description": "The invite (the invited membership)'s ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Says no. The membership is kept as `exited`, so its member number is never reused, and an official can invite the person again later."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 204,
+                            "body": null,
+                            "name": "Declined"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Not found.\",\n    \"status\": 404,\n    \"instance\": \"\/api\/v1\/groups\/01je6q4m2z8xkx7yv3b9n5t0ra\",\n    \"code\": \"not_found\"\n}\n",
+                            "name": "Not your pending invite"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Members",
             "description": "",
             "item": [
+                {
+                    "name": "List members",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/members",
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "invited",
+                                    "description": "Only members in this status: `invited`, `active`, `suspended` or `exited`.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "50",
+                                    "description": "Page size, 1 to 100. Default 50. Must be between 1 and 100.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "cursor",
+                                    "value": "",
+                                    "description": "The `next_cursor` from the previous page.",
+                                    "disabled": true
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/members?status=invited&per_page=50&cursor=",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Everyone in the group in any status, ordered by member number, a page at a time. Phone numbers are shown only to officials and to the member themselves."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01je6q4m2z0000000000000016\",\n            \"member_no\": \"0001\",\n            \"name\": \"Neema Mfano\",\n            \"role\": \"chairperson\",\n            \"status\": \"active\",\n            \"joined_at\": \"2026-01-01\",\n            \"phone\": \"+2547XXXXXXXX\"\n        },\n        {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\",\n            \"role\": \"member\",\n            \"status\": \"active\",\n            \"joined_at\": \"2026-01-01\",\n            \"phone\": \"+2547XXXXXXXX\"\n        }\n    ],\n    \"links\": {\n        \"first\": null,\n        \"last\": null,\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"path\": \"http:\/\/localhost\/api\/v1\/groups\/01je6q4m2z0000000000000001\/members\",\n        \"per_page\": 50,\n        \"next_cursor\": null,\n        \"prev_cursor\": null\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Invite a member",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/members",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/members",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"Amani Mfano\",\"phone\":\"+2547XXXXXXXX\",\"role\":\"member\"}"
+                        },
+                        "description": "Officials only. Adds a person by phone and texts them; they answer with the invite endpoints. Only the chairperson can invite straight into an official role (403 otherwise). Inviting someone already in the group, or a suspended member, is a 422 `domain_rule`. Someone who left is invited back under their old member number. 30 invites an hour per official."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000038\",\n        \"member_no\": \"0003\",\n        \"name\": \"Amani Mfano\",\n        \"role\": \"member\",\n        \"status\": \"invited\",\n        \"joined_at\": null,\n        \"phone\": \"+2547XXXXXXXX\"\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"The request has invalid fields.\",\n    \"status\": 422,\n    \"detail\": \"That code is wrong or has expired. Ask for a new one.\",\n    \"instance\": \"\/api\/v1\/auth\/otp\/verify\",\n    \"code\": \"validation_failed\",\n    \"errors\": {\n        \"code\": [\n            \"That code is wrong or has expired. Ask for a new one.\"\n        ]\n    }\n}\n",
+                            "name": "Invalid fields, or an `email` was sent"
+                        }
+                    ]
+                },
+                {
+                    "name": "Show a member",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/members\/:member",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/members\/:member",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "member",
+                                    "key": "member",
+                                    "value": "01je6q4nb8c2m4w6y0qj7s1vde",
+                                    "description": "The member's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "One member of the group. A member of another group is a 404."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000017\",\n        \"member_no\": \"0002\",\n        \"name\": \"Baraka Mfano\",\n        \"role\": \"member\",\n        \"status\": \"active\",\n        \"joined_at\": \"2026-01-01\",\n        \"phone\": \"+2547XXXXXXXX\"\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Not found.\",\n    \"status\": 404,\n    \"instance\": \"\/api\/v1\/groups\/01je6q4m2z8xkx7yv3b9n5t0ra\",\n    \"code\": \"not_found\"\n}\n",
+                            "name": "Not a member of this group"
+                        }
+                    ]
+                },
                 {
                     "name": "A member's statement",
                     "request": {
@@ -434,7 +692,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\n    \"data\": {\n        \"member\": {\n            \"id\": \"01m8s8wr5p1bbej22zw0ex7wwe\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"from\": \"2026-01-01\",\n        \"to\": \"2026-04-10\",\n        \"accounts\": [\n            {\n                \"code\": \"2000\",\n                \"name\": \"Member savings\",\n                \"opening\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"closing\": {\n                    \"minor\": 250000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 2,500.00\"\n                },\n                \"lines\": [\n                    {\n                        \"date\": \"2026-01-05\",\n                        \"entry_id\": \"01m8s8wr7a0a74285zcy4y0fb9\",\n                        \"type\": \"contribution\",\n                        \"description\": \"Monthly savings: member 0002 (mpesa)\",\n                        \"amount\": {\n                            \"minor\": 100000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 1,000.00\"\n                        },\n                        \"balance\": {\n                            \"minor\": 100000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 1,000.00\"\n                        }\n                    },\n                    {\n                        \"date\": \"2026-02-07\",\n                        \"entry_id\": \"01m8s8wr7yxf48r8apznyvzvzp\",\n                        \"type\": \"contribution\",\n                        \"description\": \"Monthly savings: member 0002 (cash)\",\n                        \"amount\": {\n                            \"minor\": 100000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 1,000.00\"\n                        },\n                        \"balance\": {\n                            \"minor\": 200000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 2,000.00\"\n                        }\n                    },\n                    {\n                        \"date\": \"2026-03-05\",\n                        \"entry_id\": \"01m8s8wr8cmnatqdpyx2e019h0\",\n                        \"type\": \"contribution\",\n                        \"description\": \"Monthly savings: member 0002 (mpesa)\",\n                        \"amount\": {\n                            \"minor\": 50000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 500.00\"\n                        },\n                        \"balance\": {\n                            \"minor\": 250000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 2,500.00\"\n                        }\n                    }\n                ]\n            }\n        ]\n    }\n}\n",
+                            "body": "{\n    \"data\": {\n        \"member\": {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"from\": \"2026-01-01\",\n        \"to\": \"2026-04-10\",\n        \"accounts\": [\n            {\n                \"code\": \"2000\",\n                \"name\": \"Member savings\",\n                \"opening\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"closing\": {\n                    \"minor\": 250000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 2,500.00\"\n                },\n                \"lines\": [\n                    {\n                        \"date\": \"2026-01-05\",\n                        \"entry_id\": \"01je6q4m2z0000000000000024\",\n                        \"type\": \"contribution\",\n                        \"description\": \"Monthly savings: member 0002 (mpesa)\",\n                        \"amount\": {\n                            \"minor\": 100000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 1,000.00\"\n                        },\n                        \"balance\": {\n                            \"minor\": 100000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 1,000.00\"\n                        }\n                    },\n                    {\n                        \"date\": \"2026-02-07\",\n                        \"entry_id\": \"01je6q4m2z0000000000000030\",\n                        \"type\": \"contribution\",\n                        \"description\": \"Monthly savings: member 0002 (cash)\",\n                        \"amount\": {\n                            \"minor\": 100000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 1,000.00\"\n                        },\n                        \"balance\": {\n                            \"minor\": 200000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 2,000.00\"\n                        }\n                    },\n                    {\n                        \"date\": \"2026-03-05\",\n                        \"entry_id\": \"01je6q4m2z0000000000000035\",\n                        \"type\": \"contribution\",\n                        \"description\": \"Monthly savings: member 0002 (mpesa)\",\n                        \"amount\": {\n                            \"minor\": 50000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 500.00\"\n                        },\n                        \"balance\": {\n                            \"minor\": 250000,\n                            \"currency\": \"KES\",\n                            \"formatted\": \"KES 2,500.00\"\n                        }\n                    }\n                ]\n            }\n        ]\n    }\n}\n",
                             "name": ""
                         }
                     ]
@@ -511,88 +769,10 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01m8s8wr8709ry8hw8jhr6c5yb\",\n            \"schedule\": {\n                \"id\": \"01m8s8wr5zpy6yyz8rxnwzkpwj\",\n                \"name\": \"Monthly savings\"\n            },\n            \"member\": {\n                \"id\": \"01m8s8wr5p1bbej22zw0ex7wwe\",\n                \"member_no\": \"0002\",\n                \"name\": \"Baraka Mfano\"\n            },\n            \"amount\": {\n                \"minor\": 50000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 500.00\"\n            },\n            \"method\": \"mpesa\",\n            \"received_on\": \"2026-03-05\",\n            \"voided\": false,\n            \"void_reason\": null,\n            \"recorded_at\": \"2026-04-10T06:00:00+00:00\"\n        },\n        {\n            \"id\": \"01m8s8wr7s9tb3spyyj5x57895\",\n            \"schedule\": {\n                \"id\": \"01m8s8wr5zpy6yyz8rxnwzkpwj\",\n                \"name\": \"Monthly savings\"\n            },\n            \"member\": {\n                \"id\": \"01m8s8wr5p1bbej22zw0ex7wwe\",\n                \"member_no\": \"0002\",\n                \"name\": \"Baraka Mfano\"\n            },\n            \"amount\": {\n                \"minor\": 100000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 1,000.00\"\n            },\n            \"method\": \"cash\",\n            \"received_on\": \"2026-02-07\",\n            \"voided\": false,\n            \"void_reason\": null,\n            \"recorded_at\": \"2026-04-10T06:00:00+00:00\"\n        },\n        {\n            \"id\": \"01m8s8wr6wp0wvdpxfj9njg9t0\",\n            \"schedule\": {\n                \"id\": \"01m8s8wr5zpy6yyz8rxnwzkpwj\",\n                \"name\": \"Monthly savings\"\n            },\n            \"member\": {\n                \"id\": \"01m8s8wr5p1bbej22zw0ex7wwe\",\n                \"member_no\": \"0002\",\n                \"name\": \"Baraka Mfano\"\n            },\n            \"amount\": {\n                \"minor\": 100000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 1,000.00\"\n            },\n            \"method\": \"mpesa\",\n            \"received_on\": \"2026-01-05\",\n            \"voided\": false,\n            \"void_reason\": null,\n            \"recorded_at\": \"2026-04-10T06:00:00+00:00\"\n        }\n    ],\n    \"links\": {\n        \"first\": null,\n        \"last\": null,\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"path\": \"http:\/\/localhost\/api\/v1\/groups\/01m8s8wr37pjjwh9dycjgf31rw\/contributions\",\n        \"per_page\": 25,\n        \"next_cursor\": null,\n        \"prev_cursor\": null\n    }\n}\n",
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01je6q4m2z0000000000000034\",\n            \"schedule\": {\n                \"id\": \"01je6q4m2z0000000000000018\",\n                \"name\": \"Monthly savings\"\n            },\n            \"member\": {\n                \"id\": \"01je6q4m2z0000000000000017\",\n                \"member_no\": \"0002\",\n                \"name\": \"Baraka Mfano\"\n            },\n            \"amount\": {\n                \"minor\": 50000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 500.00\"\n            },\n            \"method\": \"mpesa\",\n            \"received_on\": \"2026-03-05\",\n            \"voided\": false,\n            \"void_reason\": null,\n            \"recorded_at\": \"2026-04-10T06:00:00+00:00\"\n        },\n        {\n            \"id\": \"01je6q4m2z0000000000000029\",\n            \"schedule\": {\n                \"id\": \"01je6q4m2z0000000000000018\",\n                \"name\": \"Monthly savings\"\n            },\n            \"member\": {\n                \"id\": \"01je6q4m2z0000000000000017\",\n                \"member_no\": \"0002\",\n                \"name\": \"Baraka Mfano\"\n            },\n            \"amount\": {\n                \"minor\": 100000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 1,000.00\"\n            },\n            \"method\": \"cash\",\n            \"received_on\": \"2026-02-07\",\n            \"voided\": false,\n            \"void_reason\": null,\n            \"recorded_at\": \"2026-04-10T06:00:00+00:00\"\n        },\n        {\n            \"id\": \"01je6q4m2z0000000000000023\",\n            \"schedule\": {\n                \"id\": \"01je6q4m2z0000000000000018\",\n                \"name\": \"Monthly savings\"\n            },\n            \"member\": {\n                \"id\": \"01je6q4m2z0000000000000017\",\n                \"member_no\": \"0002\",\n                \"name\": \"Baraka Mfano\"\n            },\n            \"amount\": {\n                \"minor\": 100000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 1,000.00\"\n            },\n            \"method\": \"mpesa\",\n            \"received_on\": \"2026-01-05\",\n            \"voided\": false,\n            \"void_reason\": null,\n            \"recorded_at\": \"2026-04-10T06:00:00+00:00\"\n        }\n    ],\n    \"links\": {\n        \"first\": null,\n        \"last\": null,\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"path\": \"http:\/\/localhost\/api\/v1\/groups\/01je6q4m2z0000000000000001\/contributions\",\n        \"per_page\": 25,\n        \"next_cursor\": null,\n        \"prev_cursor\": null\n    }\n}\n",
                             "name": ""
                         }
                     ]
-                }
-            ]
-        },
-        {
-            "name": "Endpoints",
-            "description": "",
-            "item": [
-                {
-                    "name": "GET \/api\/v1\/groups\/{group}\/members, ordered by member number, cursor-paginated.",
-                    "request": {
-                        "url": {
-                            "host": "{{baseUrl}}",
-                            "path": "api\/v1\/groups\/:group\/members",
-                            "query": [],
-                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/members",
-                            "variable": [
-                                {
-                                    "id": "group",
-                                    "key": "group",
-                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
-                                    "description": "The group's ID (a ULID)."
-                                }
-                            ]
-                        },
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application\/json"
-                            },
-                            {
-                                "key": "Accept",
-                                "value": "application\/json"
-                            }
-                        ],
-                        "body": null,
-                        "description": ""
-                    },
-                    "response": []
-                },
-                {
-                    "name": "GET \/api\/v1\/groups\/{group}\/members\/{member}. A member of another group is a 404.",
-                    "request": {
-                        "url": {
-                            "host": "{{baseUrl}}",
-                            "path": "api\/v1\/groups\/:group\/members\/:member",
-                            "query": [],
-                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/members\/:member",
-                            "variable": [
-                                {
-                                    "id": "group",
-                                    "key": "group",
-                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
-                                    "description": "The group's ID (a ULID)."
-                                },
-                                {
-                                    "id": "member",
-                                    "key": "member",
-                                    "value": "01je6q4nb8c2m4w6y0qj7s1vde",
-                                    "description": "The member's ID (a ULID)."
-                                }
-                            ]
-                        },
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application\/json"
-                            },
-                            {
-                                "key": "Accept",
-                                "value": "application\/json"
-                            }
-                        ],
-                        "body": null,
-                        "description": ""
-                    },
-                    "response": []
                 }
             ]
         }

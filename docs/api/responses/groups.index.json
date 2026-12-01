@@ -1,7 +1,7 @@
 {
     "data": [
         {
-            "id": "01m8s8wr5eg2ykv17csyzr0zg7",
+            "id": "01je6q4m2z0000000000000016",
             "member_no": "0001",
             "role": "chairperson",
             "status": "active",
@@ -12,7 +12,7 @@
                 "chair"
             ],
             "group": {
-                "id": "01m8s8wr37pjjwh9dycjgf31rw",
+                "id": "01je6q4m2z0000000000000001",
                 "name": "Umoja Women Group",
                 "slug": "umoja-women-group",
                 "type": "chama",

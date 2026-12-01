@@ -28,6 +28,21 @@ final class InviteMemberRequest extends FormRequest
         ];
     }
 
+    /**
+     * For the API docs (Scribe).
+     *
+     * @return array<string, array{description: string, example: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'name' => ['description' => 'Used only if the number is new to the platform; an existing person keeps their own name.', 'example' => 'Amani Mfano'],
+            'phone' => ['description' => 'A Kenyan mobile in any common form, or any number with its + prefix.', 'example' => '+2547XXXXXXXX'],
+            'role' => ['description' => '`member` (the default), `treasurer`, `secretary` or `chairperson`. Only the chairperson can invite officials.', 'example' => 'member'],
+            'email' => ['description' => 'Refused. A person sets their own email, because password reset trusts it.', 'example' => 'No-example'],
+        ];
+    }
+
     public function name(): string
     {
         return $this->string('name')->trim()->toString();

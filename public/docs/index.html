@@ -108,12 +108,34 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-invites" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="invites">
+                    <a href="#invites">Invites</a>
+                </li>
+                                    <ul id="tocify-subheader-invites" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="invites-POSTapi-v1-invites--invite--accept">
+                                <a href="#invites-POSTapi-v1-invites--invite--accept">Accept an invite</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="invites-POSTapi-v1-invites--invite--decline">
+                                <a href="#invites-POSTapi-v1-invites--invite--decline">Decline an invite</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-members" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="members">
                     <a href="#members">Members</a>
                 </li>
                                     <ul id="tocify-subheader-members" class="tocify-subheader">
-                                                    <li class="tocify-item level-2" data-unique="members-GETapi-v1-groups--group--members--member--statement">
+                                                    <li class="tocify-item level-2" data-unique="members-GETapi-v1-groups--group--members">
+                                <a href="#members-GETapi-v1-groups--group--members">List members</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="members-POSTapi-v1-groups--group--members">
+                                <a href="#members-POSTapi-v1-groups--group--members">Invite a member</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="members-GETapi-v1-groups--group--members--member-">
+                                <a href="#members-GETapi-v1-groups--group--members--member-">Show a member</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="members-GETapi-v1-groups--group--members--member--statement">
                                 <a href="#members-GETapi-v1-groups--group--members--member--statement">A member's statement</a>
                             </li>
                                                                         </ul>
@@ -125,19 +147,6 @@
                                     <ul id="tocify-subheader-contributions" class="tocify-subheader">
                                                     <li class="tocify-item level-2" data-unique="contributions-GETapi-v1-groups--group--contributions">
                                 <a href="#contributions-GETapi-v1-groups--group--contributions">List contributions</a>
-                            </li>
-                                                                        </ul>
-                            </ul>
-                    <ul id="tocify-header-endpoints" class="tocify-header">
-                <li class="tocify-item level-1" data-unique="endpoints">
-                    <a href="#endpoints">Endpoints</a>
-                </li>
-                                    <ul id="tocify-subheader-endpoints" class="tocify-subheader">
-                                                    <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-groups--group--members">
-                                <a href="#endpoints-GETapi-v1-groups--group--members">GET /api/v1/groups/{group}/members, ordered by member number, cursor-paginated.</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-groups--group--members--member-">
-                                <a href="#endpoints-GETapi-v1-groups--group--members--member-">GET /api/v1/groups/{group}/members/{member}. A member of another group is a 404.</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -1115,7 +1124,7 @@ fetch(url, {
         },
         &quot;memberships&quot;: [
             {
-                &quot;id&quot;: &quot;01m8s8wr5eg2ykv17csyzr0zg7&quot;,
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
                 &quot;member_no&quot;: &quot;0001&quot;,
                 &quot;role&quot;: &quot;chairperson&quot;,
                 &quot;status&quot;: &quot;active&quot;,
@@ -1126,7 +1135,7 @@ fetch(url, {
                     &quot;chair&quot;
                 ],
                 &quot;group&quot;: {
-                    &quot;id&quot;: &quot;01m8s8wr37pjjwh9dycjgf31rw&quot;,
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000001&quot;,
                     &quot;name&quot;: &quot;Umoja Women Group&quot;,
                     &quot;slug&quot;: &quot;umoja-women-group&quot;,
                     &quot;type&quot;: &quot;chama&quot;,
@@ -1268,7 +1277,7 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: [
         {
-            &quot;id&quot;: &quot;01m8s8wr5eg2ykv17csyzr0zg7&quot;,
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
             &quot;member_no&quot;: &quot;0001&quot;,
             &quot;role&quot;: &quot;chairperson&quot;,
             &quot;status&quot;: &quot;active&quot;,
@@ -1279,7 +1288,7 @@ fetch(url, {
                 &quot;chair&quot;
             ],
             &quot;group&quot;: {
-                &quot;id&quot;: &quot;01m8s8wr37pjjwh9dycjgf31rw&quot;,
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000001&quot;,
                 &quot;name&quot;: &quot;Umoja Women Group&quot;,
                 &quot;slug&quot;: &quot;umoja-women-group&quot;,
                 &quot;type&quot;: &quot;chama&quot;,
@@ -1407,7 +1416,7 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
         &quot;group&quot;: {
-            &quot;id&quot;: &quot;01m8s8wr37pjjwh9dycjgf31rw&quot;,
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000001&quot;,
             &quot;name&quot;: &quot;Umoja Women Group&quot;,
             &quot;slug&quot;: &quot;umoja-women-group&quot;,
             &quot;type&quot;: &quot;chama&quot;,
@@ -1415,7 +1424,7 @@ fetch(url, {
             &quot;timezone&quot;: &quot;Africa/Nairobi&quot;
         },
         &quot;my_membership&quot;: {
-            &quot;id&quot;: &quot;01m8s8wr5eg2ykv17csyzr0zg7&quot;,
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
             &quot;member_no&quot;: &quot;0001&quot;,
             &quot;role&quot;: &quot;chairperson&quot;,
             &quot;status&quot;: &quot;active&quot;,
@@ -1426,7 +1435,7 @@ fetch(url, {
                 &quot;chair&quot;
             ],
             &quot;group&quot;: {
-                &quot;id&quot;: &quot;01m8s8wr37pjjwh9dycjgf31rw&quot;,
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000001&quot;,
                 &quot;name&quot;: &quot;Umoja Women Group&quot;,
                 &quot;slug&quot;: &quot;umoja-women-group&quot;,
                 &quot;type&quot;: &quot;chama&quot;,
@@ -1459,10 +1468,10 @@ fetch(url, {
         &quot;my_contributions&quot;: [
             {
                 &quot;schedule&quot;: {
-                    &quot;id&quot;: &quot;01m8s8wr5zpy6yyz8rxnwzkpwj&quot;,
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,
                     &quot;name&quot;: &quot;Monthly savings&quot;
                 },
-                &quot;member_id&quot;: &quot;01m8s8wr5eg2ykv17csyzr0zg7&quot;,
+                &quot;member_id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
                 &quot;expected&quot;: {
                     &quot;minor&quot;: 400000,
                     &quot;currency&quot;: &quot;KES&quot;,
@@ -1616,11 +1625,911 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
+                <h1 id="invites">Invites</h1>
+
+    
+
+                                <h2 id="invites-POSTapi-v1-invites--invite--accept">Accept an invite</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Joins the group: the membership becomes active from today. <code>invite</code> is a membership id that <code>GET me</code> lists with status <code>invited</code>. Someone else's invite, or one already answered, is a 404.</p>
+
+<span id="example-requests-POSTapi-v1-invites--invite--accept">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/invites/01je6q5p3r7tz2k9h4d6f8g0wx/accept" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/invites/01je6q5p3r7tz2k9h4d6f8g0wx/accept"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-invites--invite--accept">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000038&quot;,
+        &quot;member_no&quot;: &quot;0003&quot;,
+        &quot;role&quot;: &quot;member&quot;,
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;joined_at&quot;: &quot;2026-04-10&quot;,
+        &quot;abilities&quot;: [
+            &quot;read&quot;,
+            &quot;pay&quot;
+        ],
+        &quot;group&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000001&quot;,
+            &quot;name&quot;: &quot;Umoja Women Group&quot;,
+            &quot;slug&quot;: &quot;umoja-women-group&quot;,
+            &quot;type&quot;: &quot;chama&quot;,
+            &quot;locale&quot;: &quot;en&quot;,
+            &quot;timezone&quot;: &quot;Africa/Nairobi&quot;
+        }
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Not your pending invite):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;about:blank&quot;,
+    &quot;title&quot;: &quot;Not found.&quot;,
+    &quot;status&quot;: 404,
+    &quot;instance&quot;: &quot;/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra&quot;,
+    &quot;code&quot;: &quot;not_found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-invites--invite--accept" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-invites--invite--accept"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-invites--invite--accept"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-invites--invite--accept" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-invites--invite--accept">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-invites--invite--accept" data-method="POST"
+      data-path="api/v1/invites/{invite}/accept"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-invites--invite--accept', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/invites/{invite}/accept</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-invites--invite--accept"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-invites--invite--accept"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-invites--invite--accept"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>invite</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="invite"                data-endpoint="POSTapi-v1-invites--invite--accept"
+               value="01je6q5p3r7tz2k9h4d6f8g0wx"
+               data-component="url">
+    <br>
+<p>The invite (the invited membership)'s ID (a ULID). Example: <code>01je6q5p3r7tz2k9h4d6f8g0wx</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="invites-POSTapi-v1-invites--invite--decline">Decline an invite</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Says no. The membership is kept as <code>exited</code>, so its member number is never reused, and an official can invite the person again later.</p>
+
+<span id="example-requests-POSTapi-v1-invites--invite--decline">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/invites/01je6q5p3r7tz2k9h4d6f8g0wx/decline" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/invites/01je6q5p3r7tz2k9h4d6f8g0wx/decline"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-invites--invite--decline">
+            <blockquote>
+            <p>Example response (204, Declined):</p>
+        </blockquote>
+                <pre>
+<code>Empty response</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Not your pending invite):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;about:blank&quot;,
+    &quot;title&quot;: &quot;Not found.&quot;,
+    &quot;status&quot;: 404,
+    &quot;instance&quot;: &quot;/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra&quot;,
+    &quot;code&quot;: &quot;not_found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-invites--invite--decline" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-invites--invite--decline"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-invites--invite--decline"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-invites--invite--decline" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-invites--invite--decline">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-invites--invite--decline" data-method="POST"
+      data-path="api/v1/invites/{invite}/decline"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-invites--invite--decline', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/invites/{invite}/decline</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-invites--invite--decline"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-invites--invite--decline"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-invites--invite--decline"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>invite</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="invite"                data-endpoint="POSTapi-v1-invites--invite--decline"
+               value="01je6q5p3r7tz2k9h4d6f8g0wx"
+               data-component="url">
+    <br>
+<p>The invite (the invited membership)'s ID (a ULID). Example: <code>01je6q5p3r7tz2k9h4d6f8g0wx</code></p>
+            </div>
+                    </form>
+
                 <h1 id="members">Members</h1>
 
     
 
-                                <h2 id="members-GETapi-v1-groups--group--members--member--statement">A member&#039;s statement</h2>
+                                <h2 id="members-GETapi-v1-groups--group--members">List members</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Everyone in the group in any status, ordered by member number, a page at a time. Phone numbers are shown only to officials and to the member themselves.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--members">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/members?status=invited&amp;per_page=50" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/members"
+);
+
+const params = {
+    "status": "invited",
+    "per_page": "50",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--members">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+            &quot;member_no&quot;: &quot;0001&quot;,
+            &quot;name&quot;: &quot;Neema Mfano&quot;,
+            &quot;role&quot;: &quot;chairperson&quot;,
+            &quot;status&quot;: &quot;active&quot;,
+            &quot;joined_at&quot;: &quot;2026-01-01&quot;,
+            &quot;phone&quot;: &quot;+2547XXXXXXXX&quot;
+        },
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;,
+            &quot;role&quot;: &quot;member&quot;,
+            &quot;status&quot;: &quot;active&quot;,
+            &quot;joined_at&quot;: &quot;2026-01-01&quot;,
+            &quot;phone&quot;: &quot;+2547XXXXXXXX&quot;
+        }
+    ],
+    &quot;links&quot;: {
+        &quot;first&quot;: null,
+        &quot;last&quot;: null,
+        &quot;prev&quot;: null,
+        &quot;next&quot;: null
+    },
+    &quot;meta&quot;: {
+        &quot;path&quot;: &quot;http://localhost/api/v1/groups/01je6q4m2z0000000000000001/members&quot;,
+        &quot;per_page&quot;: 50,
+        &quot;next_cursor&quot;: null,
+        &quot;prev_cursor&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--members" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--members"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--members"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--members" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--members">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--members" data-method="GET"
+      data-path="api/v1/groups/{group}/members"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--members', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/members</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--members"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--members"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--members"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--members"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-v1-groups--group--members"
+               value="invited"
+               data-component="query">
+    <br>
+<p>Only members in this status: <code>invited</code>, <code>active</code>, <code>suspended</code> or <code>exited</code>. Example: <code>invited</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>invited</code></li> <li><code>active</code></li> <li><code>suspended</code></li> <li><code>exited</code></li></ul>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-groups--group--members"
+               value="50"
+               data-component="query">
+    <br>
+<p>Page size, 1 to 100. Default 50. Must be between 1 and 100. Example: <code>50</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cursor</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="cursor"                data-endpoint="GETapi-v1-groups--group--members"
+               value=""
+               data-component="query">
+    <br>
+<p>The <code>next_cursor</code> from the previous page.</p>
+            </div>
+                </form>
+
+                    <h2 id="members-POSTapi-v1-groups--group--members">Invite a member</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only. Adds a person by phone and texts them; they answer with the invite endpoints. Only the chairperson can invite straight into an official role (403 otherwise). Inviting someone already in the group, or a suspended member, is a 422 <code>domain_rule</code>. Someone who left is invited back under their old member number. 30 invites an hour per official.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--members">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/members" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"Amani Mfano\",
+    \"phone\": \"+2547XXXXXXXX\",
+    \"role\": \"member\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/members"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "Amani Mfano",
+    "phone": "+2547XXXXXXXX",
+    "role": "member"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--members">
+            <blockquote>
+            <p>Example response (201):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000038&quot;,
+        &quot;member_no&quot;: &quot;0003&quot;,
+        &quot;name&quot;: &quot;Amani Mfano&quot;,
+        &quot;role&quot;: &quot;member&quot;,
+        &quot;status&quot;: &quot;invited&quot;,
+        &quot;joined_at&quot;: null,
+        &quot;phone&quot;: &quot;+2547XXXXXXXX&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Invalid fields, or an `email` was sent):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;about:blank&quot;,
+    &quot;title&quot;: &quot;The request has invalid fields.&quot;,
+    &quot;status&quot;: 422,
+    &quot;detail&quot;: &quot;That code is wrong or has expired. Ask for a new one.&quot;,
+    &quot;instance&quot;: &quot;/api/v1/auth/otp/verify&quot;,
+    &quot;code&quot;: &quot;validation_failed&quot;,
+    &quot;errors&quot;: {
+        &quot;code&quot;: [
+            &quot;That code is wrong or has expired. Ask for a new one.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--members" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--members"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--members"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--members" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--members">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--members" data-method="POST"
+      data-path="api/v1/groups/{group}/members"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--members', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/members</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--members"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--members"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--members"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--members"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="POSTapi-v1-groups--group--members"
+               value="Amani Mfano"
+               data-component="body">
+    <br>
+<p>Used only if the number is new to the platform; an existing person keeps their own name. Must not be greater than 100 characters. Example: <code>Amani Mfano</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>phone</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="phone"                data-endpoint="POSTapi-v1-groups--group--members"
+               value="+2547XXXXXXXX"
+               data-component="body">
+    <br>
+<p>A Kenyan mobile in any common form, or any number with its + prefix. Must not be greater than 32 characters. Example: <code>+2547XXXXXXXX</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="email"                data-endpoint="POSTapi-v1-groups--group--members"
+               value=""
+               data-component="body">
+    <br>
+<p>Refused. A person sets their own email, because password reset trusts it.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>role</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="role"                data-endpoint="POSTapi-v1-groups--group--members"
+               value="member"
+               data-component="body">
+    <br>
+<p><code>member</code> (the default), <code>treasurer</code>, <code>secretary</code> or <code>chairperson</code>. Only the chairperson can invite officials. Example: <code>member</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>member</code></li> <li><code>treasurer</code></li> <li><code>secretary</code></li> <li><code>chairperson</code></li></ul>
+        </div>
+        </form>
+
+                    <h2 id="members-GETapi-v1-groups--group--members--member-">Show a member</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>One member of the group. A member of another group is a 404.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--members--member-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/members/01je6q4nb8c2m4w6y0qj7s1vde" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/members/01je6q4nb8c2m4w6y0qj7s1vde"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--members--member-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+        &quot;member_no&quot;: &quot;0002&quot;,
+        &quot;name&quot;: &quot;Baraka Mfano&quot;,
+        &quot;role&quot;: &quot;member&quot;,
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;joined_at&quot;: &quot;2026-01-01&quot;,
+        &quot;phone&quot;: &quot;+2547XXXXXXXX&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Not a member of this group):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;about:blank&quot;,
+    &quot;title&quot;: &quot;Not found.&quot;,
+    &quot;status&quot;: 404,
+    &quot;instance&quot;: &quot;/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra&quot;,
+    &quot;code&quot;: &quot;not_found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--members--member-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--members--member-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--members--member-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--members--member-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--members--member-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--members--member-" data-method="GET"
+      data-path="api/v1/groups/{group}/members/{member}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--members--member-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/members/{member}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--members--member-"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--members--member-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--members--member-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--members--member-"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>member</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="member"                data-endpoint="GETapi-v1-groups--group--members--member-"
+               value="01je6q4nb8c2m4w6y0qj7s1vde"
+               data-component="url">
+    <br>
+<p>The member's ID (a ULID). Example: <code>01je6q4nb8c2m4w6y0qj7s1vde</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="members-GETapi-v1-groups--group--members--member--statement">A member&#039;s statement</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -1676,7 +2585,7 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
         &quot;member&quot;: {
-            &quot;id&quot;: &quot;01m8s8wr5p1bbej22zw0ex7wwe&quot;,
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
             &quot;member_no&quot;: &quot;0002&quot;,
             &quot;name&quot;: &quot;Baraka Mfano&quot;
         },
@@ -1699,7 +2608,7 @@ fetch(url, {
                 &quot;lines&quot;: [
                     {
                         &quot;date&quot;: &quot;2026-01-05&quot;,
-                        &quot;entry_id&quot;: &quot;01m8s8wr7a0a74285zcy4y0fb9&quot;,
+                        &quot;entry_id&quot;: &quot;01je6q4m2z0000000000000024&quot;,
                         &quot;type&quot;: &quot;contribution&quot;,
                         &quot;description&quot;: &quot;Monthly savings: member 0002 (mpesa)&quot;,
                         &quot;amount&quot;: {
@@ -1715,7 +2624,7 @@ fetch(url, {
                     },
                     {
                         &quot;date&quot;: &quot;2026-02-07&quot;,
-                        &quot;entry_id&quot;: &quot;01m8s8wr7yxf48r8apznyvzvzp&quot;,
+                        &quot;entry_id&quot;: &quot;01je6q4m2z0000000000000030&quot;,
                         &quot;type&quot;: &quot;contribution&quot;,
                         &quot;description&quot;: &quot;Monthly savings: member 0002 (cash)&quot;,
                         &quot;amount&quot;: {
@@ -1731,7 +2640,7 @@ fetch(url, {
                     },
                     {
                         &quot;date&quot;: &quot;2026-03-05&quot;,
-                        &quot;entry_id&quot;: &quot;01m8s8wr8cmnatqdpyx2e019h0&quot;,
+                        &quot;entry_id&quot;: &quot;01je6q4m2z0000000000000035&quot;,
                         &quot;type&quot;: &quot;contribution&quot;,
                         &quot;description&quot;: &quot;Monthly savings: member 0002 (mpesa)&quot;,
                         &quot;amount&quot;: {
@@ -1945,13 +2854,13 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: [
         {
-            &quot;id&quot;: &quot;01m8s8wr8709ry8hw8jhr6c5yb&quot;,
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000034&quot;,
             &quot;schedule&quot;: {
-                &quot;id&quot;: &quot;01m8s8wr5zpy6yyz8rxnwzkpwj&quot;,
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,
                 &quot;name&quot;: &quot;Monthly savings&quot;
             },
             &quot;member&quot;: {
-                &quot;id&quot;: &quot;01m8s8wr5p1bbej22zw0ex7wwe&quot;,
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
                 &quot;member_no&quot;: &quot;0002&quot;,
                 &quot;name&quot;: &quot;Baraka Mfano&quot;
             },
@@ -1967,13 +2876,13 @@ fetch(url, {
             &quot;recorded_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
         },
         {
-            &quot;id&quot;: &quot;01m8s8wr7s9tb3spyyj5x57895&quot;,
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000029&quot;,
             &quot;schedule&quot;: {
-                &quot;id&quot;: &quot;01m8s8wr5zpy6yyz8rxnwzkpwj&quot;,
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,
                 &quot;name&quot;: &quot;Monthly savings&quot;
             },
             &quot;member&quot;: {
-                &quot;id&quot;: &quot;01m8s8wr5p1bbej22zw0ex7wwe&quot;,
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
                 &quot;member_no&quot;: &quot;0002&quot;,
                 &quot;name&quot;: &quot;Baraka Mfano&quot;
             },
@@ -1989,13 +2898,13 @@ fetch(url, {
             &quot;recorded_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
         },
         {
-            &quot;id&quot;: &quot;01m8s8wr6wp0wvdpxfj9njg9t0&quot;,
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000023&quot;,
             &quot;schedule&quot;: {
-                &quot;id&quot;: &quot;01m8s8wr5zpy6yyz8rxnwzkpwj&quot;,
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,
                 &quot;name&quot;: &quot;Monthly savings&quot;
             },
             &quot;member&quot;: {
-                &quot;id&quot;: &quot;01m8s8wr5p1bbej22zw0ex7wwe&quot;,
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
                 &quot;member_no&quot;: &quot;0002&quot;,
                 &quot;name&quot;: &quot;Baraka Mfano&quot;
             },
@@ -2018,7 +2927,7 @@ fetch(url, {
         &quot;next&quot;: null
     },
     &quot;meta&quot;: {
-        &quot;path&quot;: &quot;http://localhost/api/v1/groups/01m8s8wr37pjjwh9dycjgf31rw/contributions&quot;,
+        &quot;path&quot;: &quot;http://localhost/api/v1/groups/01je6q4m2z0000000000000001/contributions&quot;,
         &quot;per_page&quot;: 25,
         &quot;next_cursor&quot;: null,
         &quot;prev_cursor&quot;: null
@@ -2169,266 +3078,6 @@ Must be one of:
 <p>Where to continue: <code>meta.next_cursor</code> from the previous page.</p>
             </div>
                 </form>
-
-                <h1 id="endpoints">Endpoints</h1>
-
-    
-
-                                <h2 id="endpoints-GETapi-v1-groups--group--members">GET /api/v1/groups/{group}/members, ordered by member number, cursor-paginated.</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-GETapi-v1-groups--group--members">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/members" \
-    --header "Authorization: Bearer {YOUR_TOKEN}" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/members"
-);
-
-const headers = {
-    "Authorization": "Bearer {YOUR_TOKEN}",
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-groups--group--members">
-    </span>
-<span id="execution-results-GETapi-v1-groups--group--members" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-groups--group--members"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--members"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-groups--group--members" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-groups--group--members">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-groups--group--members" data-method="GET"
-      data-path="api/v1/groups/{group}/members"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--members', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/groups/{group}/members</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--members"
-               value="Bearer {YOUR_TOKEN}"
-               data-component="header">
-    <br>
-<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--members"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-groups--group--members"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="group"                data-endpoint="GETapi-v1-groups--group--members"
-               value="01je6q4m2z8xkx7yv3b9n5t0ra"
-               data-component="url">
-    <br>
-<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
-            </div>
-                    </form>
-
-                    <h2 id="endpoints-GETapi-v1-groups--group--members--member-">GET /api/v1/groups/{group}/members/{member}. A member of another group is a 404.</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-GETapi-v1-groups--group--members--member-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/members/01je6q4nb8c2m4w6y0qj7s1vde" \
-    --header "Authorization: Bearer {YOUR_TOKEN}" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/members/01je6q4nb8c2m4w6y0qj7s1vde"
-);
-
-const headers = {
-    "Authorization": "Bearer {YOUR_TOKEN}",
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-groups--group--members--member-">
-    </span>
-<span id="execution-results-GETapi-v1-groups--group--members--member-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-groups--group--members--member-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--members--member-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-groups--group--members--member-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-groups--group--members--member-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-groups--group--members--member-" data-method="GET"
-      data-path="api/v1/groups/{group}/members/{member}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--members--member-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/groups/{group}/members/{member}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--members--member-"
-               value="Bearer {YOUR_TOKEN}"
-               data-component="header">
-    <br>
-<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--members--member-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-groups--group--members--member-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="group"                data-endpoint="GETapi-v1-groups--group--members--member-"
-               value="01je6q4m2z8xkx7yv3b9n5t0ra"
-               data-component="url">
-    <br>
-<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>member</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="member"                data-endpoint="GETapi-v1-groups--group--members--member-"
-               value="01je6q4nb8c2m4w6y0qj7s1vde"
-               data-component="url">
-    <br>
-<p>The member's ID (a ULID). Example: <code>01je6q4nb8c2m4w6y0qj7s1vde</code></p>
-            </div>
-                    </form>
 
             
 

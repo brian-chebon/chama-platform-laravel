@@ -25,6 +25,19 @@ final class MemberIndexRequest extends FormRequest
         ];
     }
 
+    /**
+     * For the API docs (Scribe).
+     *
+     * @return array<string, array{description: string, example: mixed}>
+     */
+    public function queryParameters(): array
+    {
+        return [
+            'status' => ['description' => 'Only members in this status: `invited`, `active`, `suspended` or `exited`.', 'example' => 'invited'],
+            'per_page' => ['description' => 'Page size, 1 to 100. Default 50.', 'example' => 50],
+        ];
+    }
+
     public function status(): ?MembershipStatus
     {
         return $this->enum('status', MembershipStatus::class);

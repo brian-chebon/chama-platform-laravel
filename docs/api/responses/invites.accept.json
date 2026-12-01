@@ -1,0 +1,21 @@
+{
+    "data": {
+        "id": "01je6q4m2z0000000000000038",
+        "member_no": "0003",
+        "role": "member",
+        "status": "active",
+        "joined_at": "2026-04-10",
+        "abilities": [
+            "read",
+            "pay"
+        ],
+        "group": {
+            "id": "01je6q4m2z0000000000000001",
+            "name": "Umoja Women Group",
+            "slug": "umoja-women-group",
+            "type": "chama",
+            "locale": "en",
+            "timezone": "Africa/Nairobi"
+        }
+    }
+}

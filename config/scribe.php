@@ -212,6 +212,7 @@ return [
             'Signing in',
             'Devices',
             'You and your groups',
+            'Invites',
             'Members',
             'Contributions',
         ],

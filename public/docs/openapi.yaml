@@ -17,13 +17,13 @@ tags:
     name: 'You and your groups'
     description: ''
   -
+    name: Invites
+    description: ''
+  -
     name: Members
     description: ''
   -
     name: Contributions
-    description: ''
-  -
-    name: Endpoints
     description: ''
 components:
   securitySchemes:
@@ -427,7 +427,7 @@ paths:
                       locale: en
                     memberships:
                       -
-                        id: 01m8s8wr5eg2ykv17csyzr0zg7
+                        id: 01je6q4m2z0000000000000016
                         member_no: '0001'
                         role: chairperson
                         status: active
@@ -437,7 +437,7 @@ paths:
                           - pay
                           - chair
                         group:
-                          id: 01m8s8wr37pjjwh9dycjgf31rw
+                          id: 01je6q4m2z0000000000000001
                           name: 'Umoja Women Group'
                           slug: umoja-women-group
                           type: chama
@@ -469,7 +469,7 @@ paths:
                         type: array
                         example:
                           -
-                            id: 01m8s8wr5eg2ykv17csyzr0zg7
+                            id: 01je6q4m2z0000000000000016
                             member_no: '0001'
                             role: chairperson
                             status: active
@@ -479,7 +479,7 @@ paths:
                               - pay
                               - chair
                             group:
-                              id: 01m8s8wr37pjjwh9dycjgf31rw
+                              id: 01je6q4m2z0000000000000001
                               name: 'Umoja Women Group'
                               slug: umoja-women-group
                               type: chama
@@ -490,7 +490,7 @@ paths:
                           properties:
                             id:
                               type: string
-                              example: 01m8s8wr5eg2ykv17csyzr0zg7
+                              example: 01je6q4m2z0000000000000016
                             member_no:
                               type: string
                               example: '0001'
@@ -516,7 +516,7 @@ paths:
                               properties:
                                 id:
                                   type: string
-                                  example: 01m8s8wr37pjjwh9dycjgf31rw
+                                  example: 01je6q4m2z0000000000000001
                                 name:
                                   type: string
                                   example: 'Umoja Women Group'
@@ -578,7 +578,7 @@ paths:
                 example:
                   data:
                     -
-                      id: 01m8s8wr5eg2ykv17csyzr0zg7
+                      id: 01je6q4m2z0000000000000016
                       member_no: '0001'
                       role: chairperson
                       status: active
@@ -588,7 +588,7 @@ paths:
                         - pay
                         - chair
                       group:
-                        id: 01m8s8wr37pjjwh9dycjgf31rw
+                        id: 01je6q4m2z0000000000000001
                         name: 'Umoja Women Group'
                         slug: umoja-women-group
                         type: chama
@@ -599,7 +599,7 @@ paths:
                     type: array
                     example:
                       -
-                        id: 01m8s8wr5eg2ykv17csyzr0zg7
+                        id: 01je6q4m2z0000000000000016
                         member_no: '0001'
                         role: chairperson
                         status: active
@@ -609,7 +609,7 @@ paths:
                           - pay
                           - chair
                         group:
-                          id: 01m8s8wr37pjjwh9dycjgf31rw
+                          id: 01je6q4m2z0000000000000001
                           name: 'Umoja Women Group'
                           slug: umoja-women-group
                           type: chama
@@ -620,7 +620,7 @@ paths:
                       properties:
                         id:
                           type: string
-                          example: 01m8s8wr5eg2ykv17csyzr0zg7
+                          example: 01je6q4m2z0000000000000016
                         member_no:
                           type: string
                           example: '0001'
@@ -646,7 +646,7 @@ paths:
                           properties:
                             id:
                               type: string
-                              example: 01m8s8wr37pjjwh9dycjgf31rw
+                              example: 01je6q4m2z0000000000000001
                             name:
                               type: string
                               example: 'Umoja Women Group'
@@ -680,14 +680,14 @@ paths:
                 example:
                   data:
                     group:
-                      id: 01m8s8wr37pjjwh9dycjgf31rw
+                      id: 01je6q4m2z0000000000000001
                       name: 'Umoja Women Group'
                       slug: umoja-women-group
                       type: chama
                       locale: en
                       timezone: Africa/Nairobi
                     my_membership:
-                      id: 01m8s8wr5eg2ykv17csyzr0zg7
+                      id: 01je6q4m2z0000000000000016
                       member_no: '0001'
                       role: chairperson
                       status: active
@@ -697,7 +697,7 @@ paths:
                         - pay
                         - chair
                       group:
-                        id: 01m8s8wr37pjjwh9dycjgf31rw
+                        id: 01je6q4m2z0000000000000001
                         name: 'Umoja Women Group'
                         slug: umoja-women-group
                         type: chama
@@ -723,9 +723,9 @@ paths:
                     my_contributions:
                       -
                         schedule:
-                          id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                          id: 01je6q4m2z0000000000000018
                           name: 'Monthly savings'
-                        member_id: 01m8s8wr5eg2ykv17csyzr0zg7
+                        member_id: 01je6q4m2z0000000000000016
                         expected:
                           minor: 400000
                           currency: KES
@@ -777,7 +777,7 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m8s8wr37pjjwh9dycjgf31rw
+                            example: 01je6q4m2z0000000000000001
                           name:
                             type: string
                             example: 'Umoja Women Group'
@@ -798,7 +798,7 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m8s8wr5eg2ykv17csyzr0zg7
+                            example: 01je6q4m2z0000000000000016
                           member_no:
                             type: string
                             example: '0001'
@@ -824,7 +824,7 @@ paths:
                             properties:
                               id:
                                 type: string
-                                example: 01m8s8wr37pjjwh9dycjgf31rw
+                                example: 01je6q4m2z0000000000000001
                               name:
                                 type: string
                                 example: 'Umoja Women Group'
@@ -896,9 +896,9 @@ paths:
                         example:
                           -
                             schedule:
-                              id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                              id: 01je6q4m2z0000000000000018
                               name: 'Monthly savings'
-                            member_id: 01m8s8wr5eg2ykv17csyzr0zg7
+                            member_id: 01je6q4m2z0000000000000016
                             expected:
                               minor: 400000
                               currency: KES
@@ -923,13 +923,13 @@ paths:
                               properties:
                                 id:
                                   type: string
-                                  example: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                                  example: 01je6q4m2z0000000000000018
                                 name:
                                   type: string
                                   example: 'Monthly savings'
                             member_id:
                               type: string
-                              example: 01m8s8wr5eg2ykv17csyzr0zg7
+                              example: 01je6q4m2z0000000000000016
                             expected:
                               type: object
                               properties:
@@ -1095,6 +1095,560 @@ paths:
         required: true
         schema:
           type: string
+  '/api/v1/invites/{invite}/accept':
+    post:
+      summary: 'Accept an invite'
+      operationId: acceptAnInvite
+      description: "Joins the group: the membership becomes active from today. `invite` is a membership id that `GET me` lists with status `invited`. Someone else's invite, or one already answered, is a 404."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000038
+                    member_no: '0003'
+                    role: member
+                    status: active
+                    joined_at: '2026-04-10'
+                    abilities:
+                      - read
+                      - pay
+                    group:
+                      id: 01je6q4m2z0000000000000001
+                      name: 'Umoja Women Group'
+                      slug: umoja-women-group
+                      type: chama
+                      locale: en
+                      timezone: Africa/Nairobi
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000038
+                      member_no:
+                        type: string
+                        example: '0003'
+                      role:
+                        type: string
+                        example: member
+                      status:
+                        type: string
+                        example: active
+                      joined_at:
+                        type: string
+                        example: '2026-04-10'
+                      abilities:
+                        type: array
+                        example:
+                          - read
+                          - pay
+                        items:
+                          type: string
+                      group:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000001
+                          name:
+                            type: string
+                            example: 'Umoja Women Group'
+                          slug:
+                            type: string
+                            example: umoja-women-group
+                          type:
+                            type: string
+                            example: chama
+                          locale:
+                            type: string
+                            example: en
+                          timezone:
+                            type: string
+                            example: Africa/Nairobi
+        404:
+          description: 'Not your pending invite'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'Not found.'
+                  status: 404
+                  instance: /api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra
+                  code: not_found
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'Not found.'
+                  status:
+                    type: integer
+                    example: 404
+                  instance:
+                    type: string
+                    example: /api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra
+                  code:
+                    type: string
+                    example: not_found
+      tags:
+        - Invites
+    parameters:
+      -
+        in: path
+        name: invite
+        description: "The invite (the invited membership)'s ID (a ULID)."
+        example: 01je6q5p3r7tz2k9h4d6f8g0wx
+        required: true
+        schema:
+          type: string
+  '/api/v1/invites/{invite}/decline':
+    post:
+      summary: 'Decline an invite'
+      operationId: declineAnInvite
+      description: 'Says no. The membership is kept as `exited`, so its member number is never reused, and an official can invite the person again later.'
+      parameters: []
+      responses:
+        204:
+          description: Declined
+          content:
+            application/json:
+              schema:
+                type: object
+                nullable: true
+        404:
+          description: 'Not your pending invite'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'Not found.'
+                  status: 404
+                  instance: /api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra
+                  code: not_found
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'Not found.'
+                  status:
+                    type: integer
+                    example: 404
+                  instance:
+                    type: string
+                    example: /api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra
+                  code:
+                    type: string
+                    example: not_found
+      tags:
+        - Invites
+    parameters:
+      -
+        in: path
+        name: invite
+        description: "The invite (the invited membership)'s ID (a ULID)."
+        example: 01je6q5p3r7tz2k9h4d6f8g0wx
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/members':
+    get:
+      summary: 'List members'
+      operationId: listMembers
+      description: 'Everyone in the group in any status, ordered by member number, a page at a time. Phone numbers are shown only to officials and to the member themselves.'
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'Only members in this status: `invited`, `active`, `suspended` or `exited`.'
+          example: invited
+          required: false
+          schema:
+            type: string
+            description: 'Only members in this status: `invited`, `active`, `suspended` or `exited`.'
+            example: invited
+            enum:
+              - invited
+              - active
+              - suspended
+              - exited
+        -
+          in: query
+          name: per_page
+          description: 'Page size, 1 to 100. Default 50. Must be between 1 and 100.'
+          example: 50
+          required: false
+          schema:
+            type: integer
+            description: 'Page size, 1 to 100. Default 50. Must be between 1 and 100.'
+            example: 50
+        -
+          in: query
+          name: cursor
+          description: 'The `next_cursor` from the previous page.'
+          example: null
+          required: false
+          schema:
+            type: string
+            description: 'The `next_cursor` from the previous page.'
+            example: null
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000016
+                      member_no: '0001'
+                      name: 'Neema Mfano'
+                      role: chairperson
+                      status: active
+                      joined_at: '2026-01-01'
+                      phone: +2547XXXXXXXX
+                    -
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                      role: member
+                      status: active
+                      joined_at: '2026-01-01'
+                      phone: +2547XXXXXXXX
+                  links:
+                    first: null
+                    last: null
+                    prev: null
+                    next: null
+                  meta:
+                    path: 'http://localhost/api/v1/groups/01je6q4m2z0000000000000001/members'
+                    per_page: 50
+                    next_cursor: null
+                    prev_cursor: null
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000016
+                        member_no: '0001'
+                        name: 'Neema Mfano'
+                        role: chairperson
+                        status: active
+                        joined_at: '2026-01-01'
+                        phone: +2547XXXXXXXX
+                      -
+                        id: 01je6q4m2z0000000000000017
+                        member_no: '0002'
+                        name: 'Baraka Mfano'
+                        role: member
+                        status: active
+                        joined_at: '2026-01-01'
+                        phone: +2547XXXXXXXX
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000016
+                        member_no:
+                          type: string
+                          example: '0001'
+                        name:
+                          type: string
+                          example: 'Neema Mfano'
+                        role:
+                          type: string
+                          example: chairperson
+                        status:
+                          type: string
+                          example: active
+                        joined_at:
+                          type: string
+                          example: '2026-01-01'
+                        phone:
+                          type: string
+                          example: +2547XXXXXXXX
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                        example: null
+                        nullable: true
+                      last:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev:
+                        type: string
+                        example: null
+                        nullable: true
+                      next:
+                        type: string
+                        example: null
+                        nullable: true
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type: string
+                        example: 'http://localhost/api/v1/groups/01je6q4m2z0000000000000001/members'
+                      per_page:
+                        type: integer
+                        example: 50
+                      next_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+      tags:
+        - Members
+    post:
+      summary: 'Invite a member'
+      operationId: inviteAMember
+      description: 'Officials only. Adds a person by phone and texts them; they answer with the invite endpoints. Only the chairperson can invite straight into an official role (403 otherwise). Inviting someone already in the group, or a suspended member, is a 422 `domain_rule`. Someone who left is invited back under their old member number. 30 invites an hour per official.'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000038
+                    member_no: '0003'
+                    name: 'Amani Mfano'
+                    role: member
+                    status: invited
+                    joined_at: null
+                    phone: +2547XXXXXXXX
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000038
+                      member_no:
+                        type: string
+                        example: '0003'
+                      name:
+                        type: string
+                        example: 'Amani Mfano'
+                      role:
+                        type: string
+                        example: member
+                      status:
+                        type: string
+                        example: invited
+                      joined_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      phone:
+                        type: string
+                        example: +2547XXXXXXXX
+        422:
+          description: 'Invalid fields, or an `email` was sent'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'The request has invalid fields.'
+                  status: 422
+                  detail: 'That code is wrong or has expired. Ask for a new one.'
+                  instance: /api/v1/auth/otp/verify
+                  code: validation_failed
+                  errors:
+                    code:
+                      - 'That code is wrong or has expired. Ask for a new one.'
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'The request has invalid fields.'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'That code is wrong or has expired. Ask for a new one.'
+                  instance:
+                    type: string
+                    example: /api/v1/auth/otp/verify
+                  code:
+                    type: string
+                    example: validation_failed
+                  errors:
+                    type: object
+                    properties:
+                      code:
+                        type: array
+                        example:
+                          - 'That code is wrong or has expired. Ask for a new one.'
+                        items:
+                          type: string
+      tags:
+        - Members
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Used only if the number is new to the platform; an existing person keeps their own name. Must not be greater than 100 characters.'
+                  example: 'Amani Mfano'
+                phone:
+                  type: string
+                  description: 'A Kenyan mobile in any common form, or any number with its + prefix. Must not be greater than 32 characters.'
+                  example: +2547XXXXXXXX
+                email:
+                  type: string
+                  description: 'Refused. A person sets their own email, because password reset trusts it.'
+                  example: null
+                role:
+                  type: string
+                  description: '`member` (the default), `treasurer`, `secretary` or `chairperson`. Only the chairperson can invite officials.'
+                  example: member
+                  enum:
+                    - member
+                    - treasurer
+                    - secretary
+                    - chairperson
+              required:
+                - name
+                - phone
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/members/{member}':
+    get:
+      summary: 'Show a member'
+      operationId: showAMember
+      description: 'One member of the group. A member of another group is a 404.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000017
+                    member_no: '0002'
+                    name: 'Baraka Mfano'
+                    role: member
+                    status: active
+                    joined_at: '2026-01-01'
+                    phone: +2547XXXXXXXX
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000017
+                      member_no:
+                        type: string
+                        example: '0002'
+                      name:
+                        type: string
+                        example: 'Baraka Mfano'
+                      role:
+                        type: string
+                        example: member
+                      status:
+                        type: string
+                        example: active
+                      joined_at:
+                        type: string
+                        example: '2026-01-01'
+                      phone:
+                        type: string
+                        example: +2547XXXXXXXX
+        404:
+          description: 'Not a member of this group'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'Not found.'
+                  status: 404
+                  instance: /api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra
+                  code: not_found
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'Not found.'
+                  status:
+                    type: integer
+                    example: 404
+                  instance:
+                    type: string
+                    example: /api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra
+                  code:
+                    type: string
+                    example: not_found
+      tags:
+        - Members
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: member
+        description: "The member's ID (a ULID)."
+        example: 01je6q4nb8c2m4w6y0qj7s1vde
+        required: true
+        schema:
+          type: string
   '/api/v1/groups/{group}/members/{member}/statement':
     get:
       summary: "A member's statement"
@@ -1143,7 +1697,7 @@ paths:
                 example:
                   data:
                     member:
-                      id: 01m8s8wr5p1bbej22zw0ex7wwe
+                      id: 01je6q4m2z0000000000000017
                       member_no: '0002'
                       name: 'Baraka Mfano'
                     from: '2026-01-01'
@@ -1163,7 +1717,7 @@ paths:
                         lines:
                           -
                             date: '2026-01-05'
-                            entry_id: 01m8s8wr7a0a74285zcy4y0fb9
+                            entry_id: 01je6q4m2z0000000000000024
                             type: contribution
                             description: 'Monthly savings: member 0002 (mpesa)'
                             amount:
@@ -1176,7 +1730,7 @@ paths:
                               formatted: 'KES 1,000.00'
                           -
                             date: '2026-02-07'
-                            entry_id: 01m8s8wr7yxf48r8apznyvzvzp
+                            entry_id: 01je6q4m2z0000000000000030
                             type: contribution
                             description: 'Monthly savings: member 0002 (cash)'
                             amount:
@@ -1189,7 +1743,7 @@ paths:
                               formatted: 'KES 2,000.00'
                           -
                             date: '2026-03-05'
-                            entry_id: 01m8s8wr8cmnatqdpyx2e019h0
+                            entry_id: 01je6q4m2z0000000000000035
                             type: contribution
                             description: 'Monthly savings: member 0002 (mpesa)'
                             amount:
@@ -1209,7 +1763,7 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m8s8wr5p1bbej22zw0ex7wwe
+                            example: 01je6q4m2z0000000000000017
                           member_no:
                             type: string
                             example: '0002'
@@ -1239,7 +1793,7 @@ paths:
                             lines:
                               -
                                 date: '2026-01-05'
-                                entry_id: 01m8s8wr7a0a74285zcy4y0fb9
+                                entry_id: 01je6q4m2z0000000000000024
                                 type: contribution
                                 description: 'Monthly savings: member 0002 (mpesa)'
                                 amount:
@@ -1252,7 +1806,7 @@ paths:
                                   formatted: 'KES 1,000.00'
                               -
                                 date: '2026-02-07'
-                                entry_id: 01m8s8wr7yxf48r8apznyvzvzp
+                                entry_id: 01je6q4m2z0000000000000030
                                 type: contribution
                                 description: 'Monthly savings: member 0002 (cash)'
                                 amount:
@@ -1265,7 +1819,7 @@ paths:
                                   formatted: 'KES 2,000.00'
                               -
                                 date: '2026-03-05'
-                                entry_id: 01m8s8wr8cmnatqdpyx2e019h0
+                                entry_id: 01je6q4m2z0000000000000035
                                 type: contribution
                                 description: 'Monthly savings: member 0002 (mpesa)'
                                 amount:
@@ -1314,7 +1868,7 @@ paths:
                               example:
                                 -
                                   date: '2026-01-05'
-                                  entry_id: 01m8s8wr7a0a74285zcy4y0fb9
+                                  entry_id: 01je6q4m2z0000000000000024
                                   type: contribution
                                   description: 'Monthly savings: member 0002 (mpesa)'
                                   amount:
@@ -1327,7 +1881,7 @@ paths:
                                     formatted: 'KES 1,000.00'
                                 -
                                   date: '2026-02-07'
-                                  entry_id: 01m8s8wr7yxf48r8apznyvzvzp
+                                  entry_id: 01je6q4m2z0000000000000030
                                   type: contribution
                                   description: 'Monthly savings: member 0002 (cash)'
                                   amount:
@@ -1340,7 +1894,7 @@ paths:
                                     formatted: 'KES 2,000.00'
                                 -
                                   date: '2026-03-05'
-                                  entry_id: 01m8s8wr8cmnatqdpyx2e019h0
+                                  entry_id: 01je6q4m2z0000000000000035
                                   type: contribution
                                   description: 'Monthly savings: member 0002 (mpesa)'
                                   amount:
@@ -1359,7 +1913,7 @@ paths:
                                     example: '2026-01-05'
                                   entry_id:
                                     type: string
-                                    example: 01m8s8wr7a0a74285zcy4y0fb9
+                                    example: 01je6q4m2z0000000000000024
                                   type:
                                     type: string
                                     example: contribution
@@ -1466,12 +2020,12 @@ paths:
                 example:
                   data:
                     -
-                      id: 01m8s8wr8709ry8hw8jhr6c5yb
+                      id: 01je6q4m2z0000000000000034
                       schedule:
-                        id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                        id: 01je6q4m2z0000000000000018
                         name: 'Monthly savings'
                       member:
-                        id: 01m8s8wr5p1bbej22zw0ex7wwe
+                        id: 01je6q4m2z0000000000000017
                         member_no: '0002'
                         name: 'Baraka Mfano'
                       amount:
@@ -1484,12 +2038,12 @@ paths:
                       void_reason: null
                       recorded_at: '2026-04-10T06:00:00+00:00'
                     -
-                      id: 01m8s8wr7s9tb3spyyj5x57895
+                      id: 01je6q4m2z0000000000000029
                       schedule:
-                        id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                        id: 01je6q4m2z0000000000000018
                         name: 'Monthly savings'
                       member:
-                        id: 01m8s8wr5p1bbej22zw0ex7wwe
+                        id: 01je6q4m2z0000000000000017
                         member_no: '0002'
                         name: 'Baraka Mfano'
                       amount:
@@ -1502,12 +2056,12 @@ paths:
                       void_reason: null
                       recorded_at: '2026-04-10T06:00:00+00:00'
                     -
-                      id: 01m8s8wr6wp0wvdpxfj9njg9t0
+                      id: 01je6q4m2z0000000000000023
                       schedule:
-                        id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                        id: 01je6q4m2z0000000000000018
                         name: 'Monthly savings'
                       member:
-                        id: 01m8s8wr5p1bbej22zw0ex7wwe
+                        id: 01je6q4m2z0000000000000017
                         member_no: '0002'
                         name: 'Baraka Mfano'
                       amount:
@@ -1525,7 +2079,7 @@ paths:
                     prev: null
                     next: null
                   meta:
-                    path: 'http://localhost/api/v1/groups/01m8s8wr37pjjwh9dycjgf31rw/contributions'
+                    path: 'http://localhost/api/v1/groups/01je6q4m2z0000000000000001/contributions'
                     per_page: 25
                     next_cursor: null
                     prev_cursor: null
@@ -1534,12 +2088,12 @@ paths:
                     type: array
                     example:
                       -
-                        id: 01m8s8wr8709ry8hw8jhr6c5yb
+                        id: 01je6q4m2z0000000000000034
                         schedule:
-                          id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                          id: 01je6q4m2z0000000000000018
                           name: 'Monthly savings'
                         member:
-                          id: 01m8s8wr5p1bbej22zw0ex7wwe
+                          id: 01je6q4m2z0000000000000017
                           member_no: '0002'
                           name: 'Baraka Mfano'
                         amount:
@@ -1552,12 +2106,12 @@ paths:
                         void_reason: null
                         recorded_at: '2026-04-10T06:00:00+00:00'
                       -
-                        id: 01m8s8wr7s9tb3spyyj5x57895
+                        id: 01je6q4m2z0000000000000029
                         schedule:
-                          id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                          id: 01je6q4m2z0000000000000018
                           name: 'Monthly savings'
                         member:
-                          id: 01m8s8wr5p1bbej22zw0ex7wwe
+                          id: 01je6q4m2z0000000000000017
                           member_no: '0002'
                           name: 'Baraka Mfano'
                         amount:
@@ -1570,12 +2124,12 @@ paths:
                         void_reason: null
                         recorded_at: '2026-04-10T06:00:00+00:00'
                       -
-                        id: 01m8s8wr6wp0wvdpxfj9njg9t0
+                        id: 01je6q4m2z0000000000000023
                         schedule:
-                          id: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                          id: 01je6q4m2z0000000000000018
                           name: 'Monthly savings'
                         member:
-                          id: 01m8s8wr5p1bbej22zw0ex7wwe
+                          id: 01je6q4m2z0000000000000017
                           member_no: '0002'
                           name: 'Baraka Mfano'
                         amount:
@@ -1592,13 +2146,13 @@ paths:
                       properties:
                         id:
                           type: string
-                          example: 01m8s8wr8709ry8hw8jhr6c5yb
+                          example: 01je6q4m2z0000000000000034
                         schedule:
                           type: object
                           properties:
                             id:
                               type: string
-                              example: 01m8s8wr5zpy6yyz8rxnwzkpwj
+                              example: 01je6q4m2z0000000000000018
                             name:
                               type: string
                               example: 'Monthly savings'
@@ -1607,7 +2161,7 @@ paths:
                           properties:
                             id:
                               type: string
-                              example: 01m8s8wr5p1bbej22zw0ex7wwe
+                              example: 01je6q4m2z0000000000000017
                             member_no:
                               type: string
                               example: '0002'
@@ -1666,7 +2220,7 @@ paths:
                     properties:
                       path:
                         type: string
-                        example: 'http://localhost/api/v1/groups/01m8s8wr37pjjwh9dycjgf31rw/contributions'
+                        example: 'http://localhost/api/v1/groups/01je6q4m2z0000000000000001/contributions'
                       per_page:
                         type: integer
                         example: 25
@@ -1686,50 +2240,6 @@ paths:
         name: group
         description: "The group's ID (a ULID)."
         example: 01je6q4m2z8xkx7yv3b9n5t0ra
-        required: true
-        schema:
-          type: string
-  '/api/v1/groups/{group}/members':
-    get:
-      summary: 'GET /api/v1/groups/{group}/members, ordered by member number, cursor-paginated.'
-      operationId: gETapiv1groupsgroupmembersOrderedByMemberNumberCursorPaginated
-      description: ''
-      parameters: []
-      responses: {}
-      tags:
-        - Endpoints
-    parameters:
-      -
-        in: path
-        name: group
-        description: "The group's ID (a ULID)."
-        example: 01je6q4m2z8xkx7yv3b9n5t0ra
-        required: true
-        schema:
-          type: string
-  '/api/v1/groups/{group}/members/{member}':
-    get:
-      summary: 'GET /api/v1/groups/{group}/members/{member}. A member of another group is a 404.'
-      operationId: gETapiv1groupsgroupmembersmemberAMemberOfAnotherGroupIsA404
-      description: ''
-      parameters: []
-      responses: {}
-      tags:
-        - Endpoints
-    parameters:
-      -
-        in: path
-        name: group
-        description: "The group's ID (a ULID)."
-        example: 01je6q4m2z8xkx7yv3b9n5t0ra
-        required: true
-        schema:
-          type: string
-      -
-        in: path
-        name: member
-        description: "The member's ID (a ULID)."
-        example: 01je6q4nb8c2m4w6y0qj7s1vde
         required: true
         schema:
           type: string
