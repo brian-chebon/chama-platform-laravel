@@ -6,8 +6,9 @@ Section references (§) point to `docs/SPEC.md`.
 ## Phase 0: setup (before feature code)
 
 - [ ] Tools installed and verified (`docs/SETUP.md` §1).
-- [ ] Open decisions confirmed with Brian: product name, hosting, licence. See the private brief.
-- [ ] Scaffold Laravel with the official **React starter kit**.
+- [x] Open decisions confirmed with Brian: product name, hosting, licence. See the private brief.
+  - 2026-12-01: licence MIT. Product name and hosting deferred to Phase 1 (the name stays "Chama Platform").
+- [x] Scaffold Laravel with the official **React starter kit**.
   - The folder isn't empty, so scaffold in a temp dir and move the files in.
   - Do not overwrite `CLAUDE.md`, `README.md`, `.gitignore` or `docs/`. The `.gitignore` here already has Laravel's
     entries.

@@ -27,6 +27,21 @@ Laravel · PHP 8.4 · MySQL (CI also runs on PostgreSQL) · Redis · Laravel Hor
 Inertia + React + TypeScript + Tailwind · Filament · Pest · Larastan · Docker · GitHub Actions · AWS (Lambda, SQS, S3,
 SES) · Terraform · Python (transcription worker) · Sentry · OpenTelemetry
 
+### Versions at scaffold time (2026-12-01)
+
+Scaffolded with the Laravel installer 5.33 and the official React starter kit (v1.0.1).
+
+| Back end | Version | Front end | Version |
+|---|---|---|---|
+| Laravel | 13.44.1 | React | 19.3.1 |
+| PHP | 8.4 | Inertia (`@inertiajs/react` / `inertia-laravel`) | 3.11.0 / 3.8.0 |
+| Fortify | 1.44.0 | TypeScript | 5.9.3 |
+| Wayfinder | 0.1.23 | Tailwind CSS | 4.3.5 |
+| Pest | 5.3.7 | Vite+ (`vite-plus`) | 1.8.0 |
+| Larastan / PHPStan | 3.15.0 / 2.3.7 | laravel-vite-plugin | 3.2.1 |
+| Pint | 1.32.3 | Node | 22 LTS |
+| Sail | 1.71.0 | | |
+
 ## Companion app
 
 `chama-app-flutter` is the Android, iOS and web app for members and treasurers, with an offline meeting mode. The link
