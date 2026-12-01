@@ -191,6 +191,20 @@ describe('contributions', function (): void {
             ->and($contribution->recorded_by)->toBe($this->treasurer->id);
     });
 
+    it('reads an amount typed with a lower-case currency', function (): void {
+        $this->actingAs($this->treasurer->user)
+            ->post(route('groups.contributions.store', $this->group->id), [
+                'member_id' => $this->member->id,
+                'schedule_id' => $this->schedule->id,
+                'amount' => 'kes 500',
+                'received_on' => '2026-04-10',
+                'idempotency_key' => '01JE6Q4M2Z0000000000000781',
+            ])
+            ->assertSessionHasNoErrors();
+
+        expect(($this->inGroup)(fn (): Contribution => Contribution::query()->sole())->amount_minor->format())->toBe('KES 500.00');
+    });
+
     it('refuses an amount it cannot read and a date in the future', function (): void {
         $this->actingAs($this->treasurer->user)
             ->post(route('groups.contributions.store', $this->group->id), [

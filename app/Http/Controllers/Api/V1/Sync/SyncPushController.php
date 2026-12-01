@@ -19,7 +19,7 @@ use Knuckles\Scribe\Attributes\ResponseFromFile;
 #[Group('Offline sync')]
 final class SyncPushController extends Controller
 {
-    #[Endpoint('Push offline writes', 'Applies up to 50 mutations, oldest `recorded_at` first, and answers one result per mutation in the order sent: `applied`, `duplicate` (the key was seen before and applied) or `rejected` with a `code` and a `message` for the treasurer. A repeated key always gets its first result back. Rejection codes: `forbidden`, `invalid_payload`, `not_found`, `domain_rule`, `unknown_type`, `unsupported_type`. A malformed batch is a 422 for the whole request.')]
+    #[Endpoint('Push offline writes', 'Applies up to 50 mutations, oldest `recorded_at` first, and answers one result per mutation in the order sent: `applied`, `duplicate` (the key was seen before and applied) or `rejected` with a `code` and a `message` for the treasurer. A repeated key gets its first result back; a repeated key with a different type or payload is rejected as `idempotency_conflict` and nothing is applied. Rejection codes: `forbidden`, `idempotency_conflict`, `invalid_payload`, `not_found`, `domain_rule`, `unknown_type`, `unsupported_type`. A malformed batch is a 422 for the whole request.')]
     #[ResponseFromFile('docs/api/responses/sync.push.json')]
     #[ResponseFromFile('docs/api/responses/errors.validation.json', 422, description: 'Malformed batch')]
     public function __invoke(SyncPushRequest $request, SyncPusher $pusher, CurrentGroup $currentGroup): JsonResponse

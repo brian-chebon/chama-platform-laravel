@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\DB;
  *   app sends it again and the ones already done answer `duplicate`.
  * - A repeated key gets its first result back: `duplicate` if it was applied, the same rejection if it was rejected.
  *   To try again after a rejection, the app sends a new mutation with a new key.
+ * - A repeated key with a different type or payload is a client bug that would otherwise lose a change silently, so it
+ *   is rejected as `idempotency_conflict` and nothing is applied.
  */
 final readonly class SyncPusher
 {
@@ -65,7 +67,7 @@ final readonly class SyncPusher
         $logged = $this->logged($mutation['idempotency_key']);
 
         if ($logged instanceof SyncMutation) {
-            return $this->replay($mutation['id'], $logged);
+            return $this->replay($mutation, $logged);
         }
 
         try {
@@ -81,7 +83,7 @@ final readonly class SyncPusher
             // Another push with the same key got there first.
             $logged = $this->logged($mutation['idempotency_key']) ?? throw $e;
 
-            return $this->replay($mutation['id'], $logged);
+            return $this->replay($mutation, $logged);
         }
     }
 
@@ -95,7 +97,7 @@ final readonly class SyncPusher
         } catch (UniqueConstraintViolationException $race) {
             $logged = $this->logged($mutation['idempotency_key']) ?? throw $race;
 
-            return $this->replay($mutation['id'], $logged);
+            return $this->replay($mutation, $logged);
         }
 
         return new MutationResult($mutation['id'], MutationStatus::Rejected, $e->reason, $e->getMessage());
@@ -122,6 +124,7 @@ final readonly class SyncPusher
             'mutation_id' => $mutation['id'],
             'idempotency_key' => $mutation['idempotency_key'],
             'type' => mb_substr($mutation['type'], 0, 60),
+            'payload_hash' => $this->hash($mutation),
             'status' => $status,
             'code' => $code,
             'message' => $message === null ? null : mb_substr($message, 0, 255),
@@ -134,10 +137,49 @@ final readonly class SyncPusher
         return SyncMutation::query()->where('idempotency_key', $idempotencyKey)->first();
     }
 
-    private function replay(string $id, SyncMutation $logged): MutationResult
+    /**
+     * @param  array{id: string, idempotency_key: string, type: string, payload: array<array-key, mixed>, recorded_at: string}  $mutation
+     */
+    private function replay(array $mutation, SyncMutation $logged): MutationResult
     {
+        if ($logged->payload_hash !== null && ! hash_equals($logged->payload_hash, $this->hash($mutation))) {
+            return new MutationResult(
+                $mutation['id'],
+                MutationStatus::Rejected,
+                'idempotency_conflict',
+                'This key was already used for a different change. Send this one as a new mutation.',
+            );
+        }
+
         return $logged->status === MutationStatus::Rejected
-            ? new MutationResult($id, MutationStatus::Rejected, $logged->code, $logged->message)
-            : new MutationResult($id, MutationStatus::Duplicate);
+            ? new MutationResult($mutation['id'], MutationStatus::Rejected, $logged->code, $logged->message)
+            : new MutationResult($mutation['id'], MutationStatus::Duplicate);
+    }
+
+    /**
+     * SHA-256 of the type and the payload with its object keys sorted, so the same change hashes the same whichever way
+     * the app ordered the keys.
+     *
+     * @param  array{type: string, payload: array<array-key, mixed>}  $mutation
+     */
+    private function hash(array $mutation): string
+    {
+        return hash('sha256', $mutation['type']."\n".json_encode(
+            self::canonical($mutation['payload']),
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR,
+        ));
+    }
+
+    private static function canonical(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if (! array_is_list($value)) {
+            ksort($value, SORT_STRING);
+        }
+
+        return array_map(self::canonical(...), $value);
     }
 }

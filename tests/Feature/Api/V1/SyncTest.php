@@ -89,6 +89,29 @@ describe('push', function (): void {
         expect(($this->contributions)())->toBe(1);
     });
 
+    it('refuses a repeated key that carries a different change, instead of dropping it as a duplicate', function (): void {
+        Sanctum::actingAs($this->treasurer->user);
+        $first = ($this->cash)($this->member, 50_000);
+        $reused = [...($this->cash)($this->member, 70_000), 'idempotency_key' => $first['idempotency_key']];
+
+        ($this->push)($first)->assertJsonPath('results.0.status', 'applied');
+        ($this->push)($reused)
+            ->assertJsonPath('results.0.id', $reused['id'])
+            ->assertJsonPath('results.0.status', 'rejected')
+            ->assertJsonPath('results.0.code', 'idempotency_conflict');
+
+        expect(($this->contributions)())->toBe(1);
+    });
+
+    it('treats the same change with its keys in another order as a duplicate', function (): void {
+        Sanctum::actingAs($this->treasurer->user);
+        $first = ($this->cash)($this->member);
+        $reordered = [...$first, 'payload' => array_reverse($first['payload'], preserve_keys: true)];
+
+        ($this->push)($first)->assertJsonPath('results.0.status', 'applied');
+        ($this->push)($reordered)->assertJsonPath('results.0.status', 'duplicate');
+    });
+
     it('answers in the order sent while applying oldest first', function (): void {
         Sanctum::actingAs($this->treasurer->user);
         $later = ($this->cash)($this->member, 10_000, at: '2026-04-10T07:00:00Z');

@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $mutation_id
  * @property string $idempotency_key
  * @property string $type
+ * @property string|null $payload_hash
  * @property MutationStatus $status
  * @property string|null $code
  * @property string|null $message
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['group_id', 'membership_id', 'mutation_id', 'idempotency_key', 'type', 'status', 'code', 'message', 'recorded_at'])]
+#[Fillable(['group_id', 'membership_id', 'mutation_id', 'idempotency_key', 'type', 'payload_hash', 'status', 'code', 'message', 'recorded_at'])]
 class SyncMutation extends Model
 {
     use BelongsToGroup, HasUlids;

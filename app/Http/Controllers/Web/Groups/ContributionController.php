@@ -26,6 +26,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 
 /**
  * /groups/{group}/contributions: where every member stands on a schedule, the latest payments, and the treasurer's
@@ -78,10 +79,17 @@ final class ContributionController extends Controller
             ?? throw ValidationException::withMessages(['schedule_id' => 'Choose one of this group\'s schedules.']);
 
         try {
+            $amount = $request->amount();
+        } catch (InvalidArgumentException) {
+            // The validation should have caught it; a field error is still better than a 500.
+            throw ValidationException::withMessages(['amount' => 'Enter an amount in shillings, such as 1,500 or 1500.50.']);
+        }
+
+        try {
             $record->handle(
                 $member,
                 $schedule,
-                $request->amount(),
+                $amount,
                 PaymentMethod::Cash,
                 CarbonImmutable::parse($request->string('received_on')->toString(), $currentGroup->get()->timezone),
                 $currentGroup->membership(),
@@ -91,7 +99,7 @@ final class ContributionController extends Controller
             throw ValidationException::withMessages(['amount' => $e->getMessage()]);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Recorded {$request->amount()} from {$member->user->name}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Recorded {$amount} from {$member->user->name}."]);
 
         return to_route('groups.contributions.index', ['group' => $currentGroup->get()->id, 'schedule' => $schedule->id]);
     }

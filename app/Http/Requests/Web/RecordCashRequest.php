@@ -38,8 +38,11 @@ final class RecordCashRequest extends FormRequest
         ];
     }
 
+    /**
+     * The validation accepts "kes 500" as well as "KES 500"; Money::parse knows only the upper-case prefix.
+     */
     public function amount(): Money
     {
-        return Money::parse($this->string('amount')->toString());
+        return Money::parse(mb_strtoupper($this->string('amount')->trim()->toString()));
     }
 }

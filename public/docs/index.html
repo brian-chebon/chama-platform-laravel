@@ -3109,7 +3109,7 @@ Must be one of:
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Applies up to 50 mutations, oldest <code>recorded_at</code> first, and answers one result per mutation in the order sent: <code>applied</code>, <code>duplicate</code> (the key was seen before and applied) or <code>rejected</code> with a <code>code</code> and a <code>message</code> for the treasurer. A repeated key always gets its first result back. Rejection codes: <code>forbidden</code>, <code>invalid_payload</code>, <code>not_found</code>, <code>domain_rule</code>, <code>unknown_type</code>, <code>unsupported_type</code>. A malformed batch is a 422 for the whole request.</p>
+<p>Applies up to 50 mutations, oldest <code>recorded_at</code> first, and answers one result per mutation in the order sent: <code>applied</code>, <code>duplicate</code> (the key was seen before and applied) or <code>rejected</code> with a <code>code</code> and a <code>message</code> for the treasurer. A repeated key gets its first result back; a repeated key with a different type or payload is rejected as <code>idempotency_conflict</code> and nothing is applied. Rejection codes: <code>forbidden</code>, <code>idempotency_conflict</code>, <code>invalid_payload</code>, <code>not_found</code>, <code>domain_rule</code>, <code>unknown_type</code>, <code>unsupported_type</code>. A malformed batch is a 422 for the whole request.</p>
 
 <span id="example-requests-POSTapi-v1-groups--group--sync-push">
 <blockquote>Example request:</blockquote>

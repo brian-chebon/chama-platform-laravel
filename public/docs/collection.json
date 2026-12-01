@@ -818,7 +818,7 @@
                             "mode": "raw",
                             "raw": "{\"mutations\":[{\"id\":\"01JE6Q4M2Z0000000000000901\",\"idempotency_key\":\"01JE6Q4M2Z0000000000000901\",\"type\":\"contribution.cash_recorded\",\"payload\":{\"member_id\":\"01je6q4m2z0000000000000017\",\"schedule_id\":\"01je6q4m2z0000000000000018\",\"amount_minor\":50000,\"received_on\":\"2026-04-10\"},\"recorded_at\":\"2026-04-10T05:45:00.000Z\"}]}"
                         },
-                        "description": "Applies up to 50 mutations, oldest `recorded_at` first, and answers one result per mutation in the order sent: `applied`, `duplicate` (the key was seen before and applied) or `rejected` with a `code` and a `message` for the treasurer. A repeated key always gets its first result back. Rejection codes: `forbidden`, `invalid_payload`, `not_found`, `domain_rule`, `unknown_type`, `unsupported_type`. A malformed batch is a 422 for the whole request."
+                        "description": "Applies up to 50 mutations, oldest `recorded_at` first, and answers one result per mutation in the order sent: `applied`, `duplicate` (the key was seen before and applied) or `rejected` with a `code` and a `message` for the treasurer. A repeated key gets its first result back; a repeated key with a different type or payload is rejected as `idempotency_conflict` and nothing is applied. Rejection codes: `forbidden`, `idempotency_conflict`, `invalid_payload`, `not_found`, `domain_rule`, `unknown_type`, `unsupported_type`. A malformed batch is a 422 for the whole request."
                     },
                     "response": [
                         {

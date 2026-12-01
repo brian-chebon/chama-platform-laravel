@@ -77,6 +77,7 @@ Section references (§) point to `docs/SPEC.md`.
   - the EN/SW switch.
   - [x] 2026-12-02: group switcher and group pages (home, members with invite, contributions with "record cash"),
     and starting a group. The grid shows each member's standing per schedule, not yet a members × periods matrix.
+    The members page pages by 50 with Previous/Next links; the contributions grid lists every member on one page.
   - [ ] EN/SW switch.
 - [x] `DemoSeeder` and `demo:reset`, with read-only demo users (§25).
   - 2026-12-01: ADR 0007. The demo is its own deployment (`DEMO_MODE=true`). `demo:reset` runs `migrate:fresh` and

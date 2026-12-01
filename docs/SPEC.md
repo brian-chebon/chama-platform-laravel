@@ -315,9 +315,11 @@ Sync is per group, so both endpoints are nested like the rest of the API (§13).
   `duplicate` (the key was seen before and applied) or `rejected` with a `code` for the app and a `message` for the
   treasurer;
 - answers a repeated key with its first result: `duplicate` after `applied`, the same rejection after `rejected`. To
-  try again after a rejection, the app sends a new mutation with a new key.
+  try again after a rejection, the app sends a new mutation with a new key;
+- refuses a repeated key whose type or payload differs from the first (compared by a SHA-256 of the type and the
+  key-sorted payload) as `idempotency_conflict`, so a client bug can't make a change vanish as a "duplicate".
 
-Rejection codes: `forbidden` (the role may not do this), `invalid_payload`, `not_found` (a member or schedule that isn't
+Rejection codes: `forbidden` (the role may not do this), `idempotency_conflict`, `invalid_payload`, `not_found` (a member or schedule that isn't
 in this group), `domain_rule` (the ledger or contribution rules refused it), `unknown_type`, `unsupported_type` (in the
 contract but not built yet). A malformed batch (bad shape, a non-ULID id, more than 50) is a 422 for the whole request.
 
