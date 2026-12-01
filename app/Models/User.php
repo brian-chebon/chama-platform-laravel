@@ -24,6 +24,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $name
  * @property string $email
  * @property string|null $phone
+ * @property Carbon|null $phone_verified_at
  * @property string $locale
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -50,6 +51,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
@@ -65,5 +67,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class)->withoutGlobalScopes();
+    }
+
+    /**
+     * The person's app sign-ins, one per Sanctum token.
+     *
+     * @return HasMany<Device, $this>
+     */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
     }
 }

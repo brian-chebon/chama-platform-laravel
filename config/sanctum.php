@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // App tokens last 30 days (SPEC §12). Each token also carries its own expires_at.
+    'expiration' => 60 * 24 * 30,
 
     /*
     |--------------------------------------------------------------------------

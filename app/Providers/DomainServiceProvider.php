@@ -10,13 +10,22 @@ use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Policies\MembershipPolicy;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Ledger\Console\VerifyLedgerCommand;
+use App\Domain\Messaging\Sms\AfricasTalkingSmsSender;
+use App\Domain\Messaging\Sms\ArraySmsSender;
+use App\Domain\Messaging\Sms\LogSmsSender;
+use App\Domain\Messaging\Sms\SmsSender;
+use App\Models\PersonalAccessToken;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
+use Laravel\Sanctum\Sanctum;
+use RuntimeException;
 
 /**
  * Wires the domain layer (app/Domain) into the framework.
@@ -27,6 +36,8 @@ class DomainServiceProvider extends ServiceProvider
     {
         // Scoped: reset between requests and queued jobs, so one group never leaks into the next.
         $this->app->scoped(CurrentGroup::class);
+
+        $this->app->singleton(SmsSender::class, fn (Application $app): SmsSender => $this->smsSender($app));
     }
 
     public function boot(Router $router): void
@@ -38,9 +49,15 @@ class DomainServiceProvider extends ServiceProvider
 
         Gate::policy(Membership::class, MembershipPolicy::class);
 
+        // Tokens carry their device (SPEC §12).
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
         // SPEC §13: 60 requests a minute per token (per signed-in person), or per IP before sign-in.
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(60)
             ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // Sign-in endpoints, before there is a user: per IP. The per-phone limits live in OtpBroker.
+        RateLimiter::for('otp', fn (Request $request): Limit => Limit::perMinute(10)->by((string) $request->ip()));
 
         if ($this->app->runningInConsole()) {
             $this->commands([
@@ -48,5 +65,30 @@ class DomainServiceProvider extends ServiceProvider
                 VerifyLedgerCommand::class,
             ]);
         }
+    }
+
+    /**
+     * The SMS driver from SMS_DRIVER. `log` and `array` would swallow real sign-in codes, so production refuses them.
+     */
+    private function smsSender(Application $app): SmsSender
+    {
+        $driver = config()->string('services.sms.driver');
+
+        if ($driver !== 'africastalking' && $app->isProduction()) {
+            throw new RuntimeException("SMS driver [{$driver}] is for development only. Set SMS_DRIVER=africastalking.");
+        }
+
+        $from = config('services.africastalking.from');
+
+        return match ($driver) {
+            'africastalking' => new AfricasTalkingSmsSender(
+                config()->string('services.africastalking.username'),
+                config()->string('services.africastalking.api_key'),
+                is_string($from) ? $from : null,
+            ),
+            'array' => new ArraySmsSender,
+            'log' => new LogSmsSender,
+            default => throw new InvalidArgumentException("Unknown SMS driver [{$driver}]."),
+        };
     }
 }
