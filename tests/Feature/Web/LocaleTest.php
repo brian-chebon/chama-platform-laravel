@@ -37,6 +37,28 @@ it('remembers a guest\'s choice for the session', function (): void {
         ->assertInertia(fn (Assert $page): Assert => $page->where('locale', 'sw'));
 });
 
+it('keeps a demo login\'s switch in the session, not on the shared account', function (): void {
+    config()->set('demo.enabled', true);
+    $demo = User::factory()->create(['email' => 'demo.treasurer@example.com', 'locale' => 'en']);
+
+    $this->actingAs($demo)->put(route('locale.update'), ['locale' => 'sw'])->assertRedirect();
+
+    $this->actingAs($demo)
+        ->get(route('profile.edit'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('locale', 'sw'));
+
+    expect($demo->fresh()?->locale)->toBe('en');
+});
+
+it('lets a switch this session win over the saved choice', function (): void {
+    $user = User::factory()->create(['locale' => 'sw']);
+
+    $this->actingAs($user)
+        ->withSession(['locale' => 'en'])
+        ->get(route('profile.edit'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('locale', 'en'));
+});
+
 it('refuses a language the app does not have', function (): void {
     $this->put(route('locale.update'), ['locale' => 'fr'])->assertSessionHasErrors('locale');
 });
