@@ -775,6 +775,114 @@
                     ]
                 }
             ]
+        },
+        {
+            "name": "Offline sync",
+            "description": "",
+            "item": [
+                {
+                    "name": "Push offline writes",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/sync\/push",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/sync\/push",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"mutations\":[{\"id\":\"01JE6Q4M2Z0000000000000901\",\"idempotency_key\":\"01JE6Q4M2Z0000000000000901\",\"type\":\"contribution.cash_recorded\",\"payload\":{\"member_id\":\"01je6q4m2z0000000000000017\",\"schedule_id\":\"01je6q4m2z0000000000000018\",\"amount_minor\":50000,\"received_on\":\"2026-04-10\"},\"recorded_at\":\"2026-04-10T05:45:00.000Z\"}]}"
+                        },
+                        "description": "Applies up to 50 mutations, oldest `recorded_at` first, and answers one result per mutation in the order sent: `applied`, `duplicate` (the key was seen before and applied) or `rejected` with a `code` and a `message` for the treasurer. A repeated key always gets its first result back. Rejection codes: `forbidden`, `invalid_payload`, `not_found`, `domain_rule`, `unknown_type`, `unsupported_type`. A malformed batch is a 422 for the whole request."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"results\": [\n        {\n            \"id\": \"01JE6Q4M2Z0000000000000901\",\n            \"status\": \"applied\"\n        },\n        {\n            \"id\": \"01JE6Q4M2Z0000000000000902\",\n            \"status\": \"rejected\",\n            \"code\": \"unsupported_type\",\n            \"message\": \"\\\"attendance.marked\\\" can't be synced yet.\"\n        }\n    ]\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"The request has invalid fields.\",\n    \"status\": 422,\n    \"detail\": \"That code is wrong or has expired. Ask for a new one.\",\n    \"instance\": \"\/api\/v1\/auth\/otp\/verify\",\n    \"code\": \"validation_failed\",\n    \"errors\": {\n        \"code\": [\n            \"That code is wrong or has expired. Ask for a new one.\"\n        ]\n    }\n}\n",
+                            "name": "Malformed batch"
+                        }
+                    ]
+                },
+                {
+                    "name": "Pull changes",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/sync\/pull",
+                            "query": [
+                                {
+                                    "key": "cursor",
+                                    "value": "",
+                                    "description": "The `next_cursor` from the last pull. Leave it out for a first, full pull. Must match the regex \/^\\d{1,18}$\/.",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "200",
+                                    "description": "Log entries to read, 1 to 500. Default 200. Must be between 1 and 500.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/sync\/pull?cursor=&limit=200",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Members, contribution schedules and contributions that changed after `cursor`, each once with its current state, plus tombstones for deleted ones. Keep calling with `next_cursor` while `has_more` is true. Leave `cursor` out for a first, full copy. Ordinary members get only their own contributions; the same rules as the other endpoints apply to every field. A cursor older than the pruned log (90 days of tombstones) is a 410 `sync_reset_required`: drop the local copy and pull from the start."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"changes\": [\n        {\n            \"model\": \"contribution\",\n            \"id\": \"01je6q4m2z0000000000000041\",\n            \"data\": {\n                \"id\": \"01je6q4m2z0000000000000041\",\n                \"schedule\": {\n                    \"id\": \"01je6q4m2z0000000000000018\",\n                    \"name\": \"Monthly savings\"\n                },\n                \"member\": {\n                    \"id\": \"01je6q4m2z0000000000000017\",\n                    \"member_no\": \"0002\",\n                    \"name\": \"Baraka Mfano\"\n                },\n                \"amount\": {\n                    \"minor\": 50000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 500.00\"\n                },\n                \"method\": \"cash\",\n                \"received_on\": \"2026-04-10\",\n                \"voided\": false,\n                \"void_reason\": null,\n                \"recorded_at\": \"2026-04-10T06:00:00+00:00\"\n            }\n        }\n    ],\n    \"tombstones\": [],\n    \"next_cursor\": \"14\",\n    \"has_more\": false\n}\n",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
         }
     ],
     "auth": {

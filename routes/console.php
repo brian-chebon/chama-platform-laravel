@@ -21,3 +21,4 @@ Schedule::command('demo:reset', ['--force'])->dailyAt('03:00')->timezone('Africa
 // Housekeeping after the ledger check: expired app tokens and old sign-in codes.
 Schedule::command('sanctum:prune-expired --hours=24')->dailyAt('04:00')->timezone('Africa/Nairobi');
 Schedule::command('model:prune')->dailyAt('04:15')->timezone('Africa/Nairobi');
+Schedule::command('sync:prune')->dailyAt('04:30')->timezone('Africa/Nairobi');

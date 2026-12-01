@@ -25,6 +25,9 @@ tags:
   -
     name: Contributions
     description: ''
+  -
+    name: 'Offline sync'
+    description: ''
 components:
   securitySchemes:
     default:
@@ -2234,6 +2237,318 @@ paths:
                         nullable: true
       tags:
         - Contributions
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/sync/push':
+    post:
+      summary: 'Push offline writes'
+      operationId: pushOfflineWrites
+      description: 'Applies up to 50 mutations, oldest `recorded_at` first, and answers one result per mutation in the order sent: `applied`, `duplicate` (the key was seen before and applied) or `rejected` with a `code` and a `message` for the treasurer. A repeated key always gets its first result back. Rejection codes: `forbidden`, `invalid_payload`, `not_found`, `domain_rule`, `unknown_type`, `unsupported_type`. A malformed batch is a 422 for the whole request.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  results:
+                    -
+                      id: 01JE6Q4M2Z0000000000000901
+                      status: applied
+                    -
+                      id: 01JE6Q4M2Z0000000000000902
+                      status: rejected
+                      code: unsupported_type
+                      message: '"attendance.marked" can''t be synced yet.'
+                properties:
+                  results:
+                    type: array
+                    example:
+                      -
+                        id: 01JE6Q4M2Z0000000000000901
+                        status: applied
+                      -
+                        id: 01JE6Q4M2Z0000000000000902
+                        status: rejected
+                        code: unsupported_type
+                        message: '"attendance.marked" can''t be synced yet.'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01JE6Q4M2Z0000000000000901
+                        status:
+                          type: string
+                          example: applied
+        422:
+          description: 'Malformed batch'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'The request has invalid fields.'
+                  status: 422
+                  detail: 'That code is wrong or has expired. Ask for a new one.'
+                  instance: /api/v1/auth/otp/verify
+                  code: validation_failed
+                  errors:
+                    code:
+                      - 'That code is wrong or has expired. Ask for a new one.'
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'The request has invalid fields.'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'That code is wrong or has expired. Ask for a new one.'
+                  instance:
+                    type: string
+                    example: /api/v1/auth/otp/verify
+                  code:
+                    type: string
+                    example: validation_failed
+                  errors:
+                    type: object
+                    properties:
+                      code:
+                        type: array
+                        example:
+                          - 'That code is wrong or has expired. Ask for a new one.'
+                        items:
+                          type: string
+      tags:
+        - 'Offline sync'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mutations:
+                  type: array
+                  description: ''
+                  example: null
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        description: "The mutation's ULID, made on the phone. Must match the regex /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/."
+                        example: 01JE6Q4M2Z0000000000000901
+                      idempotency_key:
+                        type: string
+                        description: 'Unique per group. A repeat gets the first result back. Must not be greater than 100 characters.'
+                        example: 01JE6Q4M2Z0000000000000901
+                      type:
+                        type: string
+                        description: '`contribution.cash_recorded`. (`attendance.marked` and `minutes.draft_saved` are in the contract but answer `unsupported_type` until meetings exist.). Must not be greater than 60 characters.'
+                        example: contribution.cash_recorded
+                      payload:
+                        type: object
+                        description: 'For `contribution.cash_recorded`: `member_id`, `schedule_id`, `amount_minor` (integer cents) and `received_on` (Y-m-d).'
+                        example:
+                          member_id: 01je6q4m2z0000000000000017
+                          schedule_id: 01je6q4m2z0000000000000018
+                          amount_minor: 50000
+                          received_on: '2026-04-10'
+                        properties: {}
+                      recorded_at:
+                        type: string
+                        description: 'When the treasurer recorded it on the phone, ISO 8601. Must be a valid date.'
+                        example: '2026-04-10T05:45:00.000Z'
+                    required:
+                      - id
+                      - idempotency_key
+                      - type
+                      - recorded_at
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/sync/pull':
+    get:
+      summary: 'Pull changes'
+      operationId: pullChanges
+      description: 'Members, contribution schedules and contributions that changed after `cursor`, each once with its current state, plus tombstones for deleted ones. Keep calling with `next_cursor` while `has_more` is true. Leave `cursor` out for a first, full copy. Ordinary members get only their own contributions; the same rules as the other endpoints apply to every field. A cursor older than the pruned log (90 days of tombstones) is a 410 `sync_reset_required`: drop the local copy and pull from the start.'
+      parameters:
+        -
+          in: query
+          name: cursor
+          description: 'The `next_cursor` from the last pull. Leave it out for a first, full pull. Must match the regex /^\d{1,18}$/.'
+          example: null
+          required: false
+          schema:
+            type: string
+            description: 'The `next_cursor` from the last pull. Leave it out for a first, full pull. Must match the regex /^\d{1,18}$/.'
+            example: null
+            nullable: true
+        -
+          in: query
+          name: limit
+          description: 'Log entries to read, 1 to 500. Default 200. Must be between 1 and 500.'
+          example: 200
+          required: false
+          schema:
+            type: integer
+            description: 'Log entries to read, 1 to 500. Default 200. Must be between 1 and 500.'
+            example: 200
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  changes:
+                    -
+                      model: contribution
+                      id: 01je6q4m2z0000000000000041
+                      data:
+                        id: 01je6q4m2z0000000000000041
+                        schedule:
+                          id: 01je6q4m2z0000000000000018
+                          name: 'Monthly savings'
+                        member:
+                          id: 01je6q4m2z0000000000000017
+                          member_no: '0002'
+                          name: 'Baraka Mfano'
+                        amount:
+                          minor: 50000
+                          currency: KES
+                          formatted: 'KES 500.00'
+                        method: cash
+                        received_on: '2026-04-10'
+                        voided: false
+                        void_reason: null
+                        recorded_at: '2026-04-10T06:00:00+00:00'
+                  tombstones: []
+                  next_cursor: '14'
+                  has_more: false
+                properties:
+                  changes:
+                    type: array
+                    example:
+                      -
+                        model: contribution
+                        id: 01je6q4m2z0000000000000041
+                        data:
+                          id: 01je6q4m2z0000000000000041
+                          schedule:
+                            id: 01je6q4m2z0000000000000018
+                            name: 'Monthly savings'
+                          member:
+                            id: 01je6q4m2z0000000000000017
+                            member_no: '0002'
+                            name: 'Baraka Mfano'
+                          amount:
+                            minor: 50000
+                            currency: KES
+                            formatted: 'KES 500.00'
+                          method: cash
+                          received_on: '2026-04-10'
+                          voided: false
+                          void_reason: null
+                          recorded_at: '2026-04-10T06:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        model:
+                          type: string
+                          example: contribution
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000041
+                        data:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000041
+                            schedule:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000018
+                                name:
+                                  type: string
+                                  example: 'Monthly savings'
+                            member:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000017
+                                member_no:
+                                  type: string
+                                  example: '0002'
+                                name:
+                                  type: string
+                                  example: 'Baraka Mfano'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 50000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 500.00'
+                            method:
+                              type: string
+                              example: cash
+                            received_on:
+                              type: string
+                              example: '2026-04-10'
+                            voided:
+                              type: boolean
+                              example: false
+                            void_reason:
+                              type: string
+                              example: null
+                              nullable: true
+                            recorded_at:
+                              type: string
+                              example: '2026-04-10T06:00:00+00:00'
+                  tombstones:
+                    type: array
+                    example: []
+                  next_cursor:
+                    type: string
+                    example: '14'
+                  has_more:
+                    type: boolean
+                    example: false
+      tags:
+        - 'Offline sync'
     parameters:
       -
         in: path

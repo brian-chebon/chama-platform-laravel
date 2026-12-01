@@ -1,0 +1,33 @@
+{
+    "changes": [
+        {
+            "model": "contribution",
+            "id": "01je6q4m2z0000000000000041",
+            "data": {
+                "id": "01je6q4m2z0000000000000041",
+                "schedule": {
+                    "id": "01je6q4m2z0000000000000018",
+                    "name": "Monthly savings"
+                },
+                "member": {
+                    "id": "01je6q4m2z0000000000000017",
+                    "member_no": "0002",
+                    "name": "Baraka Mfano"
+                },
+                "amount": {
+                    "minor": 50000,
+                    "currency": "KES",
+                    "formatted": "KES 500.00"
+                },
+                "method": "cash",
+                "received_on": "2026-04-10",
+                "voided": false,
+                "void_reason": null,
+                "recorded_at": "2026-04-10T06:00:00+00:00"
+            }
+        }
+    ],
+    "tombstones": [],
+    "next_cursor": "14",
+    "has_more": false
+}

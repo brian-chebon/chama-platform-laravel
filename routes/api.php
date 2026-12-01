@@ -13,6 +13,8 @@ use App\Http\Controllers\Api\V1\Invites\DeclineInviteController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\MemberStatementController;
+use App\Http\Controllers\Api\V1\Sync\SyncPullController;
+use App\Http\Controllers\Api\V1\Sync\SyncPushController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -48,5 +50,9 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
         Route::get('members/{member}', [MemberController::class, 'show'])->name('members.show');
         Route::get('members/{member}/statement', MemberStatementController::class)->name('members.statement');
         Route::get('contributions', [ContributionController::class, 'index'])->name('contributions.index');
+
+        // Offline sync for the app (SPEC §14).
+        Route::post('sync/push', SyncPushController::class)->name('sync.push');
+        Route::get('sync/pull', SyncPullController::class)->name('sync.pull');
     });
 });

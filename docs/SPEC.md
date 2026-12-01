@@ -67,7 +67,9 @@ Each group carries these settings:
   - `mpesa_c2b_receipts`: `trans_id` unique, `bill_ref`, hashed MSISDN, allocation.
   - `reconciliation_issues`.
 - **Approvals:** `approvals`, a polymorphic subject with maker, checker, decision and reason.
-- **Sync:** `sync_mutations` (the idempotency log for app batches) and `tombstones`.
+- **Sync:** `sync_mutations` (the idempotency log for pushed mutations, one row per key per group with its first
+  result) and `sync_changes` (each group's change log for pulls; tombstones are its `deleted` rows). `groups.sync_seq`
+  numbers the log and `groups.sync_floor` marks how far it has been pruned (§14).
 - **Billing and AI:** `devices` (FCM tokens), `ai_requests` + `ai_usage`, and the Cashier tables (billable = Group).
 
 ## 4. Chart of accounts and postings
@@ -265,9 +267,9 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
   from another group are a 404 too. Only `me`, `groups`, `auth/*`, `devices` and `invites/*` sit outside.
 - Errors use RFC 9457 (formerly 7807) `application/problem+json`, with a machine-readable `code` member
   (`validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `method_not_allowed`, `rate_limited`,
-  `domain_rule`, `http_error` for any other 4xx, `server_error`). Validation problems carry `errors`; `rate_limited`
+  `domain_rule`, `sync_reset_required` (410, §14), `http_error` for any other 4xx, `server_error`). Validation problems carry `errors`; `rate_limited`
   comes with `Retry-After`.
-- An `Idempotency-Key` header is required on payment initiation and sync push.
+- An `Idempotency-Key` header is required on payment initiation. Sync push carries a key on every mutation instead (§14).
 - Rate limits:
   - 60 requests/min per signed-in person;
   - OTP limits as in §11.
@@ -306,15 +308,23 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 Sync is per group, so both endpoints are nested like the rest of the API (§13).
 
 **Push.** The app sends `POST /api/v1/groups/{group}/sync/push` with
-`{ mutations: [{ id (ULID), idempotency_key, type, payload, recorded_at }] }`. The server:
-- applies the mutations in `recorded_at` order;
-- returns a result for each one: `applied`, `duplicate` (same key seen before, with the original result) or
-  `rejected { code, message }`.
+`{ mutations: [{ id (ULID), idempotency_key, type, payload, recorded_at }] }`, at most 50 per batch. The server:
+- applies the mutations in `recorded_at` order, each in its own transaction together with its row in
+  `sync_mutations`, so a batch that fails part-way can simply be sent again;
+- returns `{ results: [{ id, status, code?, message? }] }`, one per mutation in the order sent. `status` is `applied`,
+  `duplicate` (the key was seen before and applied) or `rejected` with a `code` for the app and a `message` for the
+  treasurer;
+- answers a repeated key with its first result: `duplicate` after `applied`, the same rejection after `rejected`. To
+  try again after a rejection, the app sends a new mutation with a new key.
+
+Rejection codes: `forbidden` (the role may not do this), `invalid_payload`, `not_found` (a member or schedule that isn't
+in this group), `domain_rule` (the ledger or contribution rules refused it), `unknown_type`, `unsupported_type` (in the
+contract but not built yet). A malformed batch (bad shape, a non-ULID id, more than 50) is a 422 for the whole request.
 
 **Mutation types allowed offline:**
-- `contribution.cash_recorded`;
-- `attendance.marked`;
-- `minutes.draft_saved`.
+- `contribution.cash_recorded`: `{ member_id, schedule_id, amount_minor, received_on (Y-m-d) }`, treasurer only. The
+  ledger entry carries `sync:{key}` as its idempotency key, a second guard against counting a payment twice.
+- `attendance.marked` and `minutes.draft_saved`: answer `unsupported_type` until meetings exist (Phase 3).
 
 Anything that needs two officials (loans, payouts, waivers, allocations) is online-only.
 
@@ -322,8 +332,20 @@ Anything that needs two officials (loans, payouts, waivers, allocations) is onli
 - Cash contributions only add, so they never conflict.
 - Attendance and drafts are last-writer-wins on the server timestamp, and the result is reported back.
 
-**Pull.** `GET /api/v1/groups/{group}/sync/pull?cursor=` returns changed read models plus tombstones and the next cursor. Tombstones are
-kept for 90 days.
+**Pull.** `GET /api/v1/groups/{group}/sync/pull?cursor=&limit=` returns
+`{ changes: [{ model, id, data }], tombstones: [{ model, id, deleted_at }], next_cursor, has_more }`.
+- **Models:** `member`, `contribution_schedule` and `contribution`. `data` is the same JSON as the matching API
+  resource, with the same visibility rules: ordinary members get only their own contributions, and phone numbers only
+  where they may see them. Balances aren't synced; the app caches `GET groups/{g}`.
+- **Change log:** every create, update and delete of those models appends a row to `sync_changes` with the group's next
+  sequence number. Taking the number locks the group row until the transaction commits, so a group's changes become
+  visible in order and a cursor never skips one. A change to a person's name or phone logs each of their memberships.
+- **Cursor:** the last sequence number read, as a string. Leave it out for a first, full pull. A page reads up to
+  `limit` log rows (default 200, at most 500) and lists each object once with its current state; keep pulling while
+  `has_more` is true.
+- **Pruning** (`sync:prune`, nightly): entries superseded by a later entry for the same object are deleted, which no
+  cursor can miss. Tombstones are kept for 90 days, then deleted, and `groups.sync_floor` rises to the highest pruned
+  number. A cursor below the floor gets 410 `sync_reset_required`: the app drops its copy and pulls from the start.
 
 ## 15. Real-time (Laravel Reverb)
 

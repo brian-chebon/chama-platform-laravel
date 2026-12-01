@@ -10,6 +10,7 @@ use App\Domain\Groups\Tenancy\BelongsToGroup;
 use App\Domain\Ledger\Models\JournalEntry;
 use App\Domain\Shared\Casts\MoneyCast;
 use App\Domain\Shared\Money;
+use App\Domain\Sync\Syncs;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,7 +50,7 @@ use Illuminate\Support\Carbon;
 ])]
 class Contribution extends Model
 {
-    use BelongsToGroup, HasUlids;
+    use BelongsToGroup, HasUlids, Syncs;
 
     /**
      * @return array<string, string>

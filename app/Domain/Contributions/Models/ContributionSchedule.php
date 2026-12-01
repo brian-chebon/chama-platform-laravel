@@ -10,6 +10,7 @@ use App\Domain\Groups\Tenancy\BelongsToGroup;
 use App\Domain\Ledger\Enums\AccountCode;
 use App\Domain\Shared\Casts\MoneyCast;
 use App\Domain\Shared\Money;
+use App\Domain\Sync\Syncs;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -38,7 +39,7 @@ use Illuminate\Support\Collection;
 #[Fillable(['group_id', 'name', 'amount_minor', 'frequency', 'due_day', 'account_code', 'starts_on', 'ends_on', 'active'])]
 class ContributionSchedule extends Model
 {
-    use BelongsToGroup, HasUlids;
+    use BelongsToGroup, HasUlids, Syncs;
 
     /**
      * @return array<string, string>

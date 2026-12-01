@@ -26,6 +26,8 @@ use Illuminate\Support\Carbon;
  * @property string $locale
  * @property string $timezone
  * @property array<string, mixed>|null $settings
+ * @property int $sync_seq
+ * @property int $sync_floor
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -44,6 +46,8 @@ class Group extends Model
         return [
             'type' => GroupType::class,
             'settings' => 'array',
+            'sync_seq' => 'integer',
+            'sync_floor' => 'integer',
         ];
     }
 

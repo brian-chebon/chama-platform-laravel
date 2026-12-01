@@ -66,7 +66,10 @@ Section references (§) point to `docs/SPEC.md`.
     captured from real responses by `ApiExamplesTest`.
   - versioning, resources, problem+json errors, cursor pagination and rate limits;
   - Scribe docs generated in CI, with the OpenAPI file committed.
-- [ ] Sync push/pull with the idempotency log and tombstones (§14), which the app's offline mode needs.
+- [x] Sync push/pull with the idempotency log and tombstones (§14), which the app's offline mode needs.
+  - 2026-12-02: push applies `contribution.cash_recorded` (attendance and minutes drafts answer `unsupported_type`
+    until meetings exist). Pull reads a per-group change log of members, schedules and contributions; `sync:prune`
+    compacts it nightly and keeps tombstones 90 days.
 - [ ] Inertia React (§16):
   - app layout, dashboard v1, members and the contributions grid;
   - the EN/SW switch.

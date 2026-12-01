@@ -150,6 +150,19 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-offline-sync" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="offline-sync">
+                    <a href="#offline-sync">Offline sync</a>
+                </li>
+                                    <ul id="tocify-subheader-offline-sync" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="offline-sync-POSTapi-v1-groups--group--sync-push">
+                                <a href="#offline-sync-POSTapi-v1-groups--group--sync-push">Push offline writes</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="offline-sync-GETapi-v1-groups--group--sync-pull">
+                                <a href="#offline-sync-GETapi-v1-groups--group--sync-pull">Pull changes</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
             </div>
 
     <ul class="toc-footer" id="toc-footer">
@@ -3076,6 +3089,470 @@ Must be one of:
                data-component="query">
     <br>
 <p>Where to continue: <code>meta.next_cursor</code> from the previous page.</p>
+            </div>
+                </form>
+
+                <h1 id="offline-sync">Offline sync</h1>
+
+    
+
+                                <h2 id="offline-sync-POSTapi-v1-groups--group--sync-push">Push offline writes</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Applies up to 50 mutations, oldest <code>recorded_at</code> first, and answers one result per mutation in the order sent: <code>applied</code>, <code>duplicate</code> (the key was seen before and applied) or <code>rejected</code> with a <code>code</code> and a <code>message</code> for the treasurer. A repeated key always gets its first result back. Rejection codes: <code>forbidden</code>, <code>invalid_payload</code>, <code>not_found</code>, <code>domain_rule</code>, <code>unknown_type</code>, <code>unsupported_type</code>. A malformed batch is a 422 for the whole request.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--sync-push">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/sync/push" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"mutations\": [
+        {
+            \"id\": \"01JE6Q4M2Z0000000000000901\",
+            \"idempotency_key\": \"01JE6Q4M2Z0000000000000901\",
+            \"type\": \"contribution.cash_recorded\",
+            \"payload\": {
+                \"member_id\": \"01je6q4m2z0000000000000017\",
+                \"schedule_id\": \"01je6q4m2z0000000000000018\",
+                \"amount_minor\": 50000,
+                \"received_on\": \"2026-04-10\"
+            },
+            \"recorded_at\": \"2026-04-10T05:45:00.000Z\"
+        }
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/sync/push"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "mutations": [
+        {
+            "id": "01JE6Q4M2Z0000000000000901",
+            "idempotency_key": "01JE6Q4M2Z0000000000000901",
+            "type": "contribution.cash_recorded",
+            "payload": {
+                "member_id": "01je6q4m2z0000000000000017",
+                "schedule_id": "01je6q4m2z0000000000000018",
+                "amount_minor": 50000,
+                "received_on": "2026-04-10"
+            },
+            "recorded_at": "2026-04-10T05:45:00.000Z"
+        }
+    ]
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--sync-push">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;results&quot;: [
+        {
+            &quot;id&quot;: &quot;01JE6Q4M2Z0000000000000901&quot;,
+            &quot;status&quot;: &quot;applied&quot;
+        },
+        {
+            &quot;id&quot;: &quot;01JE6Q4M2Z0000000000000902&quot;,
+            &quot;status&quot;: &quot;rejected&quot;,
+            &quot;code&quot;: &quot;unsupported_type&quot;,
+            &quot;message&quot;: &quot;\&quot;attendance.marked\&quot; can&#039;t be synced yet.&quot;
+        }
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Malformed batch):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;about:blank&quot;,
+    &quot;title&quot;: &quot;The request has invalid fields.&quot;,
+    &quot;status&quot;: 422,
+    &quot;detail&quot;: &quot;That code is wrong or has expired. Ask for a new one.&quot;,
+    &quot;instance&quot;: &quot;/api/v1/auth/otp/verify&quot;,
+    &quot;code&quot;: &quot;validation_failed&quot;,
+    &quot;errors&quot;: {
+        &quot;code&quot;: [
+            &quot;That code is wrong or has expired. Ask for a new one.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--sync-push" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--sync-push"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--sync-push"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--sync-push" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--sync-push">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--sync-push" data-method="POST"
+      data-path="api/v1/groups/{group}/sync/push"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--sync-push', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/sync/push</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--sync-push"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--sync-push"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--sync-push"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--sync-push"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>mutations</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mutations.0.id"                data-endpoint="POSTapi-v1-groups--group--sync-push"
+               value="01JE6Q4M2Z0000000000000901"
+               data-component="body">
+    <br>
+<p>The mutation's ULID, made on the phone. Must match the regex /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/. Example: <code>01JE6Q4M2Z0000000000000901</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>idempotency_key</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mutations.0.idempotency_key"                data-endpoint="POSTapi-v1-groups--group--sync-push"
+               value="01JE6Q4M2Z0000000000000901"
+               data-component="body">
+    <br>
+<p>Unique per group. A repeat gets the first result back. Must not be greater than 100 characters. Example: <code>01JE6Q4M2Z0000000000000901</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mutations.0.type"                data-endpoint="POSTapi-v1-groups--group--sync-push"
+               value="contribution.cash_recorded"
+               data-component="body">
+    <br>
+<p><code>contribution.cash_recorded</code>. (<code>attendance.marked</code> and <code>minutes.draft_saved</code> are in the contract but answer <code>unsupported_type</code> until meetings exist.). Must not be greater than 60 characters. Example: <code>contribution.cash_recorded</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>payload</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mutations.0.payload"                data-endpoint="POSTapi-v1-groups--group--sync-push"
+               value=""
+               data-component="body">
+    <br>
+<p>For <code>contribution.cash_recorded</code>: <code>member_id</code>, <code>schedule_id</code>, <code>amount_minor</code> (integer cents) and <code>received_on</code> (Y-m-d).</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>recorded_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mutations.0.recorded_at"                data-endpoint="POSTapi-v1-groups--group--sync-push"
+               value="2026-04-10T05:45:00.000Z"
+               data-component="body">
+    <br>
+<p>When the treasurer recorded it on the phone, ISO 8601. Must be a valid date. Example: <code>2026-04-10T05:45:00.000Z</code></p>
+                    </div>
+                                    </details>
+        </div>
+        </form>
+
+                    <h2 id="offline-sync-GETapi-v1-groups--group--sync-pull">Pull changes</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Members, contribution schedules and contributions that changed after <code>cursor</code>, each once with its current state, plus tombstones for deleted ones. Keep calling with <code>next_cursor</code> while <code>has_more</code> is true. Leave <code>cursor</code> out for a first, full copy. Ordinary members get only their own contributions; the same rules as the other endpoints apply to every field. A cursor older than the pruned log (90 days of tombstones) is a 410 <code>sync_reset_required</code>: drop the local copy and pull from the start.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--sync-pull">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/sync/pull?limit=200" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/sync/pull"
+);
+
+const params = {
+    "limit": "200",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--sync-pull">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;changes&quot;: [
+        {
+            &quot;model&quot;: &quot;contribution&quot;,
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000041&quot;,
+            &quot;data&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000041&quot;,
+                &quot;schedule&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,
+                    &quot;name&quot;: &quot;Monthly savings&quot;
+                },
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+                    &quot;member_no&quot;: &quot;0002&quot;,
+                    &quot;name&quot;: &quot;Baraka Mfano&quot;
+                },
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 50000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 500.00&quot;
+                },
+                &quot;method&quot;: &quot;cash&quot;,
+                &quot;received_on&quot;: &quot;2026-04-10&quot;,
+                &quot;voided&quot;: false,
+                &quot;void_reason&quot;: null,
+                &quot;recorded_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+            }
+        }
+    ],
+    &quot;tombstones&quot;: [],
+    &quot;next_cursor&quot;: &quot;14&quot;,
+    &quot;has_more&quot;: false
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--sync-pull" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--sync-pull"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--sync-pull"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--sync-pull" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--sync-pull">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--sync-pull" data-method="GET"
+      data-path="api/v1/groups/{group}/sync/pull"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--sync-pull', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/sync/pull</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--sync-pull"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--sync-pull"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--sync-pull"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--sync-pull"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cursor</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="cursor"                data-endpoint="GETapi-v1-groups--group--sync-pull"
+               value=""
+               data-component="query">
+    <br>
+<p>The <code>next_cursor</code> from the last pull. Leave it out for a first, full pull. Must match the regex /^\d{1,18}$/.</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>limit</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="limit"                data-endpoint="GETapi-v1-groups--group--sync-pull"
+               value="200"
+               data-component="query">
+    <br>
+<p>Log entries to read, 1 to 500. Default 200. Must be between 1 and 500. Example: <code>200</code></p>
             </div>
                 </form>
 

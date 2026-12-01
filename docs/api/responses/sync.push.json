@@ -1,0 +1,14 @@
+{
+    "results": [
+        {
+            "id": "01JE6Q4M2Z0000000000000901",
+            "status": "applied"
+        },
+        {
+            "id": "01JE6Q4M2Z0000000000000902",
+            "status": "rejected",
+            "code": "unsupported_type",
+            "message": "\"attendance.marked\" can't be synced yet."
+        }
+    ]
+}

@@ -7,7 +7,9 @@ use App\Domain\Contributions\Actions\GeneratePeriods;
 use App\Domain\Contributions\Actions\RecordContribution;
 use App\Domain\Contributions\Enums\Frequency;
 use App\Domain\Contributions\Enums\PaymentMethod;
+use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Groups\Enums\MembershipRole;
+use App\Domain\Groups\Models\Group;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Messaging\Sms\ArraySmsSender;
@@ -101,6 +103,28 @@ it('matches every documented example response', function (): void {
     $inviteeToken = User::query()->where('phone', '+254700000012')->sole()->createToken('Tecno Spark')->plainTextToken;
     $this->app['auth']->forgetGuards();
     documentedExample('invites.accept', $this->withToken($inviteeToken)->postJson("/api/v1/invites/{$invite}/accept")->assertOk());
+
+    // Offline sync, from the treasurer's phone: one cash contribution and one type that isn't built yet.
+    $treasurer = resolve(CurrentGroup::class)->run($group, fn (): Membership => Membership::factory()->role(MembershipRole::Treasurer)
+        ->for(User::factory()->create(['name' => 'Zawadi Mfano', 'email' => 'zawadi@example.com', 'phone' => '+254700000013']))
+        ->create(['member_no' => '0004', 'joined_at' => '2026-01-01']));
+    $schedule = resolve(CurrentGroup::class)->run($group, fn (): string => ContributionSchedule::query()->sole()->id);
+    $cursor = (string) Group::query()->findOrFail($group->id)->sync_seq;
+    $this->app['auth']->forgetGuards();
+    $this->withToken($treasurer->user->createToken('Tecno Spark')->plainTextToken);
+
+    documentedExample('sync.push', $this->postJson("/api/v1/groups/{$group->id}/sync/push", ['mutations' => [
+        [
+            'id' => '01JE6Q4M2Z0000000000000901', 'idempotency_key' => '01JE6Q4M2Z0000000000000901',
+            'type' => 'contribution.cash_recorded', 'recorded_at' => '2026-04-10T05:45:00.000Z',
+            'payload' => ['member_id' => $member->id, 'schedule_id' => $schedule, 'amount_minor' => 50_000, 'received_on' => '2026-04-10'],
+        ],
+        [
+            'id' => '01JE6Q4M2Z0000000000000902', 'idempotency_key' => '01JE6Q4M2Z0000000000000902',
+            'type' => 'attendance.marked', 'recorded_at' => '2026-04-10T05:46:00.000Z', 'payload' => [],
+        ],
+    ]])->assertOk());
+    documentedExample('sync.pull', $this->getJson("/api/v1/groups/{$group->id}/sync/pull?cursor={$cursor}")->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);
 });
