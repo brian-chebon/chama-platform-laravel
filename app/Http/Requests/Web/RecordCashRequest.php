@@ -34,7 +34,7 @@ final class RecordCashRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'amount.regex' => 'Enter an amount in shillings, such as 1,500 or 1500.50.',
+            'amount.regex' => __('Enter an amount in shillings, such as 1,500 or 1500.50.'),
         ];
     }
 

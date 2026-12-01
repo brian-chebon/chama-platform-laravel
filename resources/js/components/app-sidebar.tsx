@@ -14,34 +14,40 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useTrans } from '@/hooks/use-trans';
 import { dashboard } from '@/routes';
 import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
 import { index as members } from '@/routes/groups/members';
 import type { NavItem } from '@/types';
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'API docs',
-        href: '/docs',
-        icon: BookOpen,
-    },
-];
-
 export function AppSidebar() {
     const { currentGroup } = usePage().props;
+    const t = useTrans();
+
+    const footerNavItems: NavItem[] = [
+        {
+            title: t('API docs'),
+            href: '/docs',
+            icon: BookOpen,
+        },
+    ];
 
     const mainNavItems: NavItem[] = currentGroup
         ? [
-              { title: 'Home', href: show(currentGroup.id), icon: House },
-              { title: 'Members', href: members(currentGroup.id), icon: Users },
+              { title: t('Home'), href: show(currentGroup.id), icon: House },
               {
-                  title: 'Contributions',
+                  title: t('Members'),
+                  href: members(currentGroup.id),
+                  icon: Users,
+              },
+              {
+                  title: t('Contributions'),
                   href: contributions(currentGroup.id),
                   icon: HandCoins,
               },
           ]
-        : [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }];
+        : [{ title: t('Dashboard'), href: dashboard(), icon: LayoutGrid }];
 
     return (
         <Sidebar collapsible="icon" variant="inset">

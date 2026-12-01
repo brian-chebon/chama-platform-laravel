@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTrans } from '@/hooks/use-trans';
 import { index } from '@/routes/groups/contributions';
 import type { Contribution, Money, Standing } from '@/types';
 
@@ -36,6 +37,7 @@ export default function Contributions({
     today,
 }: Props) {
     const { currentGroup } = usePage().props;
+    const t = useTrans();
     const current = schedules.find((s) => s.id === schedule);
 
     if (!currentGroup) {
@@ -44,21 +46,26 @@ export default function Contributions({
 
     return (
         <>
-            <Head title="Contributions" />
+            <Head title={t('Contributions')} />
             <div className="flex flex-1 flex-col gap-6 p-4">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <Heading
-                        title="Contributions"
+                        title={t('Contributions')}
                         description={
                             current
-                                ? `${current.name}: ${current.amount.formatted} a period.`
-                                : 'This group has no contribution schedule yet.'
+                                ? t(':schedule: :amount a period.', {
+                                      schedule: current.name,
+                                      amount: current.amount.formatted,
+                                  })
+                                : t(
+                                      'This group has no contribution schedule yet.',
+                                  )
                         }
                     />
                     {schedules.length > 1 && (
                         <nav
                             className="flex flex-wrap gap-2"
-                            aria-label="Schedules"
+                            aria-label={t('Schedules')}
                         >
                             {schedules.map((s) => (
                                 <Button
@@ -88,26 +95,26 @@ export default function Contributions({
                 <div className="flex flex-col gap-6 lg:flex-row">
                     <section
                         className="flex-1 space-y-2"
-                        aria-label="Where each member stands"
+                        aria-label={t('Where each member stands')}
                     >
                         <div className="overflow-x-auto rounded-xl border">
                             <table className="w-full text-sm">
                                 <thead className="bg-muted/50 text-left text-muted-foreground">
                                     <tr>
                                         <th className="px-3 py-2 font-medium">
-                                            No.
+                                            {t('No.')}
                                         </th>
                                         <th className="px-3 py-2 font-medium">
-                                            Member
+                                            {t('Member')}
                                         </th>
                                         <th className="px-3 py-2 text-right font-medium">
-                                            Expected
+                                            {t('Expected')}
                                         </th>
                                         <th className="px-3 py-2 text-right font-medium">
-                                            Paid
+                                            {t('Paid')}
                                         </th>
                                         <th className="px-3 py-2 text-right font-medium">
-                                            Arrears
+                                            {t('Arrears')}
                                         </th>
                                     </tr>
                                 </thead>
@@ -128,7 +135,7 @@ export default function Contributions({
                                                         variant="destructive"
                                                         className="ml-2"
                                                     >
-                                                        Suspended
+                                                        {t('suspended')}
                                                     </Badge>
                                                 )}
                                             </td>
@@ -147,12 +154,14 @@ export default function Contributions({
                                                 ) : row.advance &&
                                                   row.advance.minor > 0 ? (
                                                     <span>
-                                                        {row.advance.formatted}{' '}
-                                                        ahead
+                                                        {t(':amount ahead', {
+                                                            amount: row.advance
+                                                                .formatted,
+                                                        })}
                                                     </span>
                                                 ) : (
                                                     <span className="text-muted-foreground">
-                                                        Up to date
+                                                        {t('Up to date')}
                                                     </span>
                                                 )}
                                             </td>
@@ -162,10 +171,10 @@ export default function Contributions({
                             </table>
                         </div>
 
-                        <Heading variant="small" title="Latest payments" />
+                        <Heading variant="small" title={t('Latest payments')} />
                         {recent.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                No payments recorded yet.
+                                {t('No payments recorded yet.')}
                             </p>
                         ) : (
                             <ul className="divide-y rounded-xl border text-sm">
@@ -174,16 +183,14 @@ export default function Contributions({
                                         key={c.id}
                                         className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
                                     >
-                                        <span>
-                                            {c.received_on} ·{' '}
-                                            {c.member.member_no} {c.member.name}
-                                        </span>
+                                        <span>{`${c.received_on} · ${c.member.member_no} ${c.member.name}`}</span>
                                         <span className="flex items-center gap-2">
-                                            <Badge
-                                                variant="outline"
-                                                className="uppercase"
-                                            >
-                                                {c.method}
+                                            <Badge variant="outline">
+                                                {t(
+                                                    c.method === 'mpesa'
+                                                        ? 'M-Pesa'
+                                                        : 'Cash',
+                                                )}
                                             </Badge>
                                             <span
                                                 className={
@@ -205,8 +212,10 @@ export default function Contributions({
                         <aside className="w-full space-y-4 lg:w-80">
                             <Heading
                                 variant="small"
-                                title="Record cash"
-                                description="Cash taken at a meeting. It is posted to the ledger straight away."
+                                title={t('Record cash')}
+                                description={t(
+                                    'Cash taken at a meeting. It is posted to the ledger straight away.',
+                                )}
                             />
                             <Form
                                 {...ContributionController.store.form(
@@ -230,7 +239,7 @@ export default function Contributions({
                                         />
                                         <div className="grid gap-2">
                                             <Label htmlFor="member_id">
-                                                Member
+                                                {t('Member')}
                                             </Label>
                                             <select
                                                 id="member_id"
@@ -243,8 +252,7 @@ export default function Contributions({
                                                         key={row.member.id}
                                                         value={row.member.id}
                                                     >
-                                                        {row.member.member_no}{' '}
-                                                        {row.member.name}
+                                                        {`${row.member.member_no} ${row.member.name}`}
                                                     </option>
                                                 ))}
                                             </select>
@@ -254,7 +262,7 @@ export default function Contributions({
                                         </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="amount">
-                                                Amount (KES)
+                                                {t('Amount (KES)')}
                                             </Label>
                                             <Input
                                                 id="amount"
@@ -270,7 +278,7 @@ export default function Contributions({
                                         </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="received_on">
-                                                Received on
+                                                {t('Received on')}
                                             </Label>
                                             <Input
                                                 id="received_on"
@@ -289,7 +297,7 @@ export default function Contributions({
                                             data-test="record-cash-button"
                                             className="w-full"
                                         >
-                                            Record payment
+                                            {t('Record payment')}
                                         </Button>
                                     </>
                                 )}

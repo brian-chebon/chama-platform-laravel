@@ -1,4 +1,5 @@
 import { DemoBanner } from '@/components/demo-banner';
+import { LanguageSwitcher } from '@/components/language-switcher';
 import AuthLayoutTemplate from '@/layouts/auth/auth-simple-layout';
 
 export default function AuthLayout({
@@ -14,6 +15,7 @@ export default function AuthLayout({
         <AuthLayoutTemplate title={title} description={description}>
             <DemoBanner className="rounded-md" />
             {children}
+            <LanguageSwitcher className="justify-center" />
         </AuthLayoutTemplate>
     );
 }

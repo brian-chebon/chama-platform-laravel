@@ -379,6 +379,12 @@ Anything that needs two officials (loans, payouts, waivers, allocations) is onli
   - Contributions shows expected, paid and arrears per member for a schedule, and the latest payments. Ordinary
     members see only their own row. The treasurer's "record cash" form carries an idempotency key made when the page
     renders, so a double submit records the payment once.
+- **English and Kiswahili:** English is the source text; `lang/sw.json` maps it to Kiswahili, for pages (through
+  `t()`, with the strings shared as the `translations` prop) and for server messages (`__()`). A signed-in person's
+  choice is saved as `users.locale`, so texts and PDF statements follow it; a guest's lasts for the session. The switch
+  is in the user menu and on the sign-in pages. A test fails if a page passes `t()` a string with no Kiswahili entry.
+  The starter kit's own pages (sign-in, settings) and domain error messages are still English only. The translations
+  want a native speaker's check before launch.
 - **Standards:**
   - WCAG 2.2 AA, responsive, EN/SW switch.
   - Skeleton loaders and empty/error states.

@@ -74,15 +74,15 @@ final class ContributionController extends Controller
         Gate::authorize('record', Contribution::class);
 
         $member = Membership::query()->find($request->string('member_id')->toString())
-            ?? throw ValidationException::withMessages(['member_id' => 'Choose a member of this group.']);
+            ?? throw ValidationException::withMessages(['member_id' => __('Choose a member of this group.')]);
         $schedule = ContributionSchedule::query()->find($request->string('schedule_id')->toString())
-            ?? throw ValidationException::withMessages(['schedule_id' => 'Choose one of this group\'s schedules.']);
+            ?? throw ValidationException::withMessages(['schedule_id' => __("Choose one of this group's schedules.")]);
 
         try {
             $amount = $request->amount();
         } catch (InvalidArgumentException) {
             // The validation should have caught it; a field error is still better than a 500.
-            throw ValidationException::withMessages(['amount' => 'Enter an amount in shillings, such as 1,500 or 1500.50.']);
+            throw ValidationException::withMessages(['amount' => __('Enter an amount in shillings, such as 1,500 or 1500.50.')]);
         }
 
         try {
@@ -99,7 +99,10 @@ final class ContributionController extends Controller
             throw ValidationException::withMessages(['amount' => $e->getMessage()]);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Recorded {$amount} from {$member->user->name}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Recorded :amount from :name.', [
+            'amount' => (string) $amount,
+            'name' => $member->user->name,
+        ])]);
 
         return to_route('groups.contributions.index', ['group' => $currentGroup->get()->id, 'schedule' => $schedule->id]);
     }

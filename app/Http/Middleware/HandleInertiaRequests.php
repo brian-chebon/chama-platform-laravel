@@ -11,6 +11,7 @@ use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Identity\TwoFactorRequirement;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -52,6 +53,10 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             // The public demo shows a banner on every page (SPEC §25).
             'demo' => resolve(DemoMode::class)->enabled(),
+            // English or Kiswahili (SPEC §16): the strings for the page's language. English is the source, so it needs
+            // none.
+            'locale' => App::getLocale(),
+            'translations' => fn (): array => $this->translations(App::getLocale()),
             // The group switcher: every group the person is active in, and the one this page belongs to.
             'groups' => fn (): array => $this->groups($request),
             'currentGroup' => $this->currentGroup(...),
@@ -95,5 +100,24 @@ class HandleInertiaRequests extends Middleware
         $membership = $current->membership();
 
         return ['id' => $group->id, 'name' => $group->name, 'role' => $membership->role->value, 'is_official' => $membership->isOfficial()];
+    }
+
+    /**
+     * The JSON translation file for a locale (lang/sw.json), keyed by the English text.
+     *
+     * @return array<string, string>
+     */
+    private function translations(string $locale): array
+    {
+        $path = lang_path("{$locale}.json");
+
+        if ($locale === 'en' || ! is_file($path)) {
+            return [];
+        }
+
+        /** @var array<string, string> $strings */
+        $strings = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+        return $strings;
     }
 }

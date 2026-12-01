@@ -5,6 +5,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTrans } from '@/hooks/use-trans';
 import { dashboard } from '@/routes';
 
 type Props = {
@@ -17,17 +18,24 @@ const typeLabels: Record<string, string> = {
     sacco: 'Small SACCO',
 };
 
+const selectClass =
+    'h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs';
+
 /**
  * Shown only to people who aren't active in any group yet; everyone else is sent to their first group.
  */
 export default function Dashboard({ groupTypes }: Props) {
+    const t = useTrans();
+
     return (
         <>
-            <Head title="Start a group" />
+            <Head title={t('Start a group')} />
             <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-4">
                 <Heading
-                    title="You're not in a group yet"
-                    description="If your group already uses this app, ask an official to invite your phone number. Or start a new group: you become its chairperson."
+                    title={t("You're not in a group yet")}
+                    description={t(
+                        'If your group already uses this app, ask an official to invite your phone number. Or start a new group: you become its chairperson.',
+                    )}
                 />
 
                 <Form
@@ -37,7 +45,7 @@ export default function Dashboard({ groupTypes }: Props) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Group name</Label>
+                                <Label htmlFor="name">{t('Group name')}</Label>
                                 <Input
                                     id="name"
                                     name="name"
@@ -50,16 +58,18 @@ export default function Dashboard({ groupTypes }: Props) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="type">Kind of group</Label>
+                                <Label htmlFor="type">
+                                    {t('Kind of group')}
+                                </Label>
                                 <select
                                     id="type"
                                     name="type"
                                     defaultValue="chama"
-                                    className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
+                                    className={selectClass}
                                 >
                                     {groupTypes.map((type) => (
                                         <option key={type} value={type}>
-                                            {typeLabels[type] ?? type}
+                                            {t(typeLabels[type] ?? type)}
                                         </option>
                                     ))}
                                 </select>
@@ -68,13 +78,13 @@ export default function Dashboard({ groupTypes }: Props) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="locale">
-                                    Language for texts
+                                    {t('Language for texts')}
                                 </Label>
                                 <select
                                     id="locale"
                                     name="locale"
                                     defaultValue="en"
-                                    className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
+                                    className={selectClass}
                                 >
                                     <option value="en">English</option>
                                     <option value="sw">Kiswahili</option>
@@ -85,7 +95,7 @@ export default function Dashboard({ groupTypes }: Props) {
                                 disabled={processing}
                                 data-test="create-group-button"
                             >
-                                Start the group
+                                {t('Start the group')}
                             </Button>
                         </>
                     )}

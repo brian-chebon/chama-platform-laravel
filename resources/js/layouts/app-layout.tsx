@@ -1,5 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { DemoBanner } from '@/components/demo-banner';
+import type { Translate } from '@/hooks/use-trans';
+import { useTrans } from '@/hooks/use-trans';
 import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
 import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
@@ -12,16 +14,17 @@ export type GroupSection = 'home' | 'members' | 'contributions';
 function groupBreadcrumbs(
     group: CurrentGroup,
     section: GroupSection,
+    t: Translate,
 ): BreadcrumbItem[] {
     const home = { title: group.name, href: show(group.id) };
 
     switch (section) {
         case 'members':
-            return [home, { title: 'Members', href: members(group.id) }];
+            return [home, { title: t('Members'), href: members(group.id) }];
         case 'contributions':
             return [
                 home,
-                { title: 'Contributions', href: contributions(group.id) },
+                { title: t('Contributions'), href: contributions(group.id) },
             ];
         default:
             return [home];
@@ -38,9 +41,10 @@ export default function AppLayout({
     children: React.ReactNode;
 }) {
     const { currentGroup } = usePage().props;
+    const t = useTrans();
     const crumbs =
         currentGroup && groupSection
-            ? groupBreadcrumbs(currentGroup, groupSection)
+            ? groupBreadcrumbs(currentGroup, groupSection, t)
             : breadcrumbs;
 
     return (

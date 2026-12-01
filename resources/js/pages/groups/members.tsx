@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTrans } from '@/hooks/use-trans';
 import { pdf } from '@/routes/groups/members/statement';
 import type { Member } from '@/types';
 
@@ -37,15 +38,26 @@ export default function Members({
     myMembershipId,
 }: Props) {
     const { currentGroup } = usePage().props;
+    const t = useTrans();
+
+    if (!currentGroup) {
+        return null;
+    }
 
     return (
         <>
-            <Head title="Members" />
+            <Head title={t('Members')} />
             <div className="flex flex-1 flex-col gap-6 p-4 lg:flex-row">
                 <section className="flex-1 space-y-4">
                     <Heading
-                        title="Members"
-                        description={`${members.meta.total} in ${currentGroup?.name ?? 'this group'}, by member number. Phone numbers are shown only to officials and to each member.`}
+                        title={t('Members')}
+                        description={t(
+                            ':count in :group, by member number. Phone numbers are shown only to officials and to each member.',
+                            {
+                                count: members.meta.total,
+                                group: currentGroup.name,
+                            },
+                        )}
                     />
 
                     <div className="overflow-x-auto rounded-xl border">
@@ -53,26 +65,26 @@ export default function Members({
                             <thead className="bg-muted/50 text-left text-muted-foreground">
                                 <tr>
                                     <th className="px-3 py-2 font-medium">
-                                        No.
+                                        {t('No.')}
                                     </th>
                                     <th className="px-3 py-2 font-medium">
-                                        Name
+                                        {t('Name')}
                                     </th>
                                     <th className="px-3 py-2 font-medium">
-                                        Role
+                                        {t('Role')}
                                     </th>
                                     <th className="px-3 py-2 font-medium">
-                                        Status
+                                        {t('Status')}
                                     </th>
                                     <th className="px-3 py-2 font-medium">
-                                        Joined
+                                        {t('Joined')}
                                     </th>
                                     <th className="px-3 py-2 font-medium">
-                                        Phone
+                                        {t('Phone')}
                                     </th>
                                     <th className="px-3 py-2 font-medium">
                                         <span className="sr-only">
-                                            Statement
+                                            {t('Statement')}
                                         </span>
                                     </th>
                                 </tr>
@@ -86,17 +98,16 @@ export default function Members({
                                         <td className="px-3 py-2">
                                             {member.name}
                                         </td>
-                                        <td className="px-3 py-2 capitalize">
-                                            {member.role}
+                                        <td className="px-3 py-2">
+                                            {t(member.role)}
                                         </td>
                                         <td className="px-3 py-2">
                                             <Badge
                                                 variant={
                                                     statusVariant[member.status]
                                                 }
-                                                className="capitalize"
                                             >
-                                                {member.status}
+                                                {t(member.status)}
                                             </Badge>
                                         </td>
                                         <td className="px-3 py-2">
@@ -106,21 +117,21 @@ export default function Members({
                                             {member.phone ?? '—'}
                                         </td>
                                         <td className="px-3 py-2 text-right">
-                                            {(currentGroup?.is_official ||
-                                                member.id === myMembershipId) &&
-                                                currentGroup && (
-                                                    <a
-                                                        className="underline underline-offset-4"
-                                                        href={
-                                                            pdf({
-                                                                group: currentGroup.id,
-                                                                member: member.id,
-                                                            }).url
-                                                        }
-                                                    >
-                                                        Statement
-                                                    </a>
-                                                )}
+                                            {(currentGroup.is_official ||
+                                                member.id ===
+                                                    myMembershipId) && (
+                                                <a
+                                                    className="underline underline-offset-4"
+                                                    href={
+                                                        pdf({
+                                                            group: currentGroup.id,
+                                                            member: member.id,
+                                                        }).url
+                                                    }
+                                                >
+                                                    {t('Statement')}
+                                                </a>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}
@@ -131,19 +142,25 @@ export default function Members({
                     {members.meta.last_page > 1 && (
                         <nav
                             className="flex items-center justify-between text-sm"
-                            aria-label="Pages"
+                            aria-label={t('Pages')}
                         >
                             {members.links.prev ? (
-                                <Link href={members.links.prev}>Previous</Link>
+                                <Link href={members.links.prev}>
+                                    {t('Previous')}
+                                </Link>
                             ) : (
                                 <span />
                             )}
                             <span className="text-muted-foreground">
-                                Page {members.meta.current_page} of{' '}
-                                {members.meta.last_page}
+                                {t('Page :page of :pages', {
+                                    page: members.meta.current_page,
+                                    pages: members.meta.last_page,
+                                })}
                             </span>
                             {members.links.next ? (
-                                <Link href={members.links.next}>Next</Link>
+                                <Link href={members.links.next}>
+                                    {t('Next')}
+                                </Link>
                             ) : (
                                 <span />
                             )}
@@ -151,12 +168,14 @@ export default function Members({
                     )}
                 </section>
 
-                {canInvite && currentGroup && (
+                {canInvite && (
                     <aside className="w-full space-y-4 lg:w-80">
                         <Heading
                             variant="small"
-                            title="Invite a member"
-                            description="They get a text and sign in to the app with their phone. They set their own email later."
+                            title={t('Invite a member')}
+                            description={t(
+                                'They get a text and sign in to the app with their phone. They set their own email later.',
+                            )}
                         />
                         <Form
                             {...MemberController.store.form(currentGroup.id)}
@@ -167,7 +186,9 @@ export default function Members({
                             {({ processing, errors }) => (
                                 <>
                                     <div className="grid gap-2">
-                                        <Label htmlFor="name">Name</Label>
+                                        <Label htmlFor="name">
+                                            {t('Name')}
+                                        </Label>
                                         <Input
                                             id="name"
                                             name="name"
@@ -179,7 +200,7 @@ export default function Members({
                                     </div>
                                     <div className="grid gap-2">
                                         <Label htmlFor="phone">
-                                            Phone number
+                                            {t('Phone number')}
                                         </Label>
                                         <Input
                                             id="phone"
@@ -192,16 +213,18 @@ export default function Members({
                                         <InputError message={errors.phone} />
                                     </div>
                                     <div className="grid gap-2">
-                                        <Label htmlFor="role">Role</Label>
+                                        <Label htmlFor="role">
+                                            {t('Role')}
+                                        </Label>
                                         <select
                                             id="role"
                                             name="role"
                                             defaultValue="member"
-                                            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm capitalize shadow-xs"
+                                            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
                                         >
                                             {invitableRoles.map((role) => (
                                                 <option key={role} value={role}>
-                                                    {role}
+                                                    {t(role)}
                                                 </option>
                                             ))}
                                         </select>
@@ -212,7 +235,7 @@ export default function Members({
                                         data-test="invite-button"
                                         className="w-full"
                                     >
-                                        Send invite
+                                        {t('Send invite')}
                                     </Button>
                                 </>
                             )}

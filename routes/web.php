@@ -5,10 +5,14 @@ use App\Http\Controllers\Web\GroupController;
 use App\Http\Controllers\Web\Groups\ContributionController;
 use App\Http\Controllers\Web\Groups\GroupHomeController;
 use App\Http\Controllers\Web\Groups\MemberController;
+use App\Http\Controllers\Web\LocaleController;
 use App\Http\Controllers\Web\MemberStatementPdfController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+
+// English or Kiswahili, for guests too (SPEC §16).
+Route::put('locale', LocaleController::class)->middleware('throttle:30,1')->name('locale.update');
 
 // The app's pages. Officials must turn on 2FA first (SPEC §12); the settings routes stay open so they can.
 Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): void {

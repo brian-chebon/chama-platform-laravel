@@ -15,6 +15,8 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             demo: boolean;
             twoFactorRequired: boolean;
+            locale: 'en' | 'sw';
+            translations: Record<string, string>;
             groups: GroupSummaryItem[];
             currentGroup: CurrentGroup | null;
             [key: string]: unknown;

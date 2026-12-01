@@ -13,6 +13,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useTrans } from '@/hooks/use-trans';
 import { dashboard } from '@/routes';
 import { show } from '@/routes/groups';
 
@@ -21,6 +22,7 @@ import { show } from '@/routes/groups';
  */
 export function GroupSwitcher() {
     const { groups, currentGroup } = usePage().props;
+    const t = useTrans();
 
     return (
         <SidebarMenu>
@@ -33,11 +35,11 @@ export function GroupSwitcher() {
                             </div>
                             <div className="grid flex-1 text-left text-sm leading-tight">
                                 <span className="truncate font-semibold">
-                                    {currentGroup?.name ?? 'Choose a group'}
+                                    {currentGroup?.name ?? t('Choose a group')}
                                 </span>
                                 {currentGroup && (
                                     <span className="truncate text-xs text-muted-foreground capitalize">
-                                        {currentGroup.role}
+                                        {t(currentGroup.role)}
                                     </span>
                                 )}
                             </div>
@@ -48,7 +50,9 @@ export function GroupSwitcher() {
                         className="w-(--radix-dropdown-menu-trigger-width) min-w-56"
                         align="start"
                     >
-                        <DropdownMenuLabel>Your groups</DropdownMenuLabel>
+                        <DropdownMenuLabel>
+                            {t('Your groups')}
+                        </DropdownMenuLabel>
                         {groups.map((group) => (
                             <DropdownMenuItem key={group.id} asChild>
                                 <Link href={show(group.id)} prefetch>
@@ -66,8 +70,8 @@ export function GroupSwitcher() {
                             <Link href={dashboard()}>
                                 <Plus className="size-4" />
                                 {groups.length === 0
-                                    ? 'Start a group'
-                                    : 'All groups'}
+                                    ? t('Start a group')
+                                    : t('All groups')}
                             </Link>
                         </DropdownMenuItem>
                     </DropdownMenuContent>

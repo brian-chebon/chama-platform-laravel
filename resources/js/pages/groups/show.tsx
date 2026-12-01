@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
@@ -8,7 +9,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { useTrans } from '@/hooks/use-trans';
 import { moneyTone } from '@/lib/money';
 import { pdf } from '@/routes/groups/members/statement';
 import type { Group, Money, Standing } from '@/types';
@@ -63,6 +64,8 @@ export default function GroupHome({
     my_contributions,
     totals,
 }: Props) {
+    const t = useTrans();
+
     return (
         <>
             <Head title={group.name} />
@@ -70,12 +73,12 @@ export default function GroupHome({
                 <div className="flex flex-wrap items-start justify-between gap-2">
                     <Heading
                         title={group.name}
-                        description={`Member ${membership.member_no}`}
+                        description={t('Member :member_no', {
+                            member_no: membership.member_no,
+                        })}
                     />
                     <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="capitalize">
-                            {membership.role}
-                        </Badge>
+                        <Badge variant="secondary">{t(membership.role)}</Badge>
                         <Button asChild size="sm" variant="outline">
                             {/* A file download, so a plain link rather than an Inertia visit. */}
                             <a
@@ -87,21 +90,21 @@ export default function GroupHome({
                                 }
                                 data-test="download-statement"
                             >
-                                My statement (PDF)
+                                {t('My statement (PDF)')}
                             </a>
                         </Button>
                     </div>
                 </div>
 
                 <section
-                    aria-label="My balances"
+                    aria-label={t('My balances')}
                     className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
                 >
                     {Object.entries(my_balances).map(([key, value]) => (
                         <Card key={key}>
                             <CardHeader>
                                 <CardDescription>
-                                    {balanceLabels[key] ?? key}
+                                    {t(balanceLabels[key] ?? key)}
                                 </CardDescription>
                                 <CardTitle className="text-2xl">
                                     <Amount value={value} />
@@ -113,32 +116,35 @@ export default function GroupHome({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>My contributions</CardTitle>
+                        <CardTitle>{t('My contributions')}</CardTitle>
                         <CardDescription>
-                            Expected so far against what you have paid, per
-                            schedule.
+                            {t(
+                                'Expected so far against what you have paid, per schedule.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         {my_contributions.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                This group has no contribution schedule yet.
+                                {t(
+                                    'This group has no contribution schedule yet.',
+                                )}
                             </p>
                         ) : (
                             <table className="w-full text-sm">
                                 <thead className="text-left text-muted-foreground">
                                     <tr>
                                         <th className="py-2 font-medium">
-                                            Schedule
+                                            {t('Schedule')}
                                         </th>
                                         <th className="py-2 text-right font-medium">
-                                            Expected
+                                            {t('Expected')}
                                         </th>
                                         <th className="py-2 text-right font-medium">
-                                            Paid
+                                            {t('Paid')}
                                         </th>
                                         <th className="py-2 text-right font-medium">
-                                            Arrears
+                                            {t('Arrears')}
                                         </th>
                                     </tr>
                                 </thead>
@@ -164,12 +170,14 @@ export default function GroupHome({
                                                     </span>
                                                 ) : row.advance.minor > 0 ? (
                                                     <span>
-                                                        {row.advance.formatted}{' '}
-                                                        ahead
+                                                        {t(':amount ahead', {
+                                                            amount: row.advance
+                                                                .formatted,
+                                                        })}
                                                     </span>
                                                 ) : (
                                                     <span className="text-muted-foreground">
-                                                        Up to date
+                                                        {t('Up to date')}
                                                     </span>
                                                 )}
                                             </td>
@@ -183,14 +191,14 @@ export default function GroupHome({
 
                 {totals && (
                     <section
-                        aria-label="Group totals"
+                        aria-label={t('Group totals')}
                         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
                     >
                         {Object.entries(totals).map(([key, value]) => (
                             <Card key={key}>
                                 <CardHeader>
                                     <CardDescription>
-                                        {totalLabels[key] ?? key}
+                                        {t(totalLabels[key] ?? key)}
                                     </CardDescription>
                                     <CardTitle className="text-xl">
                                         <Amount value={value} />

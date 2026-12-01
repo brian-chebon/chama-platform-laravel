@@ -50,7 +50,10 @@ final class MemberController extends Controller
             throw ValidationException::withMessages(['phone' => $e->getMessage()]);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Invited {$member->user->name} as member {$member->member_no}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Invited :name as member :member_no.', [
+            'name' => $member->user->name,
+            'member_no' => $member->member_no,
+        ])]);
 
         return back();
     }

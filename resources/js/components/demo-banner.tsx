@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { useTrans } from '@/hooks/use-trans';
 import { cn } from '@/lib/utils';
 
 /**
@@ -6,6 +7,7 @@ import { cn } from '@/lib/utils';
  */
 export function DemoBanner({ className }: { className?: string }) {
     const { demo } = usePage().props;
+    const t = useTrans();
 
     if (!demo) {
         return null;
@@ -19,8 +21,9 @@ export function DemoBanner({ className }: { className?: string }) {
                 className,
             )}
         >
-            This is a demo. Every group, person and amount here is made up, and
-            the data starts again every night at 03:00 EAT.
+            {t(
+                'This is a demo. Every group, person and amount here is made up, and the data starts again every night at 03:00 EAT.',
+            )}
         </p>
     );
 }
