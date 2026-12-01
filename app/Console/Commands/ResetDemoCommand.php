@@ -10,6 +10,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Console\ConfirmableTrait;
+use Illuminate\Database\Console\Migrations\FreshCommand;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
@@ -37,8 +38,25 @@ final class ResetDemoCommand extends Command
 
         $started = hrtime(true);
 
-        $this->call('migrate:fresh', ['--force' => true]);
-        $this->call('db:seed', ['--class' => DemoSeeder::class, '--force' => true]);
+        // AppServiceProvider prohibits migrate:fresh in production, and the demo server runs in production. Demo mode
+        // is the one case where wiping is the point, so lift the ban for this call only.
+        FreshCommand::prohibit(false);
+
+        try {
+            $wiped = $this->call('migrate:fresh', ['--force' => true]);
+        } finally {
+            FreshCommand::prohibit($this->laravel->isProduction());
+        }
+
+        if ($wiped !== self::SUCCESS) {
+            $this->components->error('migrate:fresh failed, so the demo data was not seeded.');
+
+            return self::FAILURE;
+        }
+
+        if ($this->call('db:seed', ['--class' => DemoSeeder::class, '--force' => true]) !== self::SUCCESS) {
+            return self::FAILURE;
+        }
 
         $this->components->info(sprintf('Demo data ready in %.1f s.', (hrtime(true) - $started) / 1e9));
 
