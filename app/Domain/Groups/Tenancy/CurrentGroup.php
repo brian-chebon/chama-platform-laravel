@@ -46,6 +46,14 @@ final class CurrentGroup
         return $this->group instanceof Group;
     }
 
+    /**
+     * True on a member request: a group route where the middleware found the person's active membership.
+     */
+    public function hasMembership(): bool
+    {
+        return $this->membership instanceof Membership;
+    }
+
     public function get(): Group
     {
         return $this->group ?? throw new MissingCurrentGroup('No current group is set.');

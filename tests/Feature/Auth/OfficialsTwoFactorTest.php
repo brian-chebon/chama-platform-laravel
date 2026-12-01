@@ -38,21 +38,26 @@ it('keeps the settings pages open, so there is no redirect loop', function (): v
         ->assertOk();
 });
 
+// A member with an active group is sent on to it, so "let in" means that redirect rather than security settings.
+
 it('lets an official with 2FA in', function (): void {
     $user = User::factory()->withTwoFactor()->create();
-    Membership::factory()->for($user)->role(MembershipRole::Chairperson)->create();
+    $membership = Membership::factory()->for($user)->role(MembershipRole::Chairperson)->create();
 
     $this->actingAs($user)
         ->get(route('dashboard'))
-        ->assertOk()
+        ->assertRedirect(route('groups.show', $membership->group_id));
+
+    $this->actingAs($user)
+        ->get(route('profile.edit'))
         ->assertInertia(fn (Assert $page): Assert => $page->where('twoFactorRequired', false));
 });
 
 it('does not ask ordinary members for 2FA', function (): void {
     $user = User::factory()->create();
-    Membership::factory()->for($user)->create();
+    $membership = Membership::factory()->for($user)->create();
 
-    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+    $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('groups.show', $membership->group_id));
 });
 
 it('only counts roles in groups the person is active in', function (MembershipStatus $status): void {
@@ -71,9 +76,9 @@ it('answers JSON requests with 403 instead of a redirect', function (): void {
 it('exempts the demo treasurer, whose 2FA is locked off', function (): void {
     config()->set('demo.enabled', true);
     $user = User::factory()->create(['email' => 'demo.treasurer@example.com']);
-    Membership::factory()->for($user)->role(MembershipRole::Treasurer)->create();
+    $membership = Membership::factory()->for($user)->role(MembershipRole::Treasurer)->create();
 
-    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+    $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('groups.show', $membership->group_id));
 });
 
 it('does not exempt the same address outside demo mode', function (): void {

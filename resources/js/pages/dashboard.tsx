@@ -1,26 +1,95 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { Form, Head } from '@inertiajs/react';
+import GroupController from '@/actions/App/Http/Controllers/Web/GroupController';
+import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { dashboard } from '@/routes';
 
-export default function Dashboard() {
+type Props = {
+    groupTypes: string[];
+};
+
+const typeLabels: Record<string, string> = {
+    chama: 'Chama (savings or investment group)',
+    welfare: 'Welfare group',
+    sacco: 'Small SACCO',
+};
+
+/**
+ * Shown only to people who aren't active in any group yet; everyone else is sent to their first group.
+ */
+export default function Dashboard({ groupTypes }: Props) {
     return (
         <>
-            <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
+            <Head title="Start a group" />
+            <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-4">
+                <Heading
+                    title="You're not in a group yet"
+                    description="If your group already uses this app, ask an official to invite your phone number. Or start a new group: you become its chairperson."
+                />
+
+                <Form
+                    {...GroupController.store.form()}
+                    className="space-y-6 rounded-xl border p-6"
+                >
+                    {({ processing, errors }) => (
+                        <>
+                            <div className="grid gap-2">
+                                <Label htmlFor="name">Group name</Label>
+                                <Input
+                                    id="name"
+                                    name="name"
+                                    required
+                                    minLength={3}
+                                    maxLength={100}
+                                    placeholder="Umoja Women Group"
+                                />
+                                <InputError message={errors.name} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="type">Kind of group</Label>
+                                <select
+                                    id="type"
+                                    name="type"
+                                    defaultValue="chama"
+                                    className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
+                                >
+                                    {groupTypes.map((type) => (
+                                        <option key={type} value={type}>
+                                            {typeLabels[type] ?? type}
+                                        </option>
+                                    ))}
+                                </select>
+                                <InputError message={errors.type} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="locale">
+                                    Language for texts
+                                </Label>
+                                <select
+                                    id="locale"
+                                    name="locale"
+                                    defaultValue="en"
+                                    className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
+                                >
+                                    <option value="en">English</option>
+                                    <option value="sw">Kiswahili</option>
+                                </select>
+                            </div>
+
+                            <Button
+                                disabled={processing}
+                                data-test="create-group-button"
+                            >
+                                Start the group
+                            </Button>
+                        </>
+                    )}
+                </Form>
             </div>
         </>
     );

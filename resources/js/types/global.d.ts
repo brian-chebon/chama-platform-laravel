@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { CurrentGroup, GroupSummaryItem } from '@/types/groups';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -14,6 +15,8 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             demo: boolean;
             twoFactorRequired: boolean;
+            groups: GroupSummaryItem[];
+            currentGroup: CurrentGroup | null;
             [key: string]: unknown;
         };
     }

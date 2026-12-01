@@ -1,0 +1,208 @@
+import { Head } from '@inertiajs/react';
+import Heading from '@/components/heading';
+import { Badge } from '@/components/ui/badge';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { moneyTone } from '@/lib/money';
+import { pdf } from '@/routes/groups/members/statement';
+import type { Group, Money, Standing } from '@/types';
+
+type Props = {
+    group: Group;
+    membership: {
+        id: string;
+        member_no: string;
+        role: string;
+        joined_at: string | null;
+    };
+    my_balances: Record<
+        'savings' | 'loans' | 'fines' | 'merry_go_round',
+        Money
+    >;
+    my_contributions: (Standing & {
+        schedule: { id: string; name: string };
+    })[];
+    totals: Record<string, Money | number> | null;
+};
+
+const balanceLabels: Record<string, string> = {
+    savings: 'My savings',
+    loans: 'Loan balance',
+    fines: 'Fines owed',
+    merry_go_round: 'Merry-go-round',
+};
+
+const totalLabels: Record<string, string> = {
+    active_members: 'Active members',
+    cash_at_hand: 'Cash with the treasurer',
+    mpesa: 'M-Pesa paybill',
+    savings: 'Members’ savings',
+    loans_outstanding: 'Loans outstanding',
+    welfare_fund: 'Welfare fund',
+    unallocated_receipts: 'Unallocated receipts',
+};
+
+function Amount({ value }: { value: Money | number }) {
+    if (typeof value === 'number') {
+        return <span>{value}</span>;
+    }
+
+    return <span className={moneyTone(value)}>{value.formatted}</span>;
+}
+
+export default function GroupHome({
+    group,
+    membership,
+    my_balances,
+    my_contributions,
+    totals,
+}: Props) {
+    return (
+        <>
+            <Head title={group.name} />
+            <div className="flex flex-1 flex-col gap-6 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                    <Heading
+                        title={group.name}
+                        description={`Member ${membership.member_no}`}
+                    />
+                    <div className="flex items-center gap-2">
+                        <Badge variant="secondary" className="capitalize">
+                            {membership.role}
+                        </Badge>
+                        <Button asChild size="sm" variant="outline">
+                            {/* A file download, so a plain link rather than an Inertia visit. */}
+                            <a
+                                href={
+                                    pdf({
+                                        group: group.id,
+                                        member: membership.id,
+                                    }).url
+                                }
+                                data-test="download-statement"
+                            >
+                                My statement (PDF)
+                            </a>
+                        </Button>
+                    </div>
+                </div>
+
+                <section
+                    aria-label="My balances"
+                    className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                >
+                    {Object.entries(my_balances).map(([key, value]) => (
+                        <Card key={key}>
+                            <CardHeader>
+                                <CardDescription>
+                                    {balanceLabels[key] ?? key}
+                                </CardDescription>
+                                <CardTitle className="text-2xl">
+                                    <Amount value={value} />
+                                </CardTitle>
+                            </CardHeader>
+                        </Card>
+                    ))}
+                </section>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>My contributions</CardTitle>
+                        <CardDescription>
+                            Expected so far against what you have paid, per
+                            schedule.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {my_contributions.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">
+                                This group has no contribution schedule yet.
+                            </p>
+                        ) : (
+                            <table className="w-full text-sm">
+                                <thead className="text-left text-muted-foreground">
+                                    <tr>
+                                        <th className="py-2 font-medium">
+                                            Schedule
+                                        </th>
+                                        <th className="py-2 text-right font-medium">
+                                            Expected
+                                        </th>
+                                        <th className="py-2 text-right font-medium">
+                                            Paid
+                                        </th>
+                                        <th className="py-2 text-right font-medium">
+                                            Arrears
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {my_contributions.map((row) => (
+                                        <tr
+                                            key={row.schedule.id}
+                                            className="border-t"
+                                        >
+                                            <td className="py-2">
+                                                {row.schedule.name}
+                                            </td>
+                                            <td className="py-2 text-right">
+                                                {row.expected.formatted}
+                                            </td>
+                                            <td className="py-2 text-right">
+                                                {row.paid.formatted}
+                                            </td>
+                                            <td className="py-2 text-right">
+                                                {row.arrears.minor > 0 ? (
+                                                    <span className="text-destructive">
+                                                        {row.arrears.formatted}
+                                                    </span>
+                                                ) : row.advance.minor > 0 ? (
+                                                    <span>
+                                                        {row.advance.formatted}{' '}
+                                                        ahead
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-muted-foreground">
+                                                        Up to date
+                                                    </span>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </CardContent>
+                </Card>
+
+                {totals && (
+                    <section
+                        aria-label="Group totals"
+                        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                    >
+                        {Object.entries(totals).map(([key, value]) => (
+                            <Card key={key}>
+                                <CardHeader>
+                                    <CardDescription>
+                                        {totalLabels[key] ?? key}
+                                    </CardDescription>
+                                    <CardTitle className="text-xl">
+                                        <Amount value={value} />
+                                    </CardTitle>
+                                </CardHeader>
+                            </Card>
+                        ))}
+                    </section>
+                )}
+            </div>
+        </>
+    );
+}
+
+GroupHome.layout = { groupSection: 'home' };

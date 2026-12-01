@@ -366,6 +366,17 @@ Anything that needs two officials (loans, payouts, waivers, allocations) is onli
   - Merry-go-round, documents, reports.
   - Settings: group, M-Pesa, fine rules, loan products.
   - Billing, and Profile/2FA/devices.
+- **Built so far (Phase 1):**
+  - `/dashboard` sends a member to their first group; someone with no group gets a form to start one (they become
+    its chairperson).
+  - Group pages sit under `/groups/{group}` behind the same `group` middleware as the API, plus `officials.2fa`. The
+    sidebar has a group switcher (shared props `groups` and `currentGroup`) and Home, Members and Contributions.
+  - Home shows the same numbers as `GET groups/{g}` (both use `GroupSummary`); officials also see the group totals.
+    Home links to the member's own PDF statement; Members links to each statement the viewer may read.
+  - Members lists everyone with the phone rule of the API, and officials get an invite form (phone only).
+  - Contributions shows expected, paid and arrears per member for a schedule, and the latest payments. Ordinary
+    members see only their own row. The treasurer's "record cash" form carries an idempotency key made when the page
+    renders, so a double submit records the payment once.
 - **Standards:**
   - WCAG 2.2 AA, responsive, EN/SW switch.
   - Skeleton loaders and empty/error states.

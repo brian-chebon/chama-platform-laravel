@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Demo\DemoMode;
+use App\Domain\Groups\Enums\MembershipStatus;
+use App\Domain\Groups\Models\Membership;
+use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Identity\TwoFactorRequirement;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -49,9 +52,48 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             // The public demo shows a banner on every page (SPEC §25).
             'demo' => resolve(DemoMode::class)->enabled(),
+            // The group switcher: every group the person is active in, and the one this page belongs to.
+            'groups' => fn (): array => $this->groups($request),
+            'currentGroup' => $this->currentGroup(...),
             // An official without 2FA is sent to the security page, which explains why (SPEC §12).
             'twoFactorRequired' => fn (): bool => resolve(TwoFactorRequirement::class)
                 ->isUnmetBy($request->user() instanceof User ? $request->user() : null),
         ];
+    }
+
+    /**
+     * @return list<array{id: string, name: string, role: string}>
+     */
+    private function groups(Request $request): array
+    {
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            return [];
+        }
+
+        return array_values($user->memberships()->with('group')->where('status', MembershipStatus::Active)->oldest()->get()
+            ->map(fn (Membership $membership): array => [
+                'id' => $membership->group_id,
+                'name' => $membership->group->name,
+                'role' => $membership->role->value,
+            ])->all());
+    }
+
+    /**
+     * @return array{id: string, name: string, role: string, is_official: bool}|null
+     */
+    private function currentGroup(): ?array
+    {
+        $current = resolve(CurrentGroup::class);
+
+        if (! $current->has() || ! $current->hasMembership()) {
+            return null;
+        }
+
+        $group = $current->get();
+        $membership = $current->membership();
+
+        return ['id' => $group->id, 'name' => $group->name, 'role' => $membership->role->value, 'is_official' => $membership->isOfficial()];
     }
 }

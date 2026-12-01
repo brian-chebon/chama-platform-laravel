@@ -1,6 +1,7 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { BookOpen, HandCoins, House, LayoutGrid, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
+import { GroupSwitcher } from '@/components/group-switcher';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,30 +15,34 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { show } from '@/routes/groups';
+import { index as contributions } from '@/routes/groups/contributions';
+import { index as members } from '@/routes/groups/members';
 import type { NavItem } from '@/types';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
+        title: 'API docs',
+        href: '/docs',
         icon: BookOpen,
     },
 ];
 
 export function AppSidebar() {
+    const { currentGroup } = usePage().props;
+
+    const mainNavItems: NavItem[] = currentGroup
+        ? [
+              { title: 'Home', href: show(currentGroup.id), icon: House },
+              { title: 'Members', href: members(currentGroup.id), icon: Users },
+              {
+                  title: 'Contributions',
+                  href: contributions(currentGroup.id),
+                  icon: HandCoins,
+              },
+          ]
+        : [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -50,6 +55,7 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <GroupSwitcher />
             </SidebarHeader>
 
             <SidebarContent>

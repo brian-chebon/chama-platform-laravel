@@ -75,6 +75,9 @@ Section references (§) point to `docs/SPEC.md`.
 - [ ] Inertia React (§16):
   - app layout, dashboard v1, members and the contributions grid;
   - the EN/SW switch.
+  - [x] 2026-12-02: group switcher and group pages (home, members with invite, contributions with "record cash"),
+    and starting a group. The grid shows each member's standing per schedule, not yet a members × periods matrix.
+  - [ ] EN/SW switch.
 - [x] `DemoSeeder` and `demo:reset`, with read-only demo users (§25).
   - 2026-12-01: ADR 0007. The demo is its own deployment (`DEMO_MODE=true`). `demo:reset` runs `migrate:fresh` and
     seeds four groups with 24 months of contributions through the domain actions, nightly at 03:00 EAT. The two demo

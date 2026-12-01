@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Contributions\Console\GeneratePeriodsCommand;
+use App\Domain\Contributions\Models\Contribution;
+use App\Domain\Contributions\Policies\ContributionPolicy;
 use App\Domain\Groups\Http\Middleware\ResolveCurrentGroup;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Policies\MembershipPolicy;
@@ -51,6 +53,7 @@ class DomainServiceProvider extends ServiceProvider
         Route::model('member', Membership::class);
 
         Gate::policy(Membership::class, MembershipPolicy::class);
+        Gate::policy(Contribution::class, ContributionPolicy::class);
 
         // A member's name and phone live on the user, so a change there is a change to every one of their memberships.
         User::updated(function (User $user): void {
