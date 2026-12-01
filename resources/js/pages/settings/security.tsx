@@ -11,6 +11,7 @@ import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys'
 import ManagePasskeys from '@/components/manage-passkeys';
 import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
 import ManageTwoFactor from '@/components/manage-two-factor';
+import { TwoFactorRequiredNotice } from '@/components/two-factor-required-notice';
 
 // oxfmt-ignore
 type Props = {
@@ -123,6 +124,8 @@ export default function Security(props: Props) {
                     )}
                 </Form>
             </div>
+
+            <TwoFactorRequiredNotice />
 
             <ManageTwoFactor
                 canManageTwoFactor={props.canManageTwoFactor}

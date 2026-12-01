@@ -7,6 +7,7 @@ use App\Http\Api\ProblemDetails;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ProtectDemoLogins;
+use App\Http\Middleware\RequireTwoFactorForOfficials;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -28,6 +29,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Set the current group before route-model binding, so {member}, {loan} and other tenant models in the same
         // route resolve inside that group (and another group's record is a 404).
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ResolveCurrentGroup::class);
+
+        $middleware->alias([
+            'officials.2fa' => RequireTwoFactorForOfficials::class,
+        ]);
 
         $middleware->web(append: [
             HandleAppearance::class,

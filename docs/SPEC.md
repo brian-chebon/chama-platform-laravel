@@ -244,6 +244,9 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 
 - **Web:** session auth from the starter kit. TOTP 2FA is mandatory for officials (middleware); use the kit's 2FA or
   Laravel Fortify.
+  - The `officials.2fa` middleware sends anyone who is a treasurer, secretary or chairperson in a group they're active
+    in, and has no confirmed 2FA, to the security settings page (JSON requests get a 403). The settings routes don't
+    use it. The shared demo logins are exempt, because their 2FA is locked off (§25).
 - **API:**
   - Phone + OTP gives a Sanctum token per device, with abilities derived from the user's roles (`read`, `pay`,
     `treasurer`, `secretary`, `chair`).

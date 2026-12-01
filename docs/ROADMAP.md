@@ -50,7 +50,7 @@ Section references (§) point to `docs/SPEC.md`.
   tokens with abilities, and device management (§12).
   - [x] API OTP login with `log`/`array`/Africa's Talking drivers, 30-day device tokens with role abilities, logout,
     and `GET/POST/DELETE devices`.
-  - [ ] 2FA enforced for officials on the web.
+  - [x] 2FA enforced for officials on the web (`officials.2fa`), with the demo logins exempt.
 - [x] Money value object. Ledger:
   - accounts (default chart created with each group), journal entries/lines and `LedgerService::post()`;
   - the balances projection and `ledger:verify`;

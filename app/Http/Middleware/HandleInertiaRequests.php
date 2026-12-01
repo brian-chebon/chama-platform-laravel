@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Demo\DemoMode;
+use App\Domain\Identity\TwoFactorRequirement;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -47,6 +49,9 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             // The public demo shows a banner on every page (SPEC §25).
             'demo' => resolve(DemoMode::class)->enabled(),
+            // An official without 2FA is sent to the security page, which explains why (SPEC §12).
+            'twoFactorRequired' => fn (): bool => resolve(TwoFactorRequirement::class)
+                ->isUnmetBy($request->user() instanceof User ? $request->user() : null),
         ];
     }
 }

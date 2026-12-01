@@ -29,6 +29,11 @@ use Tests\Concerns\InteractsWithGroups;
 
 uses(InteractsWithGroups::class);
 
+// The test fixes the ULID sequence; put it back even when an assertion fails part-way.
+afterEach(function (): void {
+    Str::createUlidsNormally();
+});
+
 it('matches every documented example response', function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-04-10 09:00', 'Africa/Nairobi'));
 
@@ -98,8 +103,6 @@ it('matches every documented example response', function (): void {
     documentedExample('invites.accept', $this->withToken($inviteeToken)->postJson("/api/v1/invites/{$invite}/accept")->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);
-
-    Str::createUlidsNormally();
 });
 
 function documentedExample(string $name, TestResponse $response): void

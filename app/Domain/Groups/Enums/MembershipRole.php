@@ -23,6 +23,14 @@ enum MembershipRole: string
     }
 
     /**
+     * @return list<self>
+     */
+    public static function officials(): array
+    {
+        return [self::Treasurer, self::Secretary, self::Chairperson];
+    }
+
+    /**
      * Sanctum token abilities for this role (SPEC §12). Every member can read and pay.
      *
      * @return list<string>
