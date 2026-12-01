@@ -51,6 +51,8 @@ Section references (§) point to `docs/SPEC.md`.
   - the balances projection and `ledger:verify`;
   - invariant tests over generated postings (§4, §5).
 - [ ] Contribution schedules and periods. Cash contributions (web + API). Arrears. Member statement as JSON and PDF (§6).
+  - 2026-12-01: domain layer done (schedules, overrides, periods, record/void, arrears, JSON statement). Web, API
+    and PDF still to do.
 - [ ] API v1 skeleton (§13):
   - versioning, resources, problem+json errors, cursor pagination and rate limits;
   - Scribe docs generated in CI, with the OpenAPI file committed.

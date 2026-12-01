@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Contributions\Console\GeneratePeriodsCommand;
 use App\Domain\Groups\Http\Middleware\ResolveCurrentGroup;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Ledger\Console\VerifyLedgerCommand;
@@ -27,6 +28,7 @@ class DomainServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                GeneratePeriodsCommand::class,
                 VerifyLedgerCommand::class,
             ]);
         }
