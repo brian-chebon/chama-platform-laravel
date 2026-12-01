@@ -65,9 +65,13 @@ Section references (§) point to `docs/SPEC.md`.
 - [ ] `DemoSeeder` and `demo:reset`, with read-only demo users (§25).
 - [ ] Production image (multi-arch) and `deploy/docker-compose.prod.yml`. VM provisioned per §23: TLS, UFW, swap,
   unattended upgrades.
+  - 2026-12-01: the `app` (php-fpm) and `web` (nginx) images, the compose file and `deploy/scripts/deploy.sh` are
+    done (`deploy/README.md`). Provisioning the VM waits for the hosting choice.
 - [ ] `.github/workflows/deploy.yml`:
   - a tag builds and pushes the image to GHCR;
   - then SSH deploy, `migrate`, a health check, and rollback if it fails.
+  - 2026-12-01: written. `main` publishes `edge` images; the deploy job is skipped until the `DEPLOY_HOST` variable
+    is set, so it is untested against a real server.
 - [ ] README v1:
   - what it is, live demo + demo login, screenshots;
   - a Mermaid architecture diagram;
