@@ -654,7 +654,7 @@
                                 {
                                     "key": "format",
                                     "value": "json",
-                                    "description": "Only `json` for now; PDF statements come later.",
+                                    "description": "`json` (the default) or `pdf`, a printable statement in the signed-in person's language.",
                                     "disabled": false
                                 }
                             ],
@@ -686,9 +686,15 @@
                             }
                         ],
                         "body": null,
-                        "description": "Every movement on the member's savings, loans, fines and merry-go-round accounts in the period, with opening and closing balances. Members can read their own; officials can read anyone's, and anyone else gets a 403."
+                        "description": "Every movement on the member's savings, loans, fines and merry-go-round accounts in the period, with opening and closing balances. Members can read their own; officials can read anyone's, and anyone else gets a 403. With `format=pdf` the answer is a PDF file to download instead."
                     },
                     "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "<the PDF file>",
+                            "name": "With format=pdf: application\/pdf, as an attachment named statement-<member no>-<from>-<to>.pdf"
+                        },
                         {
                             "header": [],
                             "code": 200,

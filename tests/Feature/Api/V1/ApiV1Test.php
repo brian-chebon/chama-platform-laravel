@@ -245,11 +245,13 @@ describe('statements', function (): void {
             ->assertJsonPath('data.accounts.0.closing.minor', 400_000);
     });
 
-    it('only offers JSON until PDF statements exist', function (): void {
+    it('offers the statement as a PDF too', function (): void {
         Sanctum::actingAs($this->member->user);
 
-        $this->getJson(api("groups/{$this->group->id}/members/{$this->member->id}/statement?format=pdf"))
-            ->assertUnprocessable();
+        // More PDF cases live in tests/Feature/Statements/StatementPdfTest.php.
+        $this->get(api("groups/{$this->group->id}/members/{$this->member->id}/statement?format=pdf"))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
     });
 });
 

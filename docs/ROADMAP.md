@@ -58,6 +58,8 @@ Section references (§) point to `docs/SPEC.md`.
 - [ ] Contribution schedules and periods. Cash contributions (web + API). Arrears. Member statement as JSON and PDF (§6).
   - 2026-12-01: domain layer done (schedules, overrides, periods, record/void, arrears, JSON statement). Web, API
     and PDF still to do.
+  - 2026-12-01: the statement as a PDF (dompdf, in the reader's language), from the API with `format=pdf` and from
+    the web at `groups/{group}/members/{member}/statement.pdf`. Recording contributions on the web is still to do.
 - [x] API v1 skeleton (§13):
   - 2026-12-01: nested routes, problem+json, cursor pagination, the 60/min limit, and me, groups, members, statements
     and contributions.
