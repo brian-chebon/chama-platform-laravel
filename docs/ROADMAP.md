@@ -22,7 +22,8 @@ Section references (§) point to `docs/SPEC.md`.
   - Pest on a **MySQL 8.4 + PostgreSQL 16** matrix, with a Redis service.
   - Vitest, and an asset build.
   - CI badges in the README.
-- [ ] Repo files:
+  - 2026-12-01: in place except Vitest, which joins with the Tooling task. The starter kit's `tests.yml` is gone.
+- [x] Repo files:
   - LICENSE (MIT unless Brian says otherwise), a short `CONTRIBUTING.md`, and a PR template.
   - Dependabot for composer, npm and actions, plus `SECURITY.md`.
 - [ ] ADRs:

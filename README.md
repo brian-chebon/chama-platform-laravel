@@ -1,5 +1,8 @@
 # Chama Platform
 
+[![CI](https://github.com/brian-chebon/chama-platform-laravel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brian-chebon/chama-platform-laravel/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A multi-tenant platform for chamas (savings groups), welfare groups and small SACCOs in Kenya. It covers contributions,
 fines, loans and merry-go-round payouts, all recorded on a double-entry ledger, with M-Pesa collection and automatic
 reconciliation.
@@ -53,3 +56,8 @@ will be added when that repo is public.
 - [Roadmap](docs/ROADMAP.md)
 - [Setup](docs/SETUP.md)
 - [Architecture decisions](docs/adr/)
+- [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
+
+## Licence
+
+[MIT](LICENSE)
