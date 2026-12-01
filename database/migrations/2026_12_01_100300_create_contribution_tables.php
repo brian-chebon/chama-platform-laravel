@@ -12,7 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('contribution_schedules', function (Blueprint $table) {
+        Schema::create('contribution_schedules', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('group_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->index(['group_id', 'active']);
         });
 
-        Schema::create('contribution_schedule_overrides', function (Blueprint $table) {
+        Schema::create('contribution_schedule_overrides', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('group_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('schedule_id')->constrained('contribution_schedules')->cascadeOnDelete();
@@ -40,7 +40,7 @@ return new class extends Migration
             $table->index(['group_id', 'schedule_id']);
         });
 
-        Schema::create('contribution_periods', function (Blueprint $table) {
+        Schema::create('contribution_periods', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('group_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('schedule_id')->constrained('contribution_schedules')->cascadeOnDelete();
@@ -53,7 +53,7 @@ return new class extends Migration
             $table->index(['group_id', 'due_on']);
         });
 
-        Schema::create('contributions', function (Blueprint $table) {
+        Schema::create('contributions', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('group_id')->constrained()->restrictOnDelete();
             $table->foreignUlid('schedule_id')->constrained('contribution_schedules')->restrictOnDelete();

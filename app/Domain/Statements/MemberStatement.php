@@ -59,8 +59,8 @@ final class MemberStatement
                 ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
                 ->whereDate('journal_entries.effective_date', '>=', $from->toDateString())
                 ->whereDate('journal_entries.effective_date', '<=', $to->toDateString())
-                ->orderBy('journal_entries.effective_date')
-                ->orderBy('journal_entries.posted_at')
+                ->oldest('journal_entries.effective_date')
+                ->oldest('journal_entries.posted_at')
                 ->orderBy('journal_lines.id')
                 ->get([
                     'journal_lines.*',

@@ -93,6 +93,6 @@ class ContributionSchedule extends Model
             ? $this->overrides->firstWhere('member_id', $member->getKey())
             : $this->overrides()->where('member_id', $member->getKey())->first();
 
-        return $override !== null ? $override->amount_minor : $this->amount_minor;
+        return $override->amount_minor ?? $this->amount_minor;
     }
 }
