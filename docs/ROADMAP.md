@@ -13,16 +13,18 @@ Section references (§) point to `docs/SPEC.md`.
   - Do not overwrite `CLAUDE.md`, `README.md`, `.gitignore` or `docs/`. The `.gitignore` here already has Laravel's
     entries.
 - [x] Sail with mysql, pgsql, redis and mailpit. The app boots and `/up` returns 200.
-- [ ] Tooling:
+- [x] Tooling:
   - Pest (with the arch and browser plugins), Larastan (start at level 6 and raise it as code lands), Pint and Rector.
-  - ESLint, Prettier, `tsc` and Vitest.
+  - 2026-12-01: Larastan starts at level 7, the kit's setting, which already passes.
+  - Front end: the kit's Vite+ toolchain, Oxlint, Oxfmt, `tsc` and Vitest, instead of ESLint and Prettier (ADR 0005).
   - composer/npm scripts named `lint`, `types` and `test`.
-- [ ] `.github/workflows/ci.yml`:
+- [x] `.github/workflows/ci.yml`:
   - Lint and static analysis.
   - Pest on a **MySQL 8.4 + PostgreSQL 16** matrix, with a Redis service.
   - Vitest, and an asset build.
   - CI badges in the README.
-  - 2026-12-01: in place except Vitest, which joins with the Tooling task. The starter kit's `tests.yml` is gone.
+  - 2026-12-01: in place, with Rector, Vitest and the browser smoke tests added by the Tooling task. The starter kit's
+    `tests.yml` is gone.
 - [x] Repo files:
   - LICENSE (MIT unless Brian says otherwise), a short `CONTRIBUTING.md`, and a PR template.
   - Dependabot for composer, npm and actions, plus `SECURITY.md`.

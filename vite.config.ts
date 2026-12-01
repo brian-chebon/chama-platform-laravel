@@ -35,6 +35,13 @@ export default defineConfig({
             ],
         },
     },
+    // Vitest (`vp test`): component and hook tests next to the code, as *.test.ts(x).
+    test: {
+        environment: 'jsdom',
+        include: ['resources/js/**/*.test.{ts,tsx}'],
+        setupFiles: ['resources/js/test/setup.ts'],
+        restoreMocks: true,
+    },
     lint: {
         ignorePatterns: [
             'vendor/**',

@@ -6,7 +6,7 @@
 |---|---|---|
 | Docker Engine + Compose v2 | Sail (dev), production image, wp-env | `docker compose version` |
 | PHP 8.4+ and Composer 2 | Artisan/Composer outside containers (or run everything through Sail) | `php -v`, `composer -V` |
-| Node 22 LTS + npm | Vite, React, ESLint, the WordPress block build | `node -v` |
+| Node 22 LTS + npm | Vite+, React, Oxlint, the WordPress block build | `node -v` |
 | Git with commit signing | Signed commits | `git config --local --get commit.gpgsign` |
 | Python 3.12+ and `uv` (or pipx) | `services/transcriber` | `python3 --version` |
 | Terraform 1.x (or OpenTofu) and AWS CLI v2 | `infra/terraform` | `terraform -version`, `aws --version` |

@@ -27,8 +27,8 @@ reconciliation.
 ## Stack
 
 Laravel · PHP 8.4 · MySQL (CI also runs on PostgreSQL) · Redis · Laravel Horizon, Reverb, Sanctum, Pennant, Cashier ·
-Inertia + React + TypeScript + Tailwind · Filament · Pest · Larastan · Docker · GitHub Actions · AWS (Lambda, SQS, S3,
-SES) · Terraform · Python (transcription worker) · Sentry · OpenTelemetry
+Inertia + React + TypeScript + Tailwind · Filament · Pest · Larastan · Rector · Vitest · Docker · GitHub Actions · AWS
+(Lambda, SQS, S3, SES) · Terraform · Python (transcription worker) · Sentry · OpenTelemetry
 
 ### Versions at scaffold time (2026-12-01)
 

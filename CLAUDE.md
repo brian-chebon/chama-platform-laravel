@@ -46,7 +46,8 @@ installed Laravel before adding anything.
   - laravel-pdf or dompdf for statements; Laravel Excel or spatie/simple-excel for imports and exports.
 - **Quality:**
   - PHP: Pest (unit, feature, arch, browser), Larastan, Pint, Rector.
-  - Front end: ESLint, Prettier, `tsc`, Vitest + Testing Library.
+  - Front end: the starter kit's Vite+ toolchain (ADR 0005): Oxlint (ESLint-compatible rules), Oxfmt
+    (Prettier-compatible), `tsc`, and Vitest + Testing Library.
 - **Ops:**
   - Docker (Sail for dev, a multi-stage production image).
   - GitHub Actions; deploys to AWS use OIDC, never long-lived keys.
@@ -101,11 +102,15 @@ build) can't load PHPStan's native extension, and the tests need the MySQL/Postg
 
 - **Dev:** `sail up -d`, then `sail artisan migrate --seed` and `sail npm run dev`. App at http://localhost, Mailpit at
   http://localhost:8025. Stop with `sail down`.
-- **Tests (MySQL, the default):** `sail pest --parallel`.
+- **Everything CI checks:** `sail composer ci:check`.
+- **PHP:** `sail composer lint` (Pint + Rector, check only), `sail composer lint:fix`, `sail composer types` (PHPStan).
+- **Front end:** `sail npm run lint`, `sail npm run format:check` (`format` to fix), `sail npm run types`,
+  `sail npm run test` (Vitest).
+- **Tests (MySQL, the default):** `sail composer test` (Unit, Feature and Arch suites, in parallel).
 - **Tests on PostgreSQL:** `sail exec -e DB_CONNECTION=pgsql -e DB_HOST=pgsql -e DB_PORT=5432 laravel.test php vendor/bin/pest`.
+- **Browser tests:** `sail composer test:browser`. The first time, install Chromium with
+  `sail npx playwright install chromium`.
 - **Coverage:** `sail exec -e XDEBUG_MODE=coverage laravel.test php vendor/bin/pest --coverage --min=80`.
-- **Static checks:** `sail pint --test`, `sail php vendor/bin/phpstan analyse`, `sail npm run lint`, `sail npm run types`.
-  (The npm `lint`/`types` scripts arrive with the Phase 0 tooling task; until then the kit's `check` and `types:check`.)
 - **API docs:** `sail artisan scribe:generate`.
 - **Demo data:** `sail artisan demo:reset`.
 
@@ -113,8 +118,8 @@ build) can't load PHPStan's native extension, and the tests need the MySQL/Postg
 
 - **Small vertical slices:** migration, model, domain service, tests, then API/UI.
   - One feature per branch/PR (`feat/...`, `fix/...`), with Conventional Commit messages.
-- **Done means green.** Write tests with the code. A task is done only when tests, Pint, Larastan, ESLint and the type
-  checks pass locally, and CI is green.
+- **Done means green.** Write tests with the code. A task is done only when the tests, Pint, Rector, Larastan, Oxlint,
+  Oxfmt and the type checks pass locally (`sail composer ci:check`), and CI is green.
 - **Dependencies.** Prefer Laravel first-party features and well-maintained packages. Say why before adding a
   dependency.
 - **External APIs** (Daraja, Africa's Talking, Stripe, FCM, speech-to-text, Claude) sit behind interfaces.

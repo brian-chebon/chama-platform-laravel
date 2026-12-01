@@ -13,6 +13,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "brick/math": "^1.0",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.37.2",
@@ -21,6 +22,7 @@
         "laravel/wayfinder": "^0.1.14"
     },
     "require-dev": {
+        "driftingly/rector-laravel": "^2.7",
         "fakerphp/faker": "^1.24",
         "larastan/larastan": "^3.9",
         "laravel/pail": "^1.2.5",
@@ -30,8 +32,10 @@
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9.3",
         "pestphp/pest": "^5.3",
+        "pestphp/pest-plugin-browser": "^5.2",
         "pestphp/pest-plugin-drift": "^5.0",
-        "pestphp/pest-plugin-laravel": "^5.0"
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "rector/rector": "^2.9"
     },
     "autoload": {
         "psr-4": {
@@ -59,25 +63,39 @@
             "@php artisan dev"
         ],
         "lint": [
+            "pint --parallel --test",
+            "rector process --dry-run"
+        ],
+        "lint:fix": [
+            "rector process",
             "pint --parallel"
         ],
         "lint:check": [
-            "pint --parallel --test"
+            "@lint"
         ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
-            "npm run check",
-            "npm run types:check",
+            "@lint",
+            "@types",
+            "npm run lint",
+            "npm run format:check",
+            "npm run types",
+            "npm run test",
             "@test"
         ],
+        "types": [
+            "phpstan analyse --no-progress"
+        ],
         "types:check": [
-            "phpstan analyse"
+            "@types"
         ],
         "test": [
             "@php artisan config:clear --ansi",
-            "@lint:check",
-            "@types:check",
-            "@php artisan test"
+            "@php artisan test --parallel"
+        ],
+        "test:browser": [
+            "@php artisan config:clear --ansi",
+            "@php artisan test --testsuite=Browser"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
@@ -116,5 +134,13 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "scripts-descriptions": {
+        "lint": "Check PHP style (Pint) and refactorings (Rector) without changing files",
+        "lint:fix": "Apply Rector refactorings, then Pint formatting",
+        "types": "Static analysis with PHPStan/Larastan",
+        "test": "Run the Unit, Feature and Arch suites in parallel",
+        "test:browser": "Run the Pest browser suite (needs Playwright Chromium)",
+        "ci:check": "Everything CI checks, in one command"
+    }
 }
