@@ -58,11 +58,14 @@ Section references (§) point to `docs/SPEC.md`.
   - accounts (default chart created with each group), journal entries/lines and `LedgerService::post()`;
   - the balances projection and `ledger:verify`;
   - invariant tests over generated postings (§4, §5).
-- [ ] Contribution schedules and periods. Cash contributions (web + API). Arrears. Member statement as JSON and PDF (§6).
+- [x] Contribution schedules and periods. Cash contributions (web + API). Arrears. Member statement as JSON and PDF (§6).
   - 2026-12-01: domain layer done (schedules, overrides, periods, record/void, arrears, JSON statement). Web, API
     and PDF still to do.
   - 2026-12-01: the statement as a PDF (dompdf, in the reader's language), from the API with `format=pdf` and from
     the web at `groups/{group}/members/{member}/statement.pdf`. Recording contributions on the web is still to do.
+  - 2026-12-03: done. The web records cash (2026-12-02); the app records it offline through sync push
+    (`contribution.cash_recorded`, §14), which is the API's write path for cash in §13, so there is no separate
+    `POST contributions`.
 - [x] API v1 skeleton (§13):
   - 2026-12-01: nested routes, problem+json, cursor pagination, the 60/min limit, and me, groups, members, statements
     and contributions.
@@ -75,12 +78,14 @@ Section references (§) point to `docs/SPEC.md`.
   - 2026-12-02: push applies `contribution.cash_recorded` (attendance and minutes drafts answer `unsupported_type`
     until meetings exist). Pull reads a per-group change log of members, schedules and contributions; `sync:prune`
     compacts it nightly and keeps tombstones 90 days.
-- [ ] Inertia React (§16):
+- [x] Inertia React (§16):
   - app layout, dashboard v1, members and the contributions grid;
   - the EN/SW switch.
   - [x] 2026-12-02: group switcher and group pages (home, members with invite, contributions with "record cash"),
-    starting a group, and setting up contribution schedules (chairperson or treasurer). The grid shows each member's standing per schedule, not yet a members × periods matrix.
-    The members page pages by 50 with Previous/Next links; the contributions grid lists every member on one page.
+    starting a group, and setting up contribution schedules (chairperson or treasurer). The members page pages by 50
+    with Previous/Next links; the contributions grid lists every member on one page.
+  - [x] 2026-12-03: the contributions grid is members × periods (the latest 12), with payments covering the oldest
+    period first so each row adds up to the member's arrears.
   - [x] EN/SW switch for the app's own pages, the sidebar and server messages (`lang/sw.json`). The kit's sign-in and
     settings pages, and domain error messages, are still English only.
 - [x] `DemoSeeder` and `demo:reset`, with read-only demo users (§25).

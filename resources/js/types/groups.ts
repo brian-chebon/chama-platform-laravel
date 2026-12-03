@@ -57,3 +57,10 @@ export type Standing = {
     arrears: Money;
     advance: Money;
 };
+
+/** One period of one member in the contributions grid (SPEC §16): payments cover periods oldest first. */
+export type GridCell = {
+    status: 'paid' | 'part' | 'unpaid' | 'none';
+    expected: Money;
+    covered: Money;
+};

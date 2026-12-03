@@ -1,5 +1,7 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import ContributionController from '@/actions/App/Http/Controllers/Web/Groups/ContributionController';
+import { ContributionGrid } from '@/components/contribution-grid';
+import type { GridRow } from '@/components/contribution-grid';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { NewScheduleForm } from '@/components/new-schedule-form';
@@ -9,16 +11,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTrans } from '@/hooks/use-trans';
 import { index } from '@/routes/groups/contributions';
-import type { Contribution, Money, Standing } from '@/types';
-
-type Row = {
-    member: { id: string; member_no: string; name: string; status: string };
-} & Partial<Standing>;
+import type { Contribution, Money } from '@/types';
 
 type Props = {
-    schedules: { id: string; name: string; amount: Money }[];
+    schedules: { id: string; name: string; amount: Money; frequency: string }[];
     schedule: string | null;
-    rows: Row[];
+    periods: { due: string[]; earlier: number };
+    rows: GridRow[];
     recent: Contribution[];
     canRecord: boolean;
     canManageSchedules: boolean;
@@ -33,6 +32,7 @@ const selectClass =
 export default function Contributions({
     schedules,
     schedule,
+    periods,
     rows,
     recent,
     canRecord,
@@ -97,85 +97,20 @@ export default function Contributions({
                     )}
                 </div>
 
-                <div className="flex flex-col gap-6 lg:flex-row">
-                    <section
-                        className="flex-1 space-y-2"
-                        aria-label={t('Where each member stands')}
-                    >
-                        <div className="overflow-x-auto rounded-xl border">
-                            <table className="w-full text-sm">
-                                <thead className="bg-muted/50 text-left text-muted-foreground">
-                                    <tr>
-                                        <th className="px-3 py-2 font-medium">
-                                            {t('No.')}
-                                        </th>
-                                        <th className="px-3 py-2 font-medium">
-                                            {t('Member')}
-                                        </th>
-                                        <th className="px-3 py-2 text-right font-medium">
-                                            {t('Expected')}
-                                        </th>
-                                        <th className="px-3 py-2 text-right font-medium">
-                                            {t('Paid')}
-                                        </th>
-                                        <th className="px-3 py-2 text-right font-medium">
-                                            {t('Arrears')}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {rows.map((row) => (
-                                        <tr
-                                            key={row.member.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-3 py-2 tabular-nums">
-                                                {row.member.member_no}
-                                            </td>
-                                            <td className="px-3 py-2">
-                                                {row.member.name}
-                                                {row.member.status ===
-                                                    'suspended' && (
-                                                    <Badge
-                                                        variant="destructive"
-                                                        className="ml-2"
-                                                    >
-                                                        {t('Suspended')}
-                                                    </Badge>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-2 text-right tabular-nums">
-                                                {row.expected?.formatted ?? '—'}
-                                            </td>
-                                            <td className="px-3 py-2 text-right tabular-nums">
-                                                {row.paid?.formatted ?? '—'}
-                                            </td>
-                                            <td className="px-3 py-2 text-right tabular-nums">
-                                                {row.arrears &&
-                                                row.arrears.minor > 0 ? (
-                                                    <span className="text-destructive">
-                                                        {row.arrears.formatted}
-                                                    </span>
-                                                ) : row.advance &&
-                                                  row.advance.minor > 0 ? (
-                                                    <span>
-                                                        {t(':amount ahead', {
-                                                            amount: row.advance
-                                                                .formatted,
-                                                        })}
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-muted-foreground">
-                                                        {t('Up to date')}
-                                                    </span>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                {current && (
+                    <section aria-label={t('Where each member stands')}>
+                        <ContributionGrid
+                            due={periods.due}
+                            earlier={periods.earlier}
+                            frequency={current.frequency}
+                            rows={rows}
+                            showTotals={currentGroup.is_official}
+                        />
+                    </section>
+                )}
 
+                <div className="flex flex-col gap-6 lg:flex-row">
+                    <section className="min-w-0 flex-1 space-y-2">
                         <Heading variant="small" title={t('Latest payments')} />
                         {recent.length === 0 ? (
                             <p className="text-sm text-muted-foreground">

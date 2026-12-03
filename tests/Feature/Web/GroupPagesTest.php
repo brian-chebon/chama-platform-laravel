@@ -171,6 +171,32 @@ describe('contributions', function (): void {
                 ->has('recent', 0));
     });
 
+    it('lays the schedule out as members × periods, payments covering the oldest period first', function (): void {
+        $this->actingAs($this->treasurer->user)->post(route('groups.contributions.store', $this->group->id), [
+            'member_id' => $this->member->id,
+            'schedule_id' => $this->schedule->id,
+            'amount' => '1,500',
+            'received_on' => '2026-04-10',
+            'idempotency_key' => '01JE6Q4M2Z0000000000000778',
+        ])->assertSessionHasNoErrors();
+
+        $this->actingAs($this->treasurer->user)
+            ->get(route('groups.contributions.index', $this->group->id))
+            ->assertInertia(fn (Assert $page): Assert => $page
+                ->where('schedules.0.frequency', 'monthly')
+                ->where('periods.due', ['2026-01-05', '2026-02-05', '2026-03-05', '2026-04-05'])
+                ->where('periods.earlier', 0)
+                ->has('rows.1.cells', 4)
+                ->where('rows.1.cells.0.status', 'paid')
+                ->where('rows.1.cells.1.status', 'part')
+                ->where('rows.1.cells.1.covered.minor', 50_000)
+                ->where('rows.1.cells.1.expected.formatted', 'KES 1,000.00')
+                ->where('rows.1.cells.2.status', 'unpaid')
+                ->where('rows.1.paid.minor', 150_000)
+                ->where('rows.1.arrears.minor', 250_000)
+                ->where('rows.2.cells.0.status', 'unpaid'));
+    });
+
     it('records cash once, even when the form is sent twice', function (): void {
         $form = [
             'member_id' => $this->member->id,

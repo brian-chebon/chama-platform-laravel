@@ -34,7 +34,8 @@ Every name and amount in these screenshots is fictional demo data.
 - **Contributions.** Schedules, periods and arrears. The treasurer records cash on the web or offline in the app, and
   a double submit or a retried sync counts the money once.
 - **Statements.** Each member's statement as JSON or a PDF, in English or Kiswahili.
-- **Web app.** Inertia + React: group switcher, group home, members, contributions, and an English/Kiswahili switch.
+- **Web app.** Inertia + React: group switcher, group home, members, a members × periods contributions grid, and an
+  English/Kiswahili switch.
 - **REST API v1** for the app: sign-in with a code by SMS, 30-day device tokens, offline sync (push with idempotency
   keys, pull with a cursor and tombstones), and RFC 9457 errors. Docs at `/docs`, with the
   [OpenAPI file](public/docs/openapi.yaml) committed.

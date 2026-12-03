@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web\Groups;
 
 use App\Domain\Contributions\Actions\RecordContribution;
-use App\Domain\Contributions\ContributionArrears;
 use App\Domain\Contributions\Enums\Frequency;
 use App\Domain\Contributions\Enums\PaymentMethod;
 use App\Domain\Contributions\Exceptions\InvalidContribution;
-use App\Domain\Contributions\MemberArrears;
+use App\Domain\Contributions\Grid\ContributionGrid;
+use App\Domain\Contributions\Grid\GridCell;
+use App\Domain\Contributions\Grid\GridData;
+use App\Domain\Contributions\Grid\GridRow;
 use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Groups\Enums\MembershipStatus;
@@ -30,12 +32,13 @@ use Inertia\Response;
 use InvalidArgumentException;
 
 /**
- * /groups/{group}/contributions: where every member stands on a schedule, the latest payments, and the treasurer's
- * "record cash" form (SPEC §6). Ordinary members see only their own row and payments, as in the API.
+ * /groups/{group}/contributions: the members × periods grid for a schedule with each member's standing, the latest
+ * payments, and the treasurer's "record cash" form (SPEC §6, §16). Ordinary members see only their own row and
+ * payments, as in the API.
  */
 final class ContributionController extends Controller
 {
-    public function index(Request $request, CurrentGroup $currentGroup, ContributionArrears $arrears): Response
+    public function index(Request $request, CurrentGroup $currentGroup, ContributionGrid $grids): Response
     {
         $group = $currentGroup->get();
         $me = $currentGroup->membership();
@@ -49,15 +52,25 @@ final class ContributionController extends Controller
             ->orderBy('member_no')
             ->get();
 
-        $standing = $schedule === null ? [] : $arrears->forSchedule($schedule, $today, array_values($members->map(fn (Membership $m): string => $m->id)->all()));
+        $grid = $schedule === null ? null : $grids->build($schedule, $today, $members);
 
         return Inertia::render('groups/contributions', [
-            'schedules' => $schedules->map(fn (ContributionSchedule $s): array => ['id' => $s->id, 'name' => $s->name, 'amount' => $s->amount_minor])->values(),
-            'schedule' => $schedule?->id,
-            'rows' => $members->map(fn (Membership $member): array => [
-                'member' => ['id' => $member->id, 'member_no' => $member->member_no, 'name' => $member->user->name, 'status' => $member->status->value],
-                ...(($standing[$member->id] ?? null) instanceof MemberArrears ? $standing[$member->id]->toArray() : []),
+            'schedules' => $schedules->map(fn (ContributionSchedule $s): array => [
+                'id' => $s->id, 'name' => $s->name, 'amount' => $s->amount_minor, 'frequency' => $s->frequency->value,
             ])->values(),
+            'schedule' => $schedule?->id,
+            // The grid's columns: due dates, oldest first, and how many earlier periods the totals include.
+            'periods' => [
+                'due' => $grid instanceof GridData ? array_map(fn (CarbonImmutable $due): string => $due->toDateString(), $grid->dueDates) : [],
+                'earlier' => $grid->earlier ?? 0,
+            ],
+            'rows' => $grid instanceof GridData
+                ? array_map(fn (GridRow $row): array => [
+                    'member' => $this->memberRow($row->member),
+                    ...$row->standing->toArray(),
+                    'cells' => array_map(fn (GridCell $cell): array => $cell->toArray(), $row->cells),
+                ], $grid->rows)
+                : $members->map(fn (Membership $member): array => ['member' => $this->memberRow($member), 'cells' => []])->values(),
             'recent' => ContributionResource::collection(
                 Contribution::query()->with(['schedule', 'member.user'])
                     ->when($schedule !== null, fn ($q) => $q->where('schedule_id', $schedule?->id))
@@ -70,6 +83,14 @@ final class ContributionController extends Controller
             'idempotencyKey' => (string) Str::ulid(),
             'today' => $today->toDateString(),
         ]);
+    }
+
+    /**
+     * @return array{id: string, member_no: string, name: string, status: string}
+     */
+    private function memberRow(Membership $member): array
+    {
+        return ['id' => $member->id, 'member_no' => $member->member_no, 'name' => $member->user->name, 'status' => $member->status->value];
     }
 
     public function store(RecordCashRequest $request, RecordContribution $record, CurrentGroup $currentGroup): RedirectResponse
