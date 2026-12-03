@@ -146,8 +146,8 @@ Scaffolded with the Laravel installer 5.33 and the official React starter kit (v
 
 ## Companion app
 
-`chama-app-flutter` is the Android, iOS and web app for members and treasurers, with an offline meeting mode. It uses
-the API above. The link will be added when that repo is public.
+[chama-app-flutter](https://github.com/brian-chebon/chama-app-flutter) is the Android, iOS and web app for members and
+treasurers, with an offline meeting mode. It uses the API above.
 
 ## Docs
 
