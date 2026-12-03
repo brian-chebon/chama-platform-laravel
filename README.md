@@ -41,6 +41,8 @@ Every name and amount in these screenshots is fictional demo data.
   [OpenAPI file](public/docs/openapi.yaml) committed.
 - **Demo.** Four fictional groups with two years of history, rebuilt every night in demo mode
   ([ADR 0007](docs/adr/0007-demo-is-its-own-deployment.md)).
+- **Queues.** Redis queues worked by Laravel Horizon: payments, notifications, default, imports and AI, with the
+  dashboard limited to super-admins with two-factor sign-in.
 - **Delivery.** CI on MySQL and PostgreSQL. Production images (php-fpm and nginx, amd64 and arm64) published to GHCR,
   and a tag-triggered deploy with a health check and rollback ([deploy/README.md](deploy/README.md)).
 
@@ -122,11 +124,11 @@ Everything runs through Sail (`./vendor/bin/sail`, or alias it to `sail`):
 
 ## Stack
 
-**In use:** Laravel 13 · PHP 8.4 · MySQL 8.4 (CI also runs PostgreSQL) · Redis · Sanctum · Fortify (2FA, passkeys) ·
+**In use:** Laravel 13 · PHP 8.4 · MySQL 8.4 (CI also runs PostgreSQL) · Redis · Horizon · Sanctum · Fortify (2FA, passkeys) ·
 Inertia + React 19 + TypeScript + Tailwind 4 · dompdf · Scribe · Pest · Larastan · Rector · Pint · Vite+ (Oxlint,
 Oxfmt, Vitest) · Playwright · Docker · GitHub Actions
 
-**Planned:** Horizon · Reverb · Pennant · Cashier · Filament · Sentry · OpenTelemetry · AWS (Lambda, SQS, S3, SES) ·
+**Planned:** Reverb · Pennant · Cashier · Filament · Sentry · OpenTelemetry · AWS (Lambda, SQS, S3, SES) ·
 Terraform · Python
 
 ### Versions at scaffold time (2026-12-01)

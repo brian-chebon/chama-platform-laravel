@@ -27,6 +27,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string|null $phone
  * @property Carbon|null $phone_verified_at
  * @property string $locale
+ * @property bool $is_super_admin
  * @property Carbon|null $email_verified_at
  * @property string|null $password
  * @property string|null $two_factor_secret
@@ -55,6 +56,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'phone_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'is_super_admin' => 'boolean',
         ];
     }
 

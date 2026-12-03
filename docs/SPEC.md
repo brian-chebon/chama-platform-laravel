@@ -270,7 +270,12 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
   - Tokens expire after 30 days and are revoked on logout. Users can list and revoke devices.
 - **Policies and roles:** a policy per model. Each membership has one role (member, treasurer, secretary or
   chairperson) in a `role` column; the last three are officials (ADR 0006).
-- **Super-admin:** a separate flag, with Filament access gated by policy. Impersonation is audited and shows a banner.
+- **Super-admin:** a separate flag (`users.is_super_admin`), with Filament access gated by policy. Impersonation is
+  audited and shows a banner.
+  - Only `php artisan users:super-admin {email} [--revoke]` sets it: no page or endpoint can, and it isn't mass
+    assignable. The shared demo logins are refused.
+  - `/horizon` needs the flag and confirmed 2FA, in every environment. Horizon's stock check also lets anyone in when
+    `APP_ENV=local`; that bypass is removed, so a server started with the wrong environment doesn't open it.
 
 ## 13. REST API v1 (consumed by the Flutter app)
 
@@ -510,6 +515,20 @@ The plugin is for a SACCO's or group's own WordPress site. The product name is s
 
 - **Host:** one always-on Linux VM: Oracle Cloud Always Free (ARM, so images must be multi-arch) or a ~$5/month VPS.
 - **Services (docker-compose.prod.yml):** app (php-fpm), nginx, horizon, scheduler, reverb, mysql, redis.
+- **Queues (Redis, worked by Horizon):** cache, sessions and queues all use Redis.
+  - Jobs and notifications name their queue with `#[Queue(QueueName::…)]`: `payments`, `notifications`, `default`,
+    `imports` or `ai`. A test checks that every queued class names one and that every queue has exactly one supervisor.
+  - Three supervisors, by how the work behaves:
+    - `payments` has a worker of its own that is always running, so M-Pesa callbacks never wait behind texts.
+    - `general` works `notifications`, then `default`, and scales with the wait.
+    - `long` works `imports` and `ai` on the `redis-long` connection, one at a time with a 600 s timeout.
+  - Each timeout is at least 30 s under its connection's `retry_after` (90 s, or 660 s for `redis-long`), so a slow
+    job is never handed to a second worker.
+  - Redis queues dispatch after commit, so a job never reads rows that a rollback removes.
+  - `horizon:snapshot` runs every 5 minutes for the graphs. In production the `horizon` container gets 620 s to finish
+    its jobs on SIGTERM.
+  - Sign-in codes share `notifications` with every other text. When bulk reminders arrive (§11), they go on a
+    lower-priority queue, so codes never wait behind them.
 - **Host hardening:** UFW (22/80/443), fail2ban, swap, unattended upgrades, Let's Encrypt via certbot.
 - **Deploy workflow:**
   1. A tag starts the build of a multi-arch image, pushed to GHCR.

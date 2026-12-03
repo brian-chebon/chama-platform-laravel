@@ -22,3 +22,6 @@ Schedule::command('demo:reset', ['--force'])->dailyAt('03:00')->timezone('Africa
 Schedule::command('sanctum:prune-expired --hours=24')->dailyAt('04:00')->timezone('Africa/Nairobi');
 Schedule::command('model:prune')->dailyAt('04:15')->timezone('Africa/Nairobi');
 Schedule::command('sync:prune')->dailyAt('04:30')->timezone('Africa/Nairobi');
+
+// Horizon's throughput and wait-time graphs.
+Schedule::command('horizon:snapshot')->everyFiveMinutes();

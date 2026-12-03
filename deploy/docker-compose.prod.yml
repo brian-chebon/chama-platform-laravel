@@ -1,7 +1,7 @@
 # Production stack (SPEC §23), run on the VM from /opt/chama with the .env next to this file:
 #   IMAGE_TAG=v0.1.0 docker compose -f docker-compose.prod.yml up -d
 # deploy/scripts/deploy.sh does that with migrations, a health check and rollback.
-# Horizon and Reverb join in Phase 2; until then a plain queue worker runs the queues.
+# Horizon works the queues (config/horizon.php); Reverb joins later in Phase 2.
 
 name: chama
 
@@ -33,17 +33,13 @@ services:
         <<: *app
         command: ['php', 'artisan', 'schedule:work']
 
-    queue:
+    # SIGTERM makes Horizon stop taking jobs and finish the ones it has; the grace period covers the longest timeout
+    # (600 s on the imports and ai queues).
+    horizon:
         <<: *app
-        command:
-            [
-                'php',
-                'artisan',
-                'queue:work',
-                'redis',
-                '--tries=3',
-                '--max-time=3600',
-            ]
+        command: ['php', 'artisan', 'horizon']
+        stop_signal: SIGTERM
+        stop_grace_period: 620s
 
     mysql:
         image: mysql:8.4

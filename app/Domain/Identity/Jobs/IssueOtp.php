@@ -6,9 +6,11 @@ namespace App\Domain\Identity\Jobs;
 
 use App\Domain\Identity\Otp\OtpBroker;
 use App\Domain\Identity\PhoneNumber;
+use App\Domain\Shared\QueueName;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\Attributes\Tries;
 
 /**
@@ -16,6 +18,7 @@ use Illuminate\Queue\Attributes\Tries;
  * known or not, so the sign-in endpoint takes the same time either way. A retry sends a fresh code, which replaces the
  * old one. Encrypted because the payload is a phone number.
  */
+#[Queue(QueueName::Notifications)]
 #[Tries(3)]
 final class IssueOtp implements ShouldBeEncrypted, ShouldQueue
 {

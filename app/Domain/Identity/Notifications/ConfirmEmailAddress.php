@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace App\Domain\Identity\Notifications;
 
+use App\Domain\Shared\QueueName;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Asks the owner of an address to confirm it before it becomes someone's login email (SPEC §12). Sent to the new
  * address, not to the person, in the person's language. Queued and encrypted: the link is as good as a password reset
  * for someone who has no password yet.
  */
+#[Queue(QueueName::Notifications)]
 final class ConfirmEmailAddress extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;

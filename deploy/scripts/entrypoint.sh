@@ -1,5 +1,5 @@
 #!/bin/sh
-# Entrypoint for the app image (php-fpm, scheduler and queue containers all use it).
+# Entrypoint for the app image (php-fpm, scheduler and horizon containers all use it).
 # Caches config, routes, events and views from the runtime environment, then runs the container's command.
 set -eu
 

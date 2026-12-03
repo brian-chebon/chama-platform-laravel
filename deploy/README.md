@@ -5,7 +5,7 @@ Linux VM (SPEC §23).
 
 | Image | What it is |
 |---|---|
-| `ghcr.io/brian-chebon/chama-platform-laravel/app` | PHP 8.4 php-fpm on Alpine with the code. Also runs the scheduler and the queue worker. |
+| `ghcr.io/brian-chebon/chama-platform-laravel/app` | PHP 8.4 php-fpm on Alpine with the code. Also runs the scheduler and Horizon (the queue workers). |
 | `ghcr.io/brian-chebon/chama-platform-laravel/web` | nginx serving `public/` and passing PHP requests to `app:9000`. |
 
 Both are built for `linux/amd64` and `linux/arm64`, so an Oracle Ampere (ARM) VM and an x86 VPS both work.
@@ -32,6 +32,8 @@ Hosting is not chosen yet. On whichever VM it is:
    it in (`APP_KEY` from `php artisan key:generate --show`, long random database passwords).
 4. If the GHCR packages are private, log in once on the server: `docker login ghcr.io` with a token that has
    `read:packages`. Public packages need no login.
+5. After the first deploy, make the operator a super-admin so they can open `/horizon` (they also need 2FA turned on):
+   `docker compose -f docker-compose.prod.yml exec app php artisan users:super-admin you@example.com`.
 
 ## GitHub settings for the deploy job
 

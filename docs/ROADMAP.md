@@ -110,8 +110,11 @@ Section references (§) point to `docs/SPEC.md`.
 
 ## Phase 2: money
 
-- [ ] Redis + Horizon, with queues `default`, `payments`, `notifications`, `imports` and `ai`. The dashboard is gated to
+- [x] Redis + Horizon, with queues `default`, `payments`, `notifications`, `imports` and `ai`. The dashboard is gated to
   super-admins.
+  - 2026-12-03: three supervisors (`payments`, `general`, `long`); jobs name their queue with `#[Queue]`. The
+    super-admin flag is set by `users:super-admin`, and `/horizon` needs it plus 2FA in every environment. Horizon
+    replaces the queue worker in the production compose file. Cache, sessions and queues use Redis.
 - [ ] `PaymentGateway` interface and `FakeGateway`. Daraja driver (§10):
   - OAuth cache, STK Push, and the callback route (secret path, idempotent, queued);
   - STK query on timeout.

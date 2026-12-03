@@ -13,6 +13,7 @@ use App\Domain\Groups\Http\Middleware\ResolveCurrentGroup;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Policies\MembershipPolicy;
 use App\Domain\Groups\Tenancy\CurrentGroup;
+use App\Domain\Identity\Console\SuperAdminCommand;
 use App\Domain\Ledger\Console\VerifyLedgerCommand;
 use App\Domain\Messaging\Sms\AfricasTalkingSmsSender;
 use App\Domain\Messaging\Sms\ArraySmsSender;
@@ -84,6 +85,7 @@ class DomainServiceProvider extends ServiceProvider
                 GeneratePeriodsCommand::class,
                 VerifyLedgerCommand::class,
                 PruneSyncLogCommand::class,
+                SuperAdminCommand::class,
             ]);
         }
     }

@@ -66,13 +66,26 @@ return [
             'after_commit' => false,
         ],
 
+        // after_commit: a job dispatched inside a transaction waits for the commit, so it never reads rows that aren't
+        // there yet (or that a rollback removed).
         'redis' => [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => env('REDIS_QUEUE', 'default'),
             'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
             'block_for' => null,
-            'after_commit' => false,
+            'after_commit' => true,
+        ],
+
+        // The `imports` and `ai` queues (config/horizon.php): their jobs may run for minutes. retry_after must be longer
+        // than the worker's timeout, or a slow job is handed to a second worker while the first is still on it.
+        'redis-long' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'imports',
+            'retry_after' => 660,
+            'block_for' => null,
+            'after_commit' => true,
         ],
 
         'deferred' => [
