@@ -47,7 +47,8 @@ Each group carries these settings:
 - **Groups and people:**
   - `groups`
   - `users`: a global person, with phone in E.164 (unique), nullable email, locale and nullable password. Officials
-    invite by phone only; a person sets their own email, because password reset trusts it.
+    invite by phone only; a person sets their own email, because password reset trusts it. `pending_email` holds an
+    address the person asked for until they confirm it (§12).
   - `memberships`: `group_id`, `user_id`, `member_no`, status (invited|active|suspended|exited), `joined_at`.
 - **Ledger:**
   - `accounts`: a chart per group (§4).
@@ -249,6 +250,20 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
   - The `officials.2fa` middleware sends anyone who is a treasurer, secretary or chairperson in a group they're active
     in, and has no confirmed 2FA, to the security settings page (JSON requests get a 403). The settings routes don't
     use it. The shared demo logins are exempt, because their 2FA is locked off (§25).
+- **Adding or changing an email** (`PUT me/email`, §13):
+  - The address waits in `pending_email` and a signed link, valid 60 minutes, goes to it in the person's language.
+    `email` changes only when the link is used, so a typo or someone else's address never gets a password reset.
+    Asking again replaces the pending address, and older links stop working (the link carries a hash of the address).
+  - The request doesn't say whether another account uses the address, so the app can't be used to test which emails
+    are registered; the page behind the link says so instead. If two people ask for the same address, the first to
+    confirm gets it.
+  - Opening the link only shows a page; its button confirms, so a mail scanner that follows links confirms nothing.
+    No sign-in is needed, because members added by phone have no web login. Someone with no password then goes
+    straight to the password reset page with a fresh token, which is how a phone-only member gets into the web app.
+  - 5 requests an hour per person, because each one mails an address the caller chose. The mail is a queued,
+    encrypted notification: the link is as good as a password reset for someone with no password.
+  - The web profile page uses the same flow (it shows the pending address, with a button to send the link again), and
+    shares the hourly allowance with the app. Putting the current address back cancels the change.
 - **API:**
   - Phone + OTP gives a Sanctum token per device, with abilities derived from the user's roles (`read`, `pay`,
     `treasurer`, `secretary`, `chair`).
@@ -291,7 +306,7 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `POST auth/logout`, `GET me`, `GET/DELETE devices`, `POST devices` (FCM token) |
+| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `POST auth/logout`, `GET me`, `PUT me/email` (202, pending until confirmed, §12), `GET/DELETE devices`, `POST devices` (FCM token) |
 | Groups | `GET groups`, `GET groups/{g}` (home summary), `GET groups/{g}/members[/{m}]?status=`, `POST groups/{g}/members` (invite), `GET groups/{g}/members/{m}/statement?from&to&format=json\|pdf` |
 | Invites | `POST invites/{membership}/accept`, `POST invites/{membership}/decline` (pending invites are listed by `GET me`) |
 | Contributions | `GET groups/{g}/contributions?member=&schedule=&status=counted\|voided` |

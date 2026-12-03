@@ -5,6 +5,7 @@
             "name": "Neema Mfano",
             "phone": "+2547XXXXXXXX",
             "email": "neema@example.com",
+            "pending_email": null,
             "locale": "en"
         },
         "memberships": [

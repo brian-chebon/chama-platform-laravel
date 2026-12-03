@@ -90,7 +90,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\n    \"data\": {\n        \"token\": \"7|exampletokenexampletokenexampletoken0000\",\n        \"token_type\": \"Bearer\",\n        \"expires_at\": \"2026-05-10T06:00:00+00:00\",\n        \"abilities\": [\n            \"chair\",\n            \"pay\",\n            \"read\"\n        ],\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"Neema Mfano\",\n            \"phone\": \"+2547XXXXXXXX\",\n            \"email\": \"neema@example.com\",\n            \"locale\": \"en\"\n        }\n    }\n}\n",
+                            "body": "{\n    \"data\": {\n        \"token\": \"7|exampletokenexampletokenexampletoken0000\",\n        \"token_type\": \"Bearer\",\n        \"expires_at\": \"2026-05-10T06:00:00+00:00\",\n        \"abilities\": [\n            \"chair\",\n            \"pay\",\n            \"read\"\n        ],\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"Neema Mfano\",\n            \"phone\": \"+2547XXXXXXXX\",\n            \"email\": \"neema@example.com\",\n            \"pending_email\": null,\n            \"locale\": \"en\"\n        }\n    }\n}\n",
                             "name": ""
                         },
                         {
@@ -279,7 +279,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\n    \"data\": {\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"Neema Mfano\",\n            \"phone\": \"+2547XXXXXXXX\",\n            \"email\": \"neema@example.com\",\n            \"locale\": \"en\"\n        },\n        \"memberships\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000016\",\n                \"member_no\": \"0001\",\n                \"role\": \"chairperson\",\n                \"status\": \"active\",\n                \"joined_at\": \"2026-01-01\",\n                \"abilities\": [\n                    \"read\",\n                    \"pay\",\n                    \"chair\"\n                ],\n                \"group\": {\n                    \"id\": \"01je6q4m2z0000000000000001\",\n                    \"name\": \"Umoja Women Group\",\n                    \"slug\": \"umoja-women-group\",\n                    \"type\": \"chama\",\n                    \"locale\": \"en\",\n                    \"timezone\": \"Africa\/Nairobi\"\n                }\n            }\n        ]\n    }\n}\n",
+                            "body": "{\n    \"data\": {\n        \"user\": {\n            \"id\": 1,\n            \"name\": \"Neema Mfano\",\n            \"phone\": \"+2547XXXXXXXX\",\n            \"email\": \"neema@example.com\",\n            \"pending_email\": null,\n            \"locale\": \"en\"\n        },\n        \"memberships\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000016\",\n                \"member_no\": \"0001\",\n                \"role\": \"chairperson\",\n                \"status\": \"active\",\n                \"joined_at\": \"2026-01-01\",\n                \"abilities\": [\n                    \"read\",\n                    \"pay\",\n                    \"chair\"\n                ],\n                \"group\": {\n                    \"id\": \"01je6q4m2z0000000000000001\",\n                    \"name\": \"Umoja Women Group\",\n                    \"slug\": \"umoja-women-group\",\n                    \"type\": \"chama\",\n                    \"locale\": \"en\",\n                    \"timezone\": \"Africa\/Nairobi\"\n                }\n            }\n        ]\n    }\n}\n",
                             "name": ""
                         },
                         {
@@ -287,6 +287,47 @@
                             "code": 401,
                             "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Sign in to continue.\",\n    \"status\": 401,\n    \"instance\": \"\/api\/v1\/me\",\n    \"code\": \"unauthenticated\"\n}\n",
                             "name": "No token, or an expired one"
+                        }
+                    ]
+                },
+                {
+                    "name": "Add or change my email",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/me\/email",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/me\/email"
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"amani@example.com\"}"
+                        },
+                        "description": "Sends a confirmation link to the address and answers 202 with the address in `pending_email`. It becomes your `email` only when you open the link, which works for 60 minutes; asking again replaces the pending address and its link. If you have no password yet, the link then lets you choose one for the web app. Five requests an hour, shared with the web profile page; past that, 429 with Retry-After."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 202,
+                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Neema Mfano\",\n        \"phone\": \"+2547XXXXXXXX\",\n        \"email\": \"neema@example.com\",\n        \"pending_email\": \"neema.mfano@example.com\",\n        \"locale\": \"en\"\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"The request has invalid fields.\",\n    \"status\": 422,\n    \"detail\": \"That code is wrong or has expired. Ask for a new one.\",\n    \"instance\": \"\/api\/v1\/auth\/otp\/verify\",\n    \"code\": \"validation_failed\",\n    \"errors\": {\n        \"code\": [\n            \"That code is wrong or has expired. Ask for a new one.\"\n        ]\n    }\n}\n",
+                            "name": "Not an email address, or already your confirmed email (`domain_rule`)"
                         }
                     ]
                 },

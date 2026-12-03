@@ -21,6 +21,7 @@ final readonly class ProtectDemoLogins
      */
     private const array ACCOUNT_ROUTES = [
         'profile.update',
+        'profile.email.resend',
         'profile.destroy',
         'user-password.update',
         'two-factor.enable',

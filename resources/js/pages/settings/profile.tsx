@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
+import { resend } from '@/routes/profile/email';
 import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
 
@@ -72,7 +73,10 @@ export default function Profile({
                                     id="email"
                                     type="email"
                                     className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
+                                    defaultValue={
+                                        auth.user.pending_email ??
+                                        auth.user.email
+                                    }
                                     name="email"
                                     required
                                     autoComplete="username"
@@ -85,7 +89,27 @@ export default function Profile({
                                 />
                             </div>
 
+                            {auth.user.pending_email && (
+                                <p
+                                    className="-mt-4 text-sm text-muted-foreground"
+                                    data-test="pending-email"
+                                >
+                                    Open the link we sent to{' '}
+                                    {auth.user.pending_email} to start using it.
+                                    Until then, sign in with {auth.user.email}.{' '}
+                                    <Link
+                                        href={resend()}
+                                        as="button"
+                                        preserveScroll
+                                        className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                    >
+                                        Send the link again.
+                                    </Link>
+                                </p>
+                            )}
+
                             {mustVerifyEmail &&
+                                !auth.user.pending_email &&
                                 auth.user.email_verified_at === null && (
                                     <div>
                                         <p className="-mt-4 text-sm text-muted-foreground">

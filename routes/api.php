@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\Invites\DeclineInviteController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\MemberStatementController;
+use App\Http\Controllers\Api\V1\MyEmailController;
 use App\Http\Controllers\Api\V1\Sync\SyncPullController;
 use App\Http\Controllers\Api\V1\Sync\SyncPushController;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,7 @@ Route::prefix('v1/auth/otp')->name('api.v1.auth.otp.')->middleware('throttle:otp
 Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::post('auth/logout', LogoutController::class)->name('auth.logout');
     Route::get('me', MeController::class)->name('me');
+    Route::put('me/email', MyEmailController::class)->name('me.email.update');
 
     Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
     Route::post('devices', [DeviceController::class, 'store'])->name('devices.store');

@@ -1,0 +1,10 @@
+{
+    "data": {
+        "id": 1,
+        "name": "Neema Mfano",
+        "phone": "+2547XXXXXXXX",
+        "email": "neema@example.com",
+        "pending_email": "neema.mfano@example.com",
+        "locale": "en"
+    }
+}

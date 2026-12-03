@@ -85,6 +85,7 @@ it('matches every documented example response', function (): void {
     $this->withToken($verified->json('data.token'));
 
     documentedExample('me', $this->getJson('/api/v1/me')->assertOk());
+    documentedExample('me.email', $this->putJson('/api/v1/me/email', ['email' => 'neema.mfano@example.com'])->assertAccepted());
     documentedExample('devices.store', $this->postJson('/api/v1/devices', ['fcm_token' => 'fcm-registration-token', 'platform' => 'android'])->assertOk());
     documentedExample('devices.index', $this->getJson('/api/v1/devices')->assertOk());
     documentedExample('groups.index', $this->getJson('/api/v1/groups')->assertOk());

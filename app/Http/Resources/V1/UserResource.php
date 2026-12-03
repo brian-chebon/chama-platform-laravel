@@ -23,6 +23,8 @@ final class UserResource extends JsonResource
             'name' => $this->name,
             'phone' => $this->phone,
             'email' => $this->email,
+            // An address waiting for the person to open the link sent to it (PUT me/email), or null.
+            'pending_email' => $this->pending_email,
             'locale' => $this->locale,
         ];
     }

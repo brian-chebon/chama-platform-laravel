@@ -26,10 +26,21 @@ class ProfileUpdateRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
+     * The email isn't checked for uniqueness here, as in the app (PUT me/email): a new address only waits for
+     * confirmation, and the link's page tells the owner if another account has it (SPEC §12).
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
-        return $this->profileRules($this->user()->id);
+        return [
+            'name' => $this->nameRules(),
+            'email' => ['required', 'string', 'email', 'max:255'],
+        ];
+    }
+
+    public function email(): string
+    {
+        return $this->string('email')->toString();
     }
 }

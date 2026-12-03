@@ -108,6 +108,7 @@ paths:
                       name: 'Neema Mfano'
                       phone: +2547XXXXXXXX
                       email: neema@example.com
+                      pending_email: null
                       locale: en
                 properties:
                   data:
@@ -145,6 +146,10 @@ paths:
                           email:
                             type: string
                             example: neema@example.com
+                          pending_email:
+                            type: string
+                            example: null
+                            nullable: true
                           locale:
                             type: string
                             example: en
@@ -427,6 +432,7 @@ paths:
                       name: 'Neema Mfano'
                       phone: +2547XXXXXXXX
                       email: neema@example.com
+                      pending_email: null
                       locale: en
                     memberships:
                       -
@@ -465,6 +471,10 @@ paths:
                           email:
                             type: string
                             example: neema@example.com
+                          pending_email:
+                            type: string
+                            example: null
+                            nullable: true
                           locale:
                             type: string
                             example: en
@@ -565,6 +575,108 @@ paths:
                     example: unauthenticated
       tags:
         - 'You and your groups'
+  /api/v1/me/email:
+    put:
+      summary: 'Add or change my email'
+      operationId: addOrChangeMyEmail
+      description: 'Sends a confirmation link to the address and answers 202 with the address in `pending_email`. It becomes your `email` only when you open the link, which works for 60 minutes; asking again replaces the pending address and its link. If you have no password yet, the link then lets you choose one for the web app. Five requests an hour, shared with the web profile page; past that, 429 with Retry-After.'
+      parameters: []
+      responses:
+        202:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    name: 'Neema Mfano'
+                    phone: +2547XXXXXXXX
+                    email: neema@example.com
+                    pending_email: neema.mfano@example.com
+                    locale: en
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: 'Neema Mfano'
+                      phone:
+                        type: string
+                        example: +2547XXXXXXXX
+                      email:
+                        type: string
+                        example: neema@example.com
+                      pending_email:
+                        type: string
+                        example: neema.mfano@example.com
+                      locale:
+                        type: string
+                        example: en
+        422:
+          description: 'Not an email address, or already your confirmed email (`domain_rule`)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'The request has invalid fields.'
+                  status: 422
+                  detail: 'That code is wrong or has expired. Ask for a new one.'
+                  instance: /api/v1/auth/otp/verify
+                  code: validation_failed
+                  errors:
+                    code:
+                      - 'That code is wrong or has expired. Ask for a new one.'
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'The request has invalid fields.'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'That code is wrong or has expired. Ask for a new one.'
+                  instance:
+                    type: string
+                    example: /api/v1/auth/otp/verify
+                  code:
+                    type: string
+                    example: validation_failed
+                  errors:
+                    type: object
+                    properties:
+                      code:
+                        type: array
+                        example:
+                          - 'That code is wrong or has expired. Ask for a new one.'
+                        items:
+                          type: string
+      tags:
+        - 'You and your groups'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'The address to add. It becomes your email only once you open the link sent to it. Must be a valid email address. Must not be greater than 255 characters.'
+                  example: amani@example.com
+              required:
+                - email
   /api/v1/groups:
     get:
       summary: 'My groups'

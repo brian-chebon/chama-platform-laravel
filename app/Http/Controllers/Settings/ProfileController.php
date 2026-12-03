@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Settings;
 
+use App\Domain\Identity\Actions\RequestEmailChange;
+use App\Domain\Identity\Exceptions\TooManyEmailChanges;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
@@ -11,6 +13,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,18 +32,36 @@ class ProfileController extends Controller
 
     /**
      * Update the user's profile information.
+     *
+     * A new email goes through the same confirmation as in the app (SPEC §12): it waits in `pending_email` until the
+     * link sent to it is opened, so a typo can't lock the person out or receive their password resets. Putting the
+     * current address back cancels the change.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, RequestEmailChange $emails): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $email = $request->email();
+        // The form shows the pending address, so saving a new name doesn't mail it again (there's a resend button).
+        $asked = $email !== $user->email && $email !== $user->pending_email;
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $user->forceFill(['name' => $request->string('name')->toString()]);
+
+        if ($email === $user->email) {
+            $user->pending_email = null;
+        } elseif ($asked) {
+            // Refused as a whole, so a name typed in the same form isn't saved without the email.
+            try {
+                $emails->handle($user, $email);
+            } catch (TooManyEmailChanges $e) {
+                throw ValidationException::withMessages(['email' => __($e->getMessage(), ['minutes' => $e->minutes()])]);
+            }
         }
 
-        $request->user()->save();
+        $user->save();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $asked
+            ? __('Profile updated. Open the link we sent to :email to start using it.', ['email' => $email])
+            : __('Profile updated.')]);
 
         return to_route('profile.edit');
     }

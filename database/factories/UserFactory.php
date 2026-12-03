@@ -47,6 +47,19 @@ class UserFactory extends Factory
     }
 
     /**
+     * A member an official added by phone: no email and no password, so they can only use the app (SPEC §3).
+     */
+    public function phoneOnly(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'phone' => '+2547'.fake()->unique()->numerify('########'),
+            'email' => null,
+            'email_verified_at' => null,
+            'password' => null,
+        ]);
+    }
+
+    /**
      * Indicate that the model has two-factor authentication configured.
      */
     public function withTwoFactor(): static

@@ -27,6 +27,7 @@ Every name and amount in these screenshots is fictional demo data.
   that fails closed and by an architecture test ([ADR 0002](docs/adr/0002-single-database-tenancy.md)).
 - **Members and roles.** Officials invite members by phone. Roles are member, treasurer, secretary and chairperson
   ([ADR 0006](docs/adr/0006-roles-as-a-membership-column.md)). Officials must turn on two-factor sign-in to use the web app.
+  Members add their own email, which counts only once they open the link sent to it.
 - **Ledger.** Contributions post to an immutable double-entry ledger in integer cents. Mistakes are reversed, never
   edited. A nightly `ledger:verify` checks every group's books ([ADR 0003](docs/adr/0003-money-as-integer-cents.md),
   [ADR 0004](docs/adr/0004-double-entry-ledger-cash-basis.md)).
