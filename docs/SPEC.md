@@ -63,8 +63,11 @@ Each group carries these settings:
 - **Merry-go-round:** `mgr_cycles`, `mgr_slots`.
 - **Meetings and documents:** `meetings`, `attendances`, `minutes`, `resolutions`, `documents`.
 - **Payments:**
-  - `mpesa_stk_requests`: `checkout_request_id` unique, `mpesa_receipt` unique (nullable), status, raw callback, journal
-    entry.
+  - `mpesa_settings`: one per group, with the secrets encrypted.
+  - `mpesa_stk_requests`: `checkout_request_id` unique, `mpesa_receipt` unique (nullable), status, result code and
+    description, masked phone, contribution and journal entry.
+  - `mpesa_callbacks`: raw callback bodies, encrypted. These are platform data: a body finds its group only when it
+    is processed (ADR 0008).
   - `mpesa_c2b_receipts`: `trans_id` unique, `bill_ref`, hashed MSISDN, allocation.
   - `reconciliation_issues`.
 - **Approvals:** `approvals`, a polymorphic subject with maker, checker, decision and reason.
@@ -194,25 +197,55 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 
 ## 10. Payments: M-Pesa Daraja (sandbox first)
 
-- **Base URL:** `https://sandbox.safaricom.co.ke`. Verify every path and payload on developer.safaricom.co.ke (Daraja
-  3.0) before coding.
-- **Interface and drivers:** `PaymentGateway { initiateCollection(); queryStatus(); parseCallback() }`, with
-  `MpesaDarajaGateway`, `FakeGateway` (tests/demo) and optionally `PaystackGateway`.
+- **Base URL:** `https://sandbox.safaricom.co.ke`, or `https://api.safaricom.co.ke` with `MPESA_ENV=production`.
+- **What is verified (2026-12-03):**
+  - Checked against Safaricom's own SDK (github.com/safaricom/mpesa-php-sdk): the OAuth call, the STK Push and query
+    paths, their body keys, and the password formula.
+  - The developer portal's pages couldn't be read automatically. So these follow Daraja's published samples and must
+    be checked in the sandbox before going live: the response and callback shapes, field length limits, ResultCodes,
+    and the query's "still processing" answer.
+  - The code reads all of these defensively: callback items by `Name`, codes as strings or numbers, amounts as
+    numbers or strings.
+- **Interface and drivers:** `PaymentGateway { initiateCollection(); queryStatus(); parseCallback() }`, chosen by
+  `MPESA_DRIVER`:
+  - `DarajaGateway`;
+  - `FakeGateway`, for tests and the demo. With `MPESA_FAKE_COMPLETE_AFTER=5`, every prompt is paid by a fake
+    callback 5 s later, through the real inbox.
+  - optionally `PaystackGateway`.
+  - Production refuses the fake driver unless `DEMO_MODE` is on. Daraja refuses to start without a callback secret of
+    at least 32 characters.
+- **Which paybill:** the group's own `mpesa_settings` (paybill or till, shortcode, till number, passkey, and the
+  Daraja app's key and secret, all encrypted). In the sandbox only, a group without settings falls back to the
+  platform's test app from `.env`. In production a shared fallback would collect a group's money into someone else's
+  paybill, so there is none.
 - **OAuth:** `GET /oauth/v1/generate?grant_type=client_credentials` with Basic auth. Cache the token in Redis just under
   its lifetime.
 - **STK Push:** `POST /mpesa/stkpush/v1/processrequest`.
   - `Password = base64(Shortcode + Passkey + Timestamp)`, with `Timestamp` as `YYYYMMDDHHmmss` in EAT.
   - `TransactionType` is `CustomerPayBillOnline` (paybill) or `CustomerBuyGoodsOnline` (till).
-  - Phone numbers go in `2547…`/`2541…` form, with no plus sign.
-  - `AccountReference` is the member number.
+  - Phone numbers go in `2547…`/`2541…` form, with no plus sign. Prompts go to Kenyan numbers only.
+  - `AccountReference` is the member number (at most 12 characters). `TransactionDesc` is the schedule name, cut to 13.
+  - Amounts are whole shillings, KES 1 to 250,000.
+  - One open prompt per member, and 10 prompts an hour per person.
+  - For a till, `PartyB` is the till number and `BusinessShortCode` the store number.
   - Callback URL: `https://<host>/api/webhooks/mpesa/{secret}/stk`.
-- **Callback handling:**
-  - Check the secret path segment, with an optional Safaricom IP allowlist and a rate limit.
-  - Store the raw body and answer at once.
-  - A queued job then updates the request idempotently. `ResultCode 0` posts to the ledger; anything else marks the
-    request failed.
-- **Timeouts:** with no callback after 90 s, query `POST /mpesa/stkpushquery/v1/query`. Settle the final state from the
-  query.
+- **Callback handling (ADR 0008):**
+  - Check the secret path segment, with an optional Safaricom IP allowlist (`MPESA_CALLBACK_IPS`) and a rate limit.
+    A wrong secret or IP gets a plain 404.
+  - Store the raw body in `mpesa_callbacks`, encrypted, and answer `{"ResultCode": 0, "ResultDesc": "Accepted"}` at
+    once.
+  - `ProcessStkCallback` (queue `payments`) then finds the request's group by CheckoutRequestID and settles it with
+    the row locked:
+    - `ResultCode 0` records an M-Pesa contribution (Dr 1000, Cr the schedule's account) for the amount Safaricom
+      reports. If the member left or the schedule closed while the prompt was open, the money goes to 2900 instead.
+    - Anything else marks the request failed.
+    - Paid is final. A late success still turns a failed request into paid, because the money is real.
+  - Repeats are harmless: the CheckoutRequestID is the contribution's idempotency key, and the receipt is unique.
+- **Timeouts:** with no callback after 90 s (`MPESA_QUERY_AFTER`), query `POST /mpesa/stkpushquery/v1/query`.
+  - Settle the final state from the query. The query reports no receipt and no amount, so it settles at the requested
+    amount with the receipt empty, for reconciliation to fill in.
+  - While the answer is "being processed", ask again after 1, 2, 3 and 4 minutes (five queries in all). Then leave
+    the request pending for reconciliation; it is never marked failed on a guess.
 - **C2B (members paying the paybill directly):**
   - Register the validation and confirmation URLs; check the current version on the portal.
   - Validation accepts or rejects by account number. Confirmation records the receipt.
@@ -315,7 +348,7 @@ copied into the WordPress plugin and the Flutter app, and all three implementati
 | Groups | `GET groups`, `GET groups/{g}` (home summary), `GET groups/{g}/members[/{m}]?status=`, `POST groups/{g}/members` (invite), `GET groups/{g}/members/{m}/statement?from&to&format=json\|pdf` |
 | Invites | `POST invites/{membership}/accept`, `POST invites/{membership}/decline` (pending invites are listed by `GET me`) |
 | Contributions | `GET groups/{g}/contributions?member=&schedule=&status=counted\|voided` |
-| Payments | `POST groups/{g}/payments/stk` (202 + payment), `GET groups/{g}/payments/{p}` |
+| Payments | `POST groups/{g}/payments/stk {schedule_id, amount_minor, phone?}` (202 + payment, `pending`; your own contribution, to your own phone unless `phone` is given), `GET groups/{g}/payments/{p}` (members see their own, officials everyone's; 503 `payment_gateway_unavailable` when Safaricom can't be reached) |
 | Loans | `GET groups/{g}/loan-products`, `GET/POST groups/{g}/loans`, `GET groups/{g}/loans/{l}` (+ schedule), `POST groups/{g}/loans/{l}/approve\|reject\|disburse` |
 | Merry-go-round | `GET groups/{g}/merry-go-round` |
 | Meetings | `GET groups/{g}/meetings`, `POST groups/{g}/meetings/{mt}/attendance`, `POST groups/{g}/meetings/{mt}/minutes/audio` (pre-signed upload), `GET groups/{g}/meetings/{mt}/minutes` |

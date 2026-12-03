@@ -166,6 +166,19 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-payments" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="payments">
+                    <a href="#payments">Payments</a>
+                </li>
+                                    <ul id="tocify-subheader-payments" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="payments-POSTapi-v1-groups--group--payments-stk">
+                                <a href="#payments-POSTapi-v1-groups--group--payments-stk">Pay by M-Pesa</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="payments-GETapi-v1-groups--group--payments--payment-">
+                                <a href="#payments-GETapi-v1-groups--group--payments--payment-">Show a payment</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
             </div>
 
     <ul class="toc-footer" id="toc-footer">
@@ -3732,6 +3745,392 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Log entries to read, 1 to 500. Default 200. Must be between 1 and 500. Example: <code>200</code></p>
             </div>
                 </form>
+
+                <h1 id="payments">Payments</h1>
+
+    
+
+                                <h2 id="payments-POSTapi-v1-groups--group--payments-stk">Pay by M-Pesa</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, <code>pending</code>. Type your PIN on the phone, then poll the payment until it is <code>paid</code> or <code>failed</code>. One prompt at a time; 10 an hour. 503 <code>payment_gateway_unavailable</code> when Safaricom can't be reached.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--payments-stk">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/payments/stk" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"schedule_id\": \"01je6q4m2z0000000000000018\",
+    \"amount_minor\": 100000
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/payments/stk"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "schedule_id": "01je6q4m2z0000000000000018",
+    "amount_minor": 100000
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--payments-stk">
+            <blockquote>
+            <p>Example response (202):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000047&quot;,
+        &quot;method&quot;: &quot;mpesa_stk&quot;,
+        &quot;status&quot;: &quot;pending&quot;,
+        &quot;amount&quot;: {
+            &quot;minor&quot;: 100000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 1,000.00&quot;
+        },
+        &quot;paid_amount&quot;: null,
+        &quot;schedule&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,
+            &quot;name&quot;: &quot;Monthly savings&quot;
+        },
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;phone&quot;: &quot;+2547XXXXXXXX&quot;,
+        &quot;account_reference&quot;: &quot;0002&quot;,
+        &quot;mpesa_receipt&quot;: null,
+        &quot;result&quot;: null,
+        &quot;contribution_id&quot;: null,
+        &quot;requested_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;paid_at&quot;: null,
+        &quot;settled_at&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--payments-stk" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--payments-stk"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--payments-stk"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--payments-stk" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--payments-stk">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--payments-stk" data-method="POST"
+      data-path="api/v1/groups/{group}/payments/stk"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--payments-stk', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/payments/stk</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--payments-stk"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--payments-stk"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--payments-stk"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--payments-stk"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>schedule_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="schedule_id"                data-endpoint="POSTapi-v1-groups--group--payments-stk"
+               value="01je6q4m2z0000000000000018"
+               data-component="body">
+    <br>
+<p>The contribution schedule this payment is for. Must be 26 characters. Example: <code>01je6q4m2z0000000000000018</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>amount_minor</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="amount_minor"                data-endpoint="POSTapi-v1-groups--group--payments-stk"
+               value="100000"
+               data-component="body">
+    <br>
+<p>Integer cents, in whole shillings (a multiple of 100), from KES 1 to KES 250,000. Must be at least 100. Example: <code>100000</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>phone</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="phone"                data-endpoint="POSTapi-v1-groups--group--payments-stk"
+               value=""
+               data-component="body">
+    <br>
+<p>A Kenyan mobile to prompt. Defaults to your own number. Must not be greater than 32 characters.</p>
+        </div>
+        </form>
+
+                    <h2 id="payments-GETapi-v1-groups--group--payments--payment-">Show a payment</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Where an M-Pesa prompt stands: <code>pending</code>, <code>paid</code> (with the receipt and the contribution it became) or <code>failed</code> (with Safaricom's reason, such as "Request cancelled by user"). Members see their own; officials see everyone's. Anyone else gets 404.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--payments--payment-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/payments/01je6q4m2z0000000000000030" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/payments/01je6q4m2z0000000000000030"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--payments--payment-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000047&quot;,
+        &quot;method&quot;: &quot;mpesa_stk&quot;,
+        &quot;status&quot;: &quot;paid&quot;,
+        &quot;amount&quot;: {
+            &quot;minor&quot;: 100000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 1,000.00&quot;
+        },
+        &quot;paid_amount&quot;: {
+            &quot;minor&quot;: 100000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 1,000.00&quot;
+        },
+        &quot;schedule&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,
+            &quot;name&quot;: &quot;Monthly savings&quot;
+        },
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;phone&quot;: &quot;+2547XXXXXXXX&quot;,
+        &quot;account_reference&quot;: &quot;0002&quot;,
+        &quot;mpesa_receipt&quot;: &quot;TDA1B2C3D4&quot;,
+        &quot;result&quot;: {
+            &quot;code&quot;: &quot;0&quot;,
+            &quot;description&quot;: &quot;The service request is processed successfully.&quot;
+        },
+        &quot;contribution_id&quot;: &quot;01je6q4m2z0000000000000051&quot;,
+        &quot;requested_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;paid_at&quot;: &quot;2026-04-10T06:01:00+00:00&quot;,
+        &quot;settled_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--payments--payment-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--payments--payment-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--payments--payment-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--payments--payment-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--payments--payment-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--payments--payment-" data-method="GET"
+      data-path="api/v1/groups/{group}/payments/{payment}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--payments--payment-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/payments/{payment}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--payments--payment-"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--payments--payment-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--payments--payment-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--payments--payment-"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>payment</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="payment"                data-endpoint="GETapi-v1-groups--group--payments--payment-"
+               value="01je6q4m2z0000000000000030"
+               data-component="url">
+    <br>
+<p>The payment ID from Pay by M-Pesa. Example: <code>01je6q4m2z0000000000000030</code></p>
+            </div>
+                    </form>
 
             
 

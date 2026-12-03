@@ -1,0 +1,30 @@
+{
+    "data": {
+        "id": "01je6q4m2z0000000000000047",
+        "method": "mpesa_stk",
+        "status": "pending",
+        "amount": {
+            "minor": 100000,
+            "currency": "KES",
+            "formatted": "KES 1,000.00"
+        },
+        "paid_amount": null,
+        "schedule": {
+            "id": "01je6q4m2z0000000000000018",
+            "name": "Monthly savings"
+        },
+        "member": {
+            "id": "01je6q4m2z0000000000000017",
+            "member_no": "0002",
+            "name": "Baraka Mfano"
+        },
+        "phone": "+2547XXXXXXXX",
+        "account_reference": "0002",
+        "mpesa_receipt": null,
+        "result": null,
+        "contribution_id": null,
+        "requested_at": "2026-04-10T06:00:00+00:00",
+        "paid_at": null,
+        "settled_at": null
+    }
+}

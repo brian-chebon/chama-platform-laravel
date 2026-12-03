@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Payments\Exceptions;
+
+use App\Domain\Shared\DomainRuleViolation;
+use DomainException;
+
+final class PaymentRefused extends DomainException implements DomainRuleViolation
+{
+    public static function notSetUp(): self
+    {
+        return new self('This group hasn\'t set up M-Pesa payments yet.');
+    }
+
+    public static function wholeShillings(): self
+    {
+        return new self('M-Pesa takes whole shillings only.');
+    }
+
+    public static function outOfRange(int $max): self
+    {
+        return new self('M-Pesa takes between KES 1 and KES '.number_format($max).' in one payment.');
+    }
+
+    public static function notKenyan(): self
+    {
+        return new self('M-Pesa prompts go to Kenyan mobile numbers only.');
+    }
+
+    public static function inactiveMember(string $memberNo): self
+    {
+        return new self("Member {$memberNo} is not active.");
+    }
+
+    public static function inactiveSchedule(string $name): self
+    {
+        return new self("The schedule \"{$name}\" is not active.");
+    }
+
+    public static function alreadyPrompting(): self
+    {
+        return new self('A payment prompt is already on its way to your phone. Finish or cancel it first, then try again.');
+    }
+}

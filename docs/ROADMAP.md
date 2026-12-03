@@ -115,9 +115,15 @@ Section references (§) point to `docs/SPEC.md`.
   - 2026-12-03: three supervisors (`payments`, `general`, `long`); jobs name their queue with `#[Queue]`. The
     super-admin flag is set by `users:super-admin`, and `/horizon` needs it plus 2FA in every environment. Horizon
     replaces the queue worker in the production compose file. Cache, sessions and queues use Redis.
-- [ ] `PaymentGateway` interface and `FakeGateway`. Daraja driver (§10):
+- [x] `PaymentGateway` interface and `FakeGateway`. Daraja driver (§10):
   - OAuth cache, STK Push, and the callback route (secret path, idempotent, queued);
   - STK query on timeout.
+  - 2026-12-03: API `POST payments/stk` and `GET payments/{p}`. Callbacks are stored encrypted, then settled by a
+    `payments` job (ADR 0008). A paid prompt becomes an M-Pesa contribution, or goes to 2900 if the member has left.
+  - The query retries five times and then leaves the request pending for reconciliation. The demo's fake gateway pays
+    every prompt after 5 s.
+  - Still to do: a settings page for a group's own paybill, a "Pay by M-Pesa" button on the web, and a first run
+    against the real sandbox to confirm the response shapes (SPEC §10, "What is verified").
 - [ ] C2B (§10, §4):
   - register URLs, validation and confirmation;
   - the 2900 suspense account, and allocation with two approvals.

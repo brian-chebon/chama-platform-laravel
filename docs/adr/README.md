@@ -20,3 +20,4 @@ Each record is short:
 | [0005](0005-vite-plus-front-end-toolchain.md) | Front-end checks with Vite+ instead of ESLint and Prettier | accepted |
 | [0006](0006-roles-as-a-membership-column.md) | Roles as a column on memberships, not spatie/laravel-permission | accepted |
 | [0007](0007-demo-is-its-own-deployment.md) | The public demo is its own deployment, rebuilt from scratch every night | accepted |
+| [0008](0008-mpesa-callbacks-find-their-group.md) | M-Pesa callbacks are stored first and find their group afterwards | accepted |

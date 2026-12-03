@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Demo\DemoMode;
 use App\Domain\Contributions\Console\GeneratePeriodsCommand;
 use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Contributions\Models\ContributionSchedule;
@@ -19,12 +20,19 @@ use App\Domain\Messaging\Sms\AfricasTalkingSmsSender;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\LogSmsSender;
 use App\Domain\Messaging\Sms\SmsSender;
+use App\Domain\Payments\Gateway\DarajaGateway;
+use App\Domain\Payments\Gateway\FakeGateway;
+use App\Domain\Payments\Gateway\PaymentGateway;
+use App\Domain\Payments\Models\MpesaStkRequest;
+use App\Domain\Payments\Policies\MpesaStkRequestPolicy;
 use App\Domain\Sync\Console\PruneSyncLogCommand;
 use App\Domain\Sync\SyncLog;
 use App\Models\PersonalAccessToken;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
@@ -46,6 +54,7 @@ class DomainServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentGroup::class);
 
         $this->app->singleton(SmsSender::class, fn (Application $app): SmsSender => $this->smsSender($app));
+        $this->app->singleton(PaymentGateway::class, fn (Application $app): PaymentGateway => $this->paymentGateway($app));
     }
 
     public function boot(Router $router): void
@@ -54,10 +63,13 @@ class DomainServiceProvider extends ServiceProvider
 
         // {member} in a route is a membership, resolved inside the current group.
         Route::model('member', Membership::class);
+        // {payment} is an M-Pesa prompt, likewise resolved inside the current group.
+        Route::model('payment', MpesaStkRequest::class);
 
         Gate::policy(Membership::class, MembershipPolicy::class);
         Gate::policy(Contribution::class, ContributionPolicy::class);
         Gate::policy(ContributionSchedule::class, ContributionSchedulePolicy::class);
+        Gate::policy(MpesaStkRequest::class, MpesaStkRequestPolicy::class);
 
         // A member's name and phone live on the user, so a change there is a change to every one of their memberships.
         User::updated(function (User $user): void {
@@ -80,6 +92,13 @@ class DomainServiceProvider extends ServiceProvider
         RateLimiter::for('invites', fn (Request $request): Limit => Limit::perHour(30)
             ->by((string) $request->user()?->getAuthIdentifier()));
 
+        // Each prompt rings a phone: 10 an hour per person is plenty for real use and stops anyone pestering.
+        RateLimiter::for('stk', fn (Request $request): Limit => Limit::perHour(10)
+            ->by((string) $request->user()?->getAuthIdentifier()));
+
+        // Safaricom's callbacks, per IP. Generous: a busy paybill sends many, and a refused callback is lost money.
+        RateLimiter::for('mpesa-callbacks', fn (Request $request): Limit => Limit::perMinute(600)->by((string) $request->ip()));
+
         if ($this->app->runningInConsole()) {
             $this->commands([
                 GeneratePeriodsCommand::class,
@@ -88,6 +107,39 @@ class DomainServiceProvider extends ServiceProvider
                 SuperAdminCommand::class,
             ]);
         }
+    }
+
+    /**
+     * The M-Pesa driver from MPESA_DRIVER. Production refuses the fake one unless it is the public demo (DEMO_MODE),
+     * and the real one refuses to start without a proper callback secret.
+     */
+    private function paymentGateway(Application $app): PaymentGateway
+    {
+        $driver = config()->string('services.mpesa.driver');
+
+        if ($driver === 'fake') {
+            if ($app->isProduction() && ! $app->make(DemoMode::class)->enabled()) {
+                throw new RuntimeException('The fake M-Pesa driver is for development and the demo only. Set MPESA_DRIVER=daraja.');
+            }
+
+            $after = config('services.mpesa.fake_complete_after');
+
+            return new FakeGateway(is_numeric($after) ? (int) $after : null);
+        }
+
+        if ($driver !== 'daraja') {
+            throw new InvalidArgumentException("Unknown M-Pesa driver [{$driver}].");
+        }
+
+        if (strlen(config()->string('services.mpesa.callback_secret')) < 32) {
+            throw new RuntimeException('MPESA_CALLBACK_SECRET must be at least 32 random characters (openssl rand -hex 32).');
+        }
+
+        return new DarajaGateway(
+            $app->make(HttpFactory::class),
+            $app->make(CacheRepository::class),
+            config('services.mpesa.env') === 'production' ? DarajaGateway::PRODUCTION : DarajaGateway::SANDBOX,
+        );
     }
 
     /**

@@ -40,8 +40,13 @@
 - **Laravel:** `APP_*`, `DB_*`, `REDIS_*`.
 - **Drivers:** `QUEUE_CONNECTION=redis`, `CACHE_STORE=redis`, `SESSION_DRIVER=redis`, `BROADCAST_CONNECTION=reverb`.
 - **Reverb:** `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`.
-- **M-Pesa:** `MPESA_ENV` (sandbox|production), `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`,
-  `MPESA_PASSKEY`, `MPESA_CALLBACK_BASE_URL`, `MPESA_CALLBACK_SECRET`.
+- **M-Pesa:**
+  - `MPESA_DRIVER` (fake|daraja) and `MPESA_ENV` (sandbox|production).
+  - `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE` and `MPESA_PASSKEY`: the platform's sandbox test
+    app only.
+  - `MPESA_CALLBACK_BASE_URL` and `MPESA_CALLBACK_SECRET` (`openssl rand -hex 32`).
+  - `MPESA_CALLBACK_IPS` (optional allowlist), `MPESA_QUERY_AFTER` (seconds, default 90), and
+    `MPESA_FAKE_COMPLETE_AFTER` (the demo's fake payments).
 - **SMS:** `AT_USERNAME`, `AT_API_KEY`, `AT_SENDER_ID`.
 - **Stripe:** `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`.
 - **Firebase:** `FIREBASE_CREDENTIALS` (path to the service-account JSON, outside the repo).
@@ -60,7 +65,8 @@ encrypted casts.
 - **Local services:** Mailpit at `:8025`, Horizon at `/horizon`, Reverb via `sail artisan reverb:start`.
 - **M-Pesa callbacks:**
   1. Run `cloudflared tunnel --url http://localhost:80`.
-  2. Put the printed `https://….trycloudflare.com` URL in `MPESA_CALLBACK_BASE_URL`.
+  2. Put the printed `https://….trycloudflare.com` URL in `MPESA_CALLBACK_BASE_URL`, and set `MPESA_DRIVER=daraja`
+     with the sandbox app's key, secret, test shortcode and passkey.
   3. Re-register the C2B URLs.
 - **Stripe webhooks:** `stripe listen --forward-to localhost/stripe/webhook`.
 - **Flutter app on the Android emulator:** it reaches this machine at `10.0.2.2`. A real phone needs the tunnel URL.

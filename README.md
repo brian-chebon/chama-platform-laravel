@@ -6,7 +6,8 @@
 
 A multi-tenant platform for chamas (savings groups), welfare groups and small SACCOs in Kenya. It keeps a group's
 members, contributions and arrears on a double-entry ledger, and gives officials a web app and members a mobile app
-(Flutter, separate repo). M-Pesa collection, loans, fines and merry-go-round payouts come next.
+(Flutter, separate repo). Members pay by M-Pesa Express; paybill (C2B) receipts, loans, fines and merry-go-round
+payouts come next.
 
 The platform records and reconciles money; it never holds it. Each group collects into its own paybill or till.
 
@@ -41,12 +42,16 @@ Every name and amount in these screenshots is fictional demo data.
   [OpenAPI file](public/docs/openapi.yaml) committed.
 - **Demo.** Four fictional groups with two years of history, rebuilt every night in demo mode
   ([ADR 0007](docs/adr/0007-demo-is-its-own-deployment.md)).
+- **M-Pesa.** Members pay contributions by M-Pesa Express (STK Push) from the app:
+  - Safaricom's callbacks are stored, then settled by a queued job: idempotent, and posted to the ledger.
+  - A status query covers late callbacks.
+  - The demo uses a fake gateway, so no real money moves.
 - **Queues.** Redis queues worked by Laravel Horizon: payments, notifications, default, imports and AI, with the
   dashboard limited to super-admins with two-factor sign-in.
 - **Delivery.** CI on MySQL and PostgreSQL. Production images (php-fpm and nginx, amd64 and arm64) published to GHCR,
   and a tag-triggered deploy with a health check and rollback ([deploy/README.md](deploy/README.md)).
 
-**Planned** (see the roadmap): M-Pesa STK Push and paybill with nightly reconciliation, loans (the schedule calculator
+**Planned** (see the roadmap): M-Pesa paybill (C2B) receipts with nightly reconciliation, loans (the schedule calculator
 and its test vectors are done), fines, merry-go-round payouts, meetings, notifications and live updates, a back office,
 billing, AI answers with citations, a meeting-transcription worker on AWS, and a WordPress plugin.
 
@@ -79,13 +84,13 @@ flowchart LR
     subgraph vm["One VM, Docker Compose"]
         nginx["nginx<br/>(web image)"]
         php["Laravel on php-fpm<br/>(app image)"]
-        jobs["Queue worker + scheduler<br/>(app image)"]
+        jobs["Horizon + scheduler<br/>(app image)"]
     end
 
     mysql[("MySQL 8.4")]
     redis[("Redis")]
     sms["Africa's Talking<br/>SMS"]
-    mpesa["M-Pesa Daraja<br/>(planned)"]
+    mpesa["M-Pesa Daraja"]
     aws["Transcriber on AWS<br/>S3 → SQS → Lambda (planned)"]
 
     web -- "session" --> nginx
@@ -97,13 +102,14 @@ flowchart LR
     jobs --> mysql
     jobs --> redis
     jobs -- "sign-in codes, invites" --> sms
-    jobs -.-> mpesa
-    mpesa -. "callbacks" .-> nginx
+    php -- "STK Push" --> mpesa
+    jobs -- "status queries" --> mpesa
+    mpesa -- "callbacks" --> nginx
     aws -. "signed webhook" .-> nginx
 ```
 
 Dashed lines are planned. Inside the app, the code is split by domain under `app/Domain` (Groups, Ledger,
-Contributions, Loans, Statements, Identity, Messaging, Sync, and Shared for the Money type). Every posting goes through `LedgerService::post()`. The
+Contributions, Payments, Loans, Statements, Identity, Messaging, Sync, and Shared for the Money type). Every posting goes through `LedgerService::post()`. The
 [ADRs](docs/adr/) record the main decisions and why.
 
 ## Development

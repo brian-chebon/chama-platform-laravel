@@ -16,8 +16,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * - Every query is limited to the current group by GroupScope.
  * - On create, group_id is filled from the current group. Saving a row for another group while one is current throws.
  *
- * The only documented bypass is withoutGlobalScope(GroupScope::class), used by the super-admin back office and by
- * User::memberships() to list a person's groups. An arch test checks every tenant model uses this trait.
+ * The documented bypasses of withoutGlobalScope(GroupScope::class) are the super-admin back office,
+ * User::memberships() listing a person's groups, and StkRequestLocator reading which group an M-Pesa callback is for.
+ * An arch test checks every tenant model uses this trait.
  *
  * @mixin Model
  */

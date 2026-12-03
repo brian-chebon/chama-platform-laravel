@@ -14,8 +14,11 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\MemberStatementController;
 use App\Http\Controllers\Api\V1\MyEmailController;
+use App\Http\Controllers\Api\V1\Payments\PaymentController;
+use App\Http\Controllers\Api\V1\Payments\StkPushController;
 use App\Http\Controllers\Api\V1\Sync\SyncPullController;
 use App\Http\Controllers\Api\V1\Sync\SyncPushController;
+use App\Http\Controllers\Webhooks\MpesaStkCallbackController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -53,8 +56,18 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
         Route::get('members/{member}/statement', MemberStatementController::class)->name('members.statement');
         Route::get('contributions', [ContributionController::class, 'index'])->name('contributions.index');
 
+        // M-Pesa Express (SPEC §10).
+        Route::post('payments/stk', StkPushController::class)->middleware('throttle:stk')->name('payments.stk');
+        Route::get('payments/{payment}', [PaymentController::class, 'show'])->whereUlid('payment')->name('payments.show');
+
         // Offline sync for the app (SPEC §14).
         Route::post('sync/push', SyncPushController::class)->name('sync.push');
         Route::get('sync/pull', SyncPullController::class)->name('sync.pull');
     });
 });
+
+// Safaricom's callbacks (SPEC §10): no session or token, the secret path segment is the credential. Kept out of the
+// API docs (config/scribe.php).
+Route::post('webhooks/mpesa/{secret}/stk', MpesaStkCallbackController::class)
+    ->middleware('throttle:mpesa-callbacks')
+    ->name('webhooks.mpesa.stk');

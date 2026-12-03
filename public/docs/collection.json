@@ -930,6 +930,101 @@
                     ]
                 }
             ]
+        },
+        {
+            "name": "Payments",
+            "description": "",
+            "item": [
+                {
+                    "name": "Pay by M-Pesa",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/payments\/stk",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/payments\/stk",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"schedule_id\":\"01je6q4m2z0000000000000018\",\"amount_minor\":100000}"
+                        },
+                        "description": "Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, `pending`. Type your PIN on the phone, then poll the payment until it is `paid` or `failed`. One prompt at a time; 10 an hour. 503 `payment_gateway_unavailable` when Safaricom can't be reached."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 202,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000047\",\n        \"method\": \"mpesa_stk\",\n        \"status\": \"pending\",\n        \"amount\": {\n            \"minor\": 100000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 1,000.00\"\n        },\n        \"paid_amount\": null,\n        \"schedule\": {\n            \"id\": \"01je6q4m2z0000000000000018\",\n            \"name\": \"Monthly savings\"\n        },\n        \"member\": {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"phone\": \"+2547XXXXXXXX\",\n        \"account_reference\": \"0002\",\n        \"mpesa_receipt\": null,\n        \"result\": null,\n        \"contribution_id\": null,\n        \"requested_at\": \"2026-04-10T06:00:00+00:00\",\n        \"paid_at\": null,\n        \"settled_at\": null\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Show a payment",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/payments\/:payment",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/payments\/:payment",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "payment",
+                                    "key": "payment",
+                                    "value": "01je6q4m2z0000000000000030",
+                                    "description": "The payment ID from Pay by M-Pesa."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Where an M-Pesa prompt stands: `pending`, `paid` (with the receipt and the contribution it became) or `failed` (with Safaricom's reason, such as \"Request cancelled by user\"). Members see their own; officials see everyone's. Anyone else gets 404."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000047\",\n        \"method\": \"mpesa_stk\",\n        \"status\": \"paid\",\n        \"amount\": {\n            \"minor\": 100000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 1,000.00\"\n        },\n        \"paid_amount\": {\n            \"minor\": 100000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 1,000.00\"\n        },\n        \"schedule\": {\n            \"id\": \"01je6q4m2z0000000000000018\",\n            \"name\": \"Monthly savings\"\n        },\n        \"member\": {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"phone\": \"+2547XXXXXXXX\",\n        \"account_reference\": \"0002\",\n        \"mpesa_receipt\": \"TDA1B2C3D4\",\n        \"result\": {\n            \"code\": \"0\",\n            \"description\": \"The service request is processed successfully.\"\n        },\n        \"contribution_id\": \"01je6q4m2z0000000000000051\",\n        \"requested_at\": \"2026-04-10T06:00:00+00:00\",\n        \"paid_at\": \"2026-04-10T06:01:00+00:00\",\n        \"settled_at\": \"2026-04-10T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
         }
     ],
     "auth": {

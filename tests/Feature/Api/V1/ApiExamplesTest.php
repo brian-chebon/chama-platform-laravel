@@ -14,9 +14,13 @@ use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\SmsSender;
+use App\Domain\Payments\Gateway\FakeGateway;
+use App\Domain\Payments\Gateway\PaymentGateway;
+use App\Domain\Payments\Jobs\QueryStkStatus;
 use App\Domain\Shared\Money;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\Uid\Ulid;
@@ -126,6 +130,20 @@ it('matches every documented example response', function (): void {
         ],
     ]])->assertOk());
     documentedExample('sync.pull', $this->getJson("/api/v1/groups/{$group->id}/sync/pull?cursor={$cursor}")->assertOk());
+
+    // Paying by M-Pesa, as the member. The fake gateway stands in for Safaricom, whose callback is then posted to the
+    // webhook as Safaricom would. The 90-second status query is held back so the callback settles the payment.
+    Bus::fake([QueryStkStatus::class]);
+    $this->app['auth']->forgetGuards();
+    $this->withToken($member->user->createToken('Pixel 7')->plainTextToken);
+    $stk = $this->postJson("/api/v1/groups/{$group->id}/payments/stk", ['schedule_id' => $schedule, 'amount_minor' => 100_000])->assertAccepted();
+    documentedExample('payments.stk', $stk);
+    $checkout = resolve(PaymentGateway::class);
+    assert($checkout instanceof FakeGateway);
+    $this->postJson('/api/webhooks/mpesa/'.config()->string('services.mpesa.callback_secret').'/stk', FakeGateway::paidCallback(
+        (string) $checkout->lastCheckoutRequestId(), Money::parse('1000'), 'TDA1B2C3D4', CarbonImmutable::now()->addMinute(),
+    ))->assertOk();
+    documentedExample('payments.show', $this->getJson("/api/v1/groups/{$group->id}/payments/{$stk->json('data.id')}")->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);
 });

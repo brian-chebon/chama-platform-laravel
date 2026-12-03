@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Payments;
+
+use App\Domain\Groups\Tenancy\CurrentGroup;
+use App\Domain\Identity\PhoneNumber;
+use App\Domain\Payments\Actions\RequestStkPush;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\StkPushRequest;
+use App\Http\Resources\V1\PaymentResource;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
+use Knuckles\Scribe\Attributes\Endpoint;
+use Knuckles\Scribe\Attributes\Group;
+use Knuckles\Scribe\Attributes\ResponseFromFile;
+
+#[Group('Payments')]
+final class StkPushController extends Controller
+{
+    #[Endpoint('Pay by M-Pesa', 'Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, `pending`. Type your PIN on the phone, then poll the payment until it is `paid` or `failed`. One prompt at a time; 10 an hour. 503 `payment_gateway_unavailable` when Safaricom can\'t be reached.')]
+    #[ResponseFromFile('docs/api/responses/payments.stk.json', 202)]
+    public function __invoke(StkPushRequest $request, CurrentGroup $currentGroup, RequestStkPush $push): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $phone = $request->phone() ?? PhoneNumber::tryParse((string) $user->phone);
+
+        if (! $phone instanceof PhoneNumber) {
+            throw ValidationException::withMessages(['phone' => __('Say which phone should get the prompt.')]);
+        }
+
+        $payment = $push->handle($currentGroup->membership(), $request->schedule(), $request->amount(), $phone, $user);
+        $payment->load(['schedule', 'member.user']);
+
+        return new PaymentResource($payment)->response()->setStatusCode(202);
+    }
+}

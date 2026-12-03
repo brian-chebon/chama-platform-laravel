@@ -73,7 +73,8 @@ return [
 
             // Exclude these routes even if they matched the rules above.
             'exclude' => [
-                // 'GET /health', 'admin.*'
+                // Safaricom's callbacks are for Safaricom, not app developers.
+                'webhooks.*',
             ],
         ],
     ],

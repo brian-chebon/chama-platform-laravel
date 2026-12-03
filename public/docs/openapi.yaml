@@ -28,6 +28,9 @@ tags:
   -
     name: 'Offline sync'
     description: ''
+  -
+    name: Payments
+    description: ''
 components:
   securitySchemes:
     default:
@@ -2431,6 +2434,306 @@ paths:
         name: group
         description: "The group's ID (a ULID)."
         example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/payments/stk':
+    post:
+      summary: 'Pay by M-Pesa'
+      operationId: payByMPesa
+      description: "Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, `pending`. Type your PIN on the phone, then poll the payment until it is `paid` or `failed`. One prompt at a time; 10 an hour. 503 `payment_gateway_unavailable` when Safaricom can't be reached."
+      parameters: []
+      responses:
+        202:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000047
+                    method: mpesa_stk
+                    status: pending
+                    amount:
+                      minor: 100000
+                      currency: KES
+                      formatted: 'KES 1,000.00'
+                    paid_amount: null
+                    schedule:
+                      id: 01je6q4m2z0000000000000018
+                      name: 'Monthly savings'
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    phone: +2547XXXXXXXX
+                    account_reference: '0002'
+                    mpesa_receipt: null
+                    result: null
+                    contribution_id: null
+                    requested_at: '2026-04-10T06:00:00+00:00'
+                    paid_at: null
+                    settled_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000047
+                      method:
+                        type: string
+                        example: mpesa_stk
+                      status:
+                        type: string
+                        example: pending
+                      amount:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 100000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 1,000.00'
+                      paid_amount:
+                        type: string
+                        example: null
+                        nullable: true
+                      schedule:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000018
+                          name:
+                            type: string
+                            example: 'Monthly savings'
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      phone:
+                        type: string
+                        example: +2547XXXXXXXX
+                      account_reference:
+                        type: string
+                        example: '0002'
+                      mpesa_receipt:
+                        type: string
+                        example: null
+                        nullable: true
+                      result:
+                        type: string
+                        example: null
+                        nullable: true
+                      contribution_id:
+                        type: string
+                        example: null
+                        nullable: true
+                      requested_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      paid_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      settled_at:
+                        type: string
+                        example: null
+                        nullable: true
+      tags:
+        - Payments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                schedule_id:
+                  type: string
+                  description: 'The contribution schedule this payment is for. Must be 26 characters.'
+                  example: 01je6q4m2z0000000000000018
+                amount_minor:
+                  type: integer
+                  description: 'Integer cents, in whole shillings (a multiple of 100), from KES 1 to KES 250,000. Must be at least 100.'
+                  example: 100000
+                phone:
+                  type: string
+                  description: 'A Kenyan mobile to prompt. Defaults to your own number. Must not be greater than 32 characters.'
+                  example: null
+              required:
+                - schedule_id
+                - amount_minor
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/payments/{payment}':
+    get:
+      summary: 'Show a payment'
+      operationId: showAPayment
+      description: 'Where an M-Pesa prompt stands: `pending`, `paid` (with the receipt and the contribution it became) or `failed` (with Safaricom''s reason, such as "Request cancelled by user"). Members see their own; officials see everyone''s. Anyone else gets 404.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000047
+                    method: mpesa_stk
+                    status: paid
+                    amount:
+                      minor: 100000
+                      currency: KES
+                      formatted: 'KES 1,000.00'
+                    paid_amount:
+                      minor: 100000
+                      currency: KES
+                      formatted: 'KES 1,000.00'
+                    schedule:
+                      id: 01je6q4m2z0000000000000018
+                      name: 'Monthly savings'
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    phone: +2547XXXXXXXX
+                    account_reference: '0002'
+                    mpesa_receipt: TDA1B2C3D4
+                    result:
+                      code: '0'
+                      description: 'The service request is processed successfully.'
+                    contribution_id: 01je6q4m2z0000000000000051
+                    requested_at: '2026-04-10T06:00:00+00:00'
+                    paid_at: '2026-04-10T06:01:00+00:00'
+                    settled_at: '2026-04-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000047
+                      method:
+                        type: string
+                        example: mpesa_stk
+                      status:
+                        type: string
+                        example: paid
+                      amount:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 100000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 1,000.00'
+                      paid_amount:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 100000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 1,000.00'
+                      schedule:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000018
+                          name:
+                            type: string
+                            example: 'Monthly savings'
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      phone:
+                        type: string
+                        example: +2547XXXXXXXX
+                      account_reference:
+                        type: string
+                        example: '0002'
+                      mpesa_receipt:
+                        type: string
+                        example: TDA1B2C3D4
+                      result:
+                        type: object
+                        properties:
+                          code:
+                            type: string
+                            example: '0'
+                          description:
+                            type: string
+                            example: 'The service request is processed successfully.'
+                      contribution_id:
+                        type: string
+                        example: 01je6q4m2z0000000000000051
+                      requested_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      paid_at:
+                        type: string
+                        example: '2026-04-10T06:01:00+00:00'
+                      settled_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+      tags:
+        - Payments
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: payment
+        description: 'The payment ID from Pay by M-Pesa.'
+        example: 01je6q4m2z0000000000000030
         required: true
         schema:
           type: string

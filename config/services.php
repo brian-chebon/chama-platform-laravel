@@ -35,6 +35,28 @@ return [
         'driver' => env('SMS_DRIVER', 'log'),
     ],
 
+    // M-Pesa (SPEC §10). `fake` never calls Safaricom: tests use it, and the demo with MPESA_FAKE_COMPLETE_AFTER set so
+    // every prompt is "paid" a few seconds later. `daraja` calls the sandbox or production per MPESA_ENV.
+    // The consumer key, secret, shortcode and passkey here are the platform's sandbox test app, used only when a group
+    // has no M-Pesa settings of its own and MPESA_ENV=sandbox. Each group's real paybill lives in mpesa_settings.
+    'mpesa' => [
+        'driver' => env('MPESA_DRIVER', 'fake'),
+        'env' => env('MPESA_ENV', 'sandbox'),
+        'consumer_key' => env('MPESA_CONSUMER_KEY'),
+        'consumer_secret' => env('MPESA_CONSUMER_SECRET'),
+        'shortcode' => env('MPESA_SHORTCODE'),
+        'passkey' => env('MPESA_PASSKEY'),
+        // Public HTTPS base for callbacks (a tunnel locally); APP_URL when empty.
+        'callback_base_url' => env('MPESA_CALLBACK_BASE_URL'),
+        // The secret path segment of the callback URL: at least 32 random characters, or callbacks are refused.
+        'callback_secret' => env('MPESA_CALLBACK_SECRET', ''),
+        // Optional allowlist of Safaricom's callback IPs, comma-separated. Empty allows any (the secret still applies).
+        'callback_ips' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('MPESA_CALLBACK_IPS', ''))))),
+        // Seconds after a prompt before its status is queried if no callback has come.
+        'query_after' => (int) env('MPESA_QUERY_AFTER', 90),
+        'fake_complete_after' => env('MPESA_FAKE_COMPLETE_AFTER'),
+    ],
+
     // Username `sandbox` sends through the Africa's Talking sandbox (its simulator shows the texts).
     'africastalking' => [
         'username' => env('AFRICASTALKING_USERNAME', 'sandbox'),

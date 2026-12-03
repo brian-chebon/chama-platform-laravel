@@ -38,6 +38,16 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="SMS_DRIVER" value="array"/>
+        <env name="MPESA_DRIVER" value="fake"/>
+        <env name="MPESA_ENV" value="sandbox"/>
+        <env name="MPESA_CONSUMER_KEY" value=""/>
+        <env name="MPESA_CONSUMER_SECRET" value=""/>
+        <env name="MPESA_SHORTCODE" value=""/>
+        <env name="MPESA_PASSKEY" value=""/>
+        <env name="MPESA_CALLBACK_BASE_URL" value="https://chama.example.com"/>
+        <env name="MPESA_CALLBACK_SECRET" value="test-callback-secret-0123456789abcdef"/>
+        <env name="MPESA_CALLBACK_IPS" value=""/>
+        <env name="MPESA_FAKE_COMPLETE_AFTER" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
