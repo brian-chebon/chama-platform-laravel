@@ -23,6 +23,17 @@ updates:
     cooldown:
       default-days: 5
     open-pull-requests-limit: 5
+    ignore:
+      # The types must match the Node that runs the code: 22 in CI (NODE_VERSION in ci.yml). Raise the major by hand,
+      # together with NODE_VERSION.
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
+      # @vitejs/plugin-react (6.3.1) accepts oxc-transform-react only below 0.157, so newer versions break `npm ci`.
+      # Remove this once a plugin-react release widens that range.
+      - dependency-name: "oxc-transform-react"
+        versions:
+          - ">=0.157.0"
     groups:
       npm-minor-and-patch:
         patterns:
