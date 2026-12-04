@@ -17,6 +17,11 @@ use App\Domain\Groups\Policies\MembershipPolicy;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Identity\Console\SuperAdminCommand;
 use App\Domain\Ledger\Console\VerifyLedgerCommand;
+use App\Domain\Loans\Console\ApplyLoanPenaltiesCommand;
+use App\Domain\Loans\Models\Loan;
+use App\Domain\Loans\Models\LoanProduct;
+use App\Domain\Loans\Policies\LoanPolicy;
+use App\Domain\Loans\Policies\LoanProductPolicy;
 use App\Domain\Messaging\Sms\AfricasTalkingSmsSender;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\LogSmsSender;
@@ -71,6 +76,8 @@ class DomainServiceProvider extends ServiceProvider
         Gate::policy(Contribution::class, ContributionPolicy::class);
         Gate::policy(ContributionSchedule::class, ContributionSchedulePolicy::class);
         Gate::policy(MpesaStkRequest::class, MpesaStkRequestPolicy::class);
+        Gate::policy(LoanProduct::class, LoanProductPolicy::class);
+        Gate::policy(Loan::class, LoanPolicy::class);
 
         // A member's name and phone live on the user, so a change there is a change to every one of their memberships.
         User::updated(function (User $user): void {
@@ -104,6 +111,7 @@ class DomainServiceProvider extends ServiceProvider
             $this->commands([
                 GeneratePeriodsCommand::class,
                 ApplyFinesCommand::class,
+                ApplyLoanPenaltiesCommand::class,
                 VerifyLedgerCommand::class,
                 PruneSyncLogCommand::class,
                 SuperAdminCommand::class,

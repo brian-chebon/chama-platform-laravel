@@ -13,6 +13,8 @@ Artisan::command('inspire', function (): void {
 Schedule::command('contributions:generate-periods')->dailyAt('05:30')->timezone('Africa/Nairobi');
 // After the periods exist, so a deadline that ended yesterday is fined this morning (SPEC §6).
 Schedule::command('fines:apply')->dailyAt('06:00')->timezone('Africa/Nairobi');
+// Loan installments past their grace days get their one-time penalty (SPEC §7).
+Schedule::command('loans:penalties')->dailyAt('06:15')->timezone('Africa/Nairobi');
 Schedule::command('ledger:verify')->dailyAt('03:30')->timezone('Africa/Nairobi');
 
 // The public demo starts again from fresh fictional data every night (SPEC §25). It runs only with DEMO_MODE=true,

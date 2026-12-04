@@ -59,7 +59,7 @@ Each group carries these settings:
   - `balances`: a projection of `group_id + account_id + member_id` to `balance_minor`, updated in the same transaction
     as the posting. `php artisan ledger:verify` rebuilds it from the lines and reports any drift.
 - **Contributions and fines:** `contribution_schedules`, `contribution_periods`, `fine_rules`, `fines`.
-- **Loans:** `loan_products`, `loans`, `loan_installments`, `loan_guarantors`.
+- **Loans:** `loan_products`, `loans`, `loan_installments`, `loan_guarantors`, `loan_repayments`.
 - **Merry-go-round:** `mgr_cycles`, `mgr_slots`.
 - **Meetings and documents:** `meetings`, `attendances`, `minutes`, `resolutions`, `documents`.
 - **Payments:**
@@ -156,17 +156,38 @@ generated postings: every entry balances, and the trial balance is always zero.
 
 ### Products and eligibility
 
-- **Product fields:** name; max multiple of savings (e.g. 3×); interest type `flat` or `reducing`; `rate_bp` per month;
-  term in months; processing fee (fixed or bp); `penalty_bp`; grace days; guarantors required; minimum membership months;
-  eligibility rules.
-- **Eligibility:** active membership for at least the minimum months, no defaulted loan, amount ≤ multiple × savings,
-  and guarantors present.
-  - A guarantor's guaranteed amount locks that much of their savings until the loan is repaid.
+- **Product fields:** name; max multiple of savings (e.g. 3×, stored as basis points); interest type `flat` or
+  `reducing`; `rate_bp` per month; term in months (1–60); processing fee (fixed or bp, or none); `penalty_bp`; grace
+  days (0–60); guarantors required (0–5); minimum membership months. The chairperson and treasurer set them up.
+- **Terms are frozen at application:** the loan copies the rate, method, term, fee, penalty and grace from its product,
+  so a product changed later never touches a loan already applied for.
+- **Savings** are the member's balance in Member savings (2000). A guarantor's accepted pledge locks that much of their
+  savings while the loan is submitted, approved, active or defaulted; what is left is their **free savings**.
+- **Eligibility,** checked on submission and again when the second official approves (savings and pledges can change
+  in between):
+  - an active member for at least the product's minimum months, counted in calendar dates;
+  - no defaulted or written-off loan;
+  - the loan plus the principal still owed on the member's other open loans is at most the product's multiple of their
+    free savings (a loan still being decided counts at its full principal);
+  - every named guarantor has answered, at least the required number accepted, and each is still active with free
+    savings to cover their pledge;
+  - the fee is less than the principal.
+- `LoanEligibility::quote()` previews a loan before applying: the schedule, fee, net payout, limit and anything in the
+  way.
 
 ### Lifecycle
 
-`draft → submitted → approved` (two officials) `→ disbursed → active → repaid`. Other exits: `defaulted → written_off`,
-`rejected` and `cancelled`.
+`draft → submitted → approved` (two officials) `→ active` (disbursed) `→ repaid`. Other exits: `rejected`,
+`cancelled`, and `defaulted → written_off`.
+
+- **Draft:** the borrower, or an official for them, names the amount, purpose and guarantors with their pledges. Each
+  guarantor accepts (within their free savings) or declines.
+- **Approval** (ADR 0009): an official other than the borrower recommends it (the maker) and a different official, also
+  not the borrower, approves or rejects it. Rejecting closes the loan.
+- **Cancelling:** the borrower or an official can withdraw a draft, submitted or approved loan; a waiting approval is
+  closed as withdrawn.
+- **Disbursement:** the treasurer pays out by cash or M-Pesa on a date not in the future. The installments fall due
+  monthly from that date (31 January → 28 February, 31 March, …).
 
 ### Schedules (integer cents; the last installment absorbs the remainders)
 
@@ -183,13 +204,24 @@ generated postings: every entry balances, and the trial balance is always zero.
 ### Penalties and repayment
 
 - **Penalty:** once an installment is unpaid past its grace days, a one-time `round(overdue × penalty_bp / 10000)` is
-  charged.
-- **Repayment allocation:** penalties, then interest, then principal, oldest installment first.
+  charged (half up), dated the day after the grace ended. `overdue` is the principal and interest still unpaid when the
+  daily job runs (`loans:penalties`, 06:15 EAT), so a payment that arrives overnight still counts. Like interest, a
+  penalty is income only when paid (ADR 0004), so charging it writes no journal entry.
+- **Repayment allocation:** first what has fallen due by the payment date (installments due on or before it), as
+  penalties, then interest, then principal, each oldest installment first; then anything left pays the installments
+  not yet due, oldest first, interest before principal. A payment can't exceed what the loan still owes. The last cent
+  makes the loan `repaid`, which frees its guarantors' savings.
+- **Postings** (§4): the paybill or the treasurer's cash is debited (or Unallocated receipts, 2900, for an M-Pesa
+  receipt held there first, as `receipt_allocated`); the penalty part goes to Fines income (4100), the interest part to
+  Interest income (4000), and the principal part reduces the borrower's Loans receivable (1100). Disbursement debits
+  1100 with the principal and credits the paybill or cash; the processing fee is kept from the payout and booked as Fees
+  income (4200).
 
 ### Shared test vectors
 
-`docs/loan-test-vectors.json` is created in Phase 2 and holds inputs plus the expected schedule rows. The same file is
-copied into the WordPress plugin and the Flutter app, and all three implementations must reproduce every row exactly.
+`docs/loan-test-vectors.json` holds inputs plus the expected schedule rows. The same file is copied into the WordPress
+plugin and the Flutter app, and all three implementations must reproduce every row exactly. The platform checks them
+twice: against the calculator, and on the installments of a loan actually disbursed.
 
 ## 8. Merry-go-round
 

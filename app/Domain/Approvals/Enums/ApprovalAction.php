@@ -11,4 +11,7 @@ namespace App\Domain\Approvals\Enums;
 enum ApprovalAction: string
 {
     case FineWaiver = 'fine_waiver';
+
+    /** A second official approves a recommended loan (SPEC §7). */
+    case LoanApproval = 'loan_approval';
 }
