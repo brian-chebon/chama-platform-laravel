@@ -33,4 +33,15 @@ interface PaymentGateway
      * @throws InvalidCallback
      */
     public function parseCallback(array $payload): StkOutcome;
+
+    /**
+     * Tells Safaricom where to send C2B validation and confirmation requests for $account's shortcode. In the sandbox it
+     * can be repeated; in production it is a one-time call, changed only by deleting the URLs on the Daraja portal.
+     * If Safaricom can't reach the validation URL in time, the payment is completed anyway (ResponseType Completed),
+     * so a member's money is never refused because this platform is down.
+     *
+     * @throws GatewayRefused when Safaricom rejects the URLs (already registered in production, say)
+     * @throws GatewayUnavailable
+     */
+    public function registerC2bUrls(MpesaAccount $account, string $confirmationUrl, string $validationUrl): void;
 }

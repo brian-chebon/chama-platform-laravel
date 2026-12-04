@@ -22,6 +22,9 @@ final class FakeGateway implements PaymentGateway
     /** @var list<array{account: MpesaAccount, push: StkPush, accepted: StkPushAccepted}> */
     public array $pushes = [];
 
+    /** @var list<array{account: MpesaAccount, confirmation: string, validation: string}> */
+    public array $c2bRegistrations = [];
+
     /** @var array<string, StkOutcome> */
     private array $queryAnswers = [];
 
@@ -72,6 +75,19 @@ final class FakeGateway implements PaymentGateway
     public function parseCallback(array $payload): StkOutcome
     {
         return StkCallbackParser::parse($payload);
+    }
+
+    public function registerC2bUrls(MpesaAccount $account, string $confirmationUrl, string $validationUrl): void
+    {
+        if ($this->down) {
+            throw GatewayUnavailable::because('the fake gateway is down.');
+        }
+
+        if ($this->refusal !== null) {
+            throw GatewayRefused::because($this->refusal);
+        }
+
+        $this->c2bRegistrations[] = ['account' => $account, 'confirmation' => $confirmationUrl, 'validation' => $validationUrl];
     }
 
     public function refuse(string $reason): self

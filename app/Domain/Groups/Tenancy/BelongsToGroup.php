@@ -17,7 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * - On create, group_id is filled from the current group. Saving a row for another group while one is current throws.
  *
  * The documented bypasses of withoutGlobalScope(GroupScope::class) are the super-admin back office,
- * User::memberships() listing a person's groups, and StkRequestLocator reading which group an M-Pesa callback is for.
+ * User::memberships() listing a person's groups, StkRequestLocator reading which group an M-Pesa callback is for, and
+ * C2bGroupLocator reading which group owns the paybill or till a C2B payment went to.
  * An arch test checks every tenant model uses this trait.
  *
  * @mixin Model

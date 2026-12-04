@@ -26,6 +26,7 @@ use App\Domain\Messaging\Sms\AfricasTalkingSmsSender;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\LogSmsSender;
 use App\Domain\Messaging\Sms\SmsSender;
+use App\Domain\Payments\Console\RegisterC2bUrlsCommand;
 use App\Domain\Payments\Gateway\DarajaGateway;
 use App\Domain\Payments\Gateway\FakeGateway;
 use App\Domain\Payments\Gateway\PaymentGateway;
@@ -112,6 +113,7 @@ class DomainServiceProvider extends ServiceProvider
                 GeneratePeriodsCommand::class,
                 ApplyFinesCommand::class,
                 ApplyLoanPenaltiesCommand::class,
+                RegisterC2bUrlsCommand::class,
                 VerifyLedgerCommand::class,
                 PruneSyncLogCommand::class,
                 SuperAdminCommand::class,

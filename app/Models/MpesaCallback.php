@@ -15,9 +15,9 @@ use Illuminate\Support\Carbon;
  * The inbox for what Safaricom sends (SPEC §10): each body is stored before any work is done, so Safaricom gets its
  * answer at once and nothing is lost if a worker is down.
  *
- * It isn't a tenant model on purpose. A callback names a CheckoutRequestID, not a group, so the group is only known
- * once ProcessStkCallback finds the request. The body holds the payer's phone number, so it is encrypted, and
- * processed bodies are pruned after 90 days.
+ * It isn't a tenant model on purpose. A callback names a CheckoutRequestID or a shortcode, not a group, so the group
+ * is only known once ProcessStkCallback or ProcessC2bConfirmation finds it. The body holds the payer's phone number,
+ * so it is encrypted, and processed bodies are pruned after 90 days.
  *
  * @property string $id
  * @property string $kind
@@ -35,6 +35,8 @@ class MpesaCallback extends Model
     use HasUlids, MassPrunable;
 
     public const string KIND_STK = 'stk';
+
+    public const string KIND_C2B = 'c2b';
 
     /**
      * @return array<string, string>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Fines\Actions;
 
+use App\Domain\Approvals\Enums\ApprovalAction;
 use App\Domain\Approvals\Exceptions\ApprovalRefused;
 use App\Domain\Approvals\Models\Approval;
 use App\Domain\Approvals\TwoOfficials;
@@ -13,6 +14,7 @@ use App\Domain\Fines\Models\Fine;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Ledger\LedgerService;
 use App\Domain\Ledger\Models\JournalEntry;
+use InvalidArgumentException;
 
 /**
  * A second official approves or rejects a waiver request (SPEC §1, §4).
@@ -25,13 +27,16 @@ final readonly class DecideFineWaiver
     public function __construct(private TwoOfficials $twoOfficials, private LedgerService $ledger) {}
 
     /**
-     * Only for approvals whose action is ApprovalAction::FineWaiver. Throws InvalidFine (from the approval step) if the
-     * fine stopped being outstanding since the request.
+     * Throws InvalidFine (from the approval step) if the fine stopped being outstanding since the request.
      *
      * @throws ApprovalRefused
      */
     public function handle(Approval $approval, Membership $checker, bool $approve, ?string $note = null): Approval
     {
+        if ($approval->action !== ApprovalAction::FineWaiver) {
+            throw new InvalidArgumentException("Approval {$approval->getKey()} is not a fine waiver.");
+        }
+
         return $this->twoOfficials->decide($approval, $checker, $approve, $note, function (Approval $approval) use ($checker): void {
             $fine = Fine::query()->lockForUpdate()->whereKey($approval->subject_id)->firstOrFail();
 

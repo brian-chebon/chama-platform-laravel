@@ -48,6 +48,7 @@
         <env name="MPESA_CALLBACK_SECRET" value="test-callback-secret-0123456789abcdef"/>
         <env name="MPESA_CALLBACK_IPS" value=""/>
         <env name="MPESA_FAKE_COMPLETE_AFTER" value=""/>
+        <env name="MPESA_C2B_GROUP" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

@@ -124,9 +124,14 @@ Section references (§) point to `docs/SPEC.md`.
     every prompt after 5 s.
   - Still to do: a settings page for a group's own paybill, a "Pay by M-Pesa" button on the web, and a first run
     against the real sandbox to confirm the response shapes (SPEC §10, "What is verified").
-- [ ] C2B (§10, §4):
+- [x] C2B (§10, §4):
   - register URLs, validation and confirmation;
   - the 2900 suspense account, and allocation with two approvals.
+  - 2026-12-04: ADR 0010. `mpesa:register-c2b` registers v2 URLs under `/api/webhooks/c2b/` (Daraja refuses "mpesa"
+    in a URL). Payments find their group by shortcode or till number. A member number with one open schedule is a
+    contribution at once; anything else waits in 2900 with a reconciliation issue until two officials allocate it.
+    The allocation screen comes with the reconciliation-issues screen below, and a first sandbox run must confirm the
+    body shapes.
 - [ ] Nightly reconciliation job and a reconciliation-issues screen (§10).
 - [ ] Fines: rules, a daily scheduler, and waivers with two approvals (§6).
   - 2026-12-03: domain layer done: fine rules, fines charged by hand or by `fines:apply` (06:00 EAT, late

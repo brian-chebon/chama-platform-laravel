@@ -24,11 +24,14 @@ final readonly class TwoOfficials
      * Records $maker's request to do $action to $subject.
      *
      * Call it inside a transaction that has locked $subject's row, so two officials can't open the same request at
-     * once.
+     * once. $details holds what the maker proposed (an allocation's member and schedule, say), so the checker decides
+     * on exactly that.
+     *
+     * @param  array<string, string>  $details
      *
      * @throws ApprovalRefused
      */
-    public function request(Model $subject, ApprovalAction $action, Membership $maker, string $reason): Approval
+    public function request(Model $subject, ApprovalAction $action, Membership $maker, string $reason, array $details = []): Approval
     {
         $this->mustBeActingOfficial($maker);
         $reason = trim($reason);
@@ -54,6 +57,7 @@ final readonly class TwoOfficials
             'subject_id' => $subject->getKey(),
             'maker_id' => $maker->getKey(),
             'reason' => $reason,
+            'details' => $details === [] ? null : $details,
             'status' => ApprovalStatus::Pending,
         ]);
     }

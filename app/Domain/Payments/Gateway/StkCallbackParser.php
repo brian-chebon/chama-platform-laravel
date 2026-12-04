@@ -80,33 +80,17 @@ final class StkCallbackParser
         return $items;
     }
 
-    /**
-     * JSON numbers can arrive as 1500 or 1500.00, which PHP decodes as a float. M-Pesa amounts are whole shillings,
-     * so the float is formatted to two places and parsed as a decimal string, never used in arithmetic.
-     */
     private static function amount(mixed $value): Money
     {
         try {
-            return match (true) {
-                is_int($value) => Money::ofMinor($value * 100),
-                is_float($value) => Money::parse(sprintf('%.2f', $value)),
-                is_string($value) => Money::parse($value),
-                default => throw new InvalidArgumentException('missing'),
-            };
+            return MpesaValues::amount($value);
         } catch (InvalidArgumentException) {
             throw InvalidCallback::because('a successful payment without a valid Amount.');
         }
     }
 
-    /** TransactionDate is YYYYMMDDHHmmss in East Africa Time, sent as a number or a string. */
     private static function paidAt(mixed $value): ?CarbonImmutable
     {
-        $text = is_int($value) || is_string($value) ? (string) $value : '';
-
-        if (preg_match('/^\d{14}$/', $text) !== 1) {
-            return null;
-        }
-
-        return CarbonImmutable::createFromFormat('YmdHis', $text, 'Africa/Nairobi') ?: null;
+        return MpesaValues::time($value);
     }
 }

@@ -68,9 +68,11 @@ Each group carries these settings:
     description, masked phone, contribution and journal entry.
   - `mpesa_callbacks`: raw callback bodies, encrypted. These are platform data: a body finds its group only when it
     is processed (ADR 0008).
-  - `mpesa_c2b_receipts`: `trans_id` unique, `bill_ref`, hashed MSISDN, allocation.
-  - `reconciliation_issues`.
-- **Approvals:** `approvals`, a polymorphic subject with maker, checker, decision and reason.
+  - `mpesa_c2b_receipts`: `trans_id` unique, `bill_ref`, the masked MSISDN and first name as Daraja v2 sends them,
+    status (matched, unallocated or allocated) with the reason it wasn't matched, and the contribution.
+  - `reconciliation_issues`: a polymorphic subject, a type and open/resolved; one per type and subject.
+- **Approvals:** `approvals`, a polymorphic subject with maker, checker, decision and reason, plus `details`: what the
+  maker proposed (an allocation's member and schedule), so the checker approves exactly that.
 - **Sync:** `sync_mutations` (the idempotency log for pushed mutations, one row per key per group with its first
   result) and `sync_changes` (each group's change log for pulls; tombstones are its `deleted` rows). `groups.sync_seq`
   numbers the log and `groups.sync_floor` marks how far it has been pruned (§14).
@@ -300,10 +302,28 @@ twice: against the calculator, and on the installments of a loan actually disbur
     amount with the receipt empty, for reconciliation to fill in.
   - While the answer is "being processed", ask again after 1, 2, 3 and 4 minutes (five queries in all). Then leave
     the request pending for reconciliation; it is never marked failed on a guess.
-- **C2B (members paying the paybill directly):**
-  - Register the validation and confirmation URLs; check the current version on the portal.
-  - Validation accepts or rejects by account number. Confirmation records the receipt.
-  - Matched receipts post at once. Unmatched ones go to 2900 plus a reconciliation issue.
+- **C2B (members paying the paybill or till directly, ADR 0010):**
+  - `sail artisan mpesa:register-c2b <group-slug>` registers the URLs (`POST /mpesa/c2b/v2/registerurl`) with
+    `ResponseType` Completed, so a payment goes through even if this platform is down. Paths are
+    `https://<host>/api/webhooks/c2b/{secret}/validation` and `/confirmation`: Daraja refuses URLs containing "mpesa",
+    "safaricom", "exe", "cmd", "sql" or "query" in any case, and the command checks for them first (the random secret
+    can contain one by chance). Production URLs must be HTTPS and are registered once; changing them means deleting
+    them on the Daraja portal.
+  - A payment finds its group by `BusinessShortCode`: the group's shortcode or till number (unique across groups).
+    Outside production, unknown shortcodes go to the test group in `MPESA_C2B_GROUP`.
+  - Validation is off unless the shortcode's owner asks Safaricom to switch it on. When on, it only reads and answers
+    within Safaricom's ~8 s: it rejects (`C2B00012`) a paybill account number that is no active or suspended member,
+    and a non-positive amount (`C2B00013`); everything else is accepted.
+  - The confirmation is stored encrypted and queued (`ProcessC2bConfirmation`, queue `payments`), answered with
+    `{"ResultCode": 0, "ResultDesc": "Success"}`. The TransID is unique, so a repeat counts once.
+  - The account number is a member number, read loosely (`7`, `0007`, `M7`). It posts at once as the member's
+    contribution only if the member can contribute and the group has exactly one open schedule. Anything else goes to
+    2900 plus a reconciliation issue, with the reason: no account number (tills), unknown account, member can't
+    contribute, or schedule unclear.
+  - Allocation: an official proposes the member and schedule with a reason, and a different official approves. That
+    records the contribution out of 2900 (Dr 2900, Cr the schedule's account), dated the day the money arrived, and
+    resolves the issue.
+  - Only the masked MSISDN and the first name are kept on the receipt.
 - **Reconciliation job:** nightly at 02:00 EAT, and on demand.
   - Re-query pending STK requests older than 10 minutes.
   - Flag mismatches and unallocated receipts. Officials resolve them with two approvals.

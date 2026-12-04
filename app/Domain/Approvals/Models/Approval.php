@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property string $subject_id
  * @property string $maker_id
  * @property string $reason
+ * @property array<string, string>|null $details
  * @property ApprovalStatus $status
  * @property string|null $checker_id
  * @property string|null $decision_note
@@ -36,7 +37,7 @@ use Illuminate\Support\Carbon;
  * @property-read Membership $maker
  * @property-read Membership|null $checker
  */
-#[Fillable(['group_id', 'action', 'subject_type', 'subject_id', 'maker_id', 'reason', 'status', 'checker_id', 'decision_note', 'decided_at'])]
+#[Fillable(['group_id', 'action', 'subject_type', 'subject_id', 'maker_id', 'reason', 'details', 'status', 'checker_id', 'decision_note', 'decided_at'])]
 class Approval extends Model
 {
     use BelongsToGroup, HasUlids;
@@ -48,6 +49,7 @@ class Approval extends Model
     {
         return [
             'action' => ApprovalAction::class,
+            'details' => 'array',
             'status' => ApprovalStatus::class,
             'decided_at' => 'datetime',
         ];

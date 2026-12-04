@@ -157,3 +157,40 @@ it('lets a query outage reach the job, which retries', function (): void {
 
     expect(fn () => $this->gateway->queryStatus($this->paybill, 'ws_CO_1'))->toThrow(GatewayUnavailable::class);
 });
+
+it('registers C2B URLs on v2, completing payments if validation is unreachable', function (): void {
+    Http::fake([...darajaToken(), DARAJA.'/mpesa/c2b/v2/registerurl' => Http::response([
+        'OriginatorCoversationID' => '6e86-45dd-91ac-fd5d4178ab523408729',
+        'ResponseCode' => '0',
+        'ResponseDescription' => 'Success',
+    ])]);
+
+    $this->gateway->registerC2bUrls($this->paybill, 'https://chama.example.com/api/webhooks/c2b/s/confirmation', 'https://chama.example.com/api/webhooks/c2b/s/validation');
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === DARAJA.'/mpesa/c2b/v2/registerurl'
+        && $request->header('Authorization')[0] === 'Bearer token-1'
+        && $request->data() === [
+            'ShortCode' => '174379',
+            'ResponseType' => 'Completed',
+            'ConfirmationURL' => 'https://chama.example.com/api/webhooks/c2b/s/confirmation',
+            'ValidationURL' => 'https://chama.example.com/api/webhooks/c2b/s/validation',
+        ]);
+});
+
+it('reports C2B URLs that are already registered as a refusal', function (): void {
+    Http::fake([...darajaToken(), DARAJA.'/mpesa/c2b/v2/registerurl' => Http::response([
+        'requestId' => '11728-2929992-1',
+        'errorCode' => '500.003.1001',
+        'errorMessage' => 'Urls are already registered',
+    ], 500)]);
+
+    expect(fn () => $this->gateway->registerC2bUrls($this->paybill, 'https://a.example.com/c', 'https://a.example.com/v'))
+        ->toThrow(GatewayRefused::class, 'Urls are already registered');
+});
+
+it('reports a C2B registration answering a server error without a reason as unavailable', function (): void {
+    Http::fake([...darajaToken(), DARAJA.'/mpesa/c2b/v2/registerurl' => Http::response('', 503)]);
+
+    expect(fn () => $this->gateway->registerC2bUrls($this->paybill, 'https://a.example.com/c', 'https://a.example.com/v'))
+        ->toThrow(GatewayUnavailable::class, 'HTTP 503');
+});

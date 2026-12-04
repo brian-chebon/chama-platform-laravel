@@ -92,6 +92,26 @@ final readonly class DarajaGateway implements PaymentGateway
         return StkCallbackParser::parse($payload);
     }
 
+    public function registerC2bUrls(MpesaAccount $account, string $confirmationUrl, string $validationUrl): void
+    {
+        $response = $this->send($account, '/mpesa/c2b/v2/registerurl', [
+            'ShortCode' => $account->shortcode,
+            'ResponseType' => 'Completed',
+            'ConfirmationURL' => $confirmationUrl,
+            'ValidationURL' => $validationUrl,
+        ]);
+
+        if ($response->successful() && (string) $response->json('ResponseCode') === '0') {
+            return;
+        }
+
+        if ($response->clientError() || $response->json('errorCode') !== null) {
+            throw GatewayRefused::because($this->reason($response));
+        }
+
+        throw GatewayUnavailable::because("C2B URL registration answered HTTP {$response->status()}.");
+    }
+
     /**
      * Shortcode, password and timestamp, as both calls need them. The timestamp is East Africa Time, 24-hour clock.
      *

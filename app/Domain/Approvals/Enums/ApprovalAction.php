@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Approvals\Enums;
 
 /**
- * What an approval decides (SPEC §1: loans, payouts, waivers and allocations need two officials). Only fine waivers
- * exist so far; the others join as their features land.
+ * What an approval decides (SPEC §1: loans, payouts, waivers and allocations need two officials). Each action's
+ * decision class checks it was given its own kind of approval.
  */
 enum ApprovalAction: string
 {
@@ -17,4 +17,7 @@ enum ApprovalAction: string
 
     /** A second official approves paying a member their merry-go-round round (SPEC §8). */
     case MgrPayout = 'mgr_payout';
+
+    /** Moving a paybill or till payment out of 2900 to a member's contribution. */
+    case ReceiptAllocation = 'receipt_allocation';
 }

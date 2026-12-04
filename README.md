@@ -6,7 +6,7 @@
 
 A multi-tenant platform for chamas (savings groups), welfare groups and small SACCOs in Kenya. It keeps a group's
 members, contributions and arrears on a double-entry ledger, and gives officials a web app and members a mobile app
-(Flutter, separate repo). Members pay by M-Pesa Express; paybill (C2B) receipts, loans, fines and merry-go-round
+(Flutter, separate repo). Members pay by M-Pesa Express or straight to the group's paybill; loans and merry-go-round
 payouts come next.
 
 The platform records and reconciles money; it never holds it. Each group collects into its own paybill or till.
@@ -45,14 +45,20 @@ Every name and amount in these screenshots is fictional demo data.
 - **M-Pesa.** Members pay contributions by M-Pesa Express (STK Push) from the app:
   - Safaricom's callbacks are stored, then settled by a queued job: idempotent, and posted to the ledger.
   - A status query covers late callbacks.
+  - Members can also pay the group's paybill or till directly (C2B). A member number is counted as their contribution
+    at once; anything unclear waits in a suspense account until two officials allocate it
+    ([ADR 0010](docs/adr/0010-c2b-payments-and-suspense.md)).
   - The demo uses a fake gateway, so no real money moves.
+- **Fines and approvals.** Fine rules, a daily job that fines late contributions (idempotent per rule, member and
+  period), and waivers that need two different officials ([ADR 0009](docs/adr/0009-two-official-approvals.md)). The
+  screens for them come next.
 - **Queues.** Redis queues worked by Laravel Horizon: payments, notifications, default, imports and AI, with the
   dashboard limited to super-admins with two-factor sign-in.
 - **Delivery.** CI on MySQL and PostgreSQL. Production images (php-fpm and nginx, amd64 and arm64) published to GHCR,
   and a tag-triggered deploy with a health check and rollback ([deploy/README.md](deploy/README.md)).
 
-**Planned** (see the roadmap): M-Pesa paybill (C2B) receipts with nightly reconciliation, loans (the schedule calculator
-and its test vectors are done), fines, merry-go-round payouts, meetings, notifications and live updates, a back office,
+**Planned** (see the roadmap): nightly M-Pesa reconciliation, loans (the schedule calculator and its test vectors are
+done), merry-go-round payouts, meetings, notifications and live updates, a back office,
 billing, AI answers with citations, a meeting-transcription worker on AWS, and a WordPress plugin.
 
 ## Run it locally

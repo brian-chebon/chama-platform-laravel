@@ -55,6 +55,9 @@ return [
         // Seconds after a prompt before its status is queried if no callback has come.
         'query_after' => (int) env('MPESA_QUERY_AFTER', 90),
         'fake_complete_after' => env('MPESA_FAKE_COMPLETE_AFTER'),
+        // Outside production only: the slug of the group that C2B payments to an unknown shortcode go to, since sandbox
+        // groups share the platform's test shortcode (C2bGroupLocator).
+        'c2b_group' => env('MPESA_C2B_GROUP'),
     ],
 
     // Username `sandbox` sends through the Africa's Talking sandbox (its simulator shows the texts).

@@ -67,7 +67,9 @@ encrypted casts.
   1. Run `cloudflared tunnel --url http://localhost:80`.
   2. Put the printed `https://….trycloudflare.com` URL in `MPESA_CALLBACK_BASE_URL`, and set `MPESA_DRIVER=daraja`
      with the sandbox app's key, secret, test shortcode and passkey.
-  3. Re-register the C2B URLs.
+  3. Set `MPESA_C2B_GROUP` to a group's slug, then register the C2B URLs with
+     `sail artisan mpesa:register-c2b <slug>`. In the sandbox, register again before each simulation, and simulate a
+     paybill payment on the Daraja portal with a member number as the account number.
 - **Stripe webhooks:** `stripe listen --forward-to localhost/stripe/webhook`.
 - **Flutter app on the Android emulator:** it reaches this machine at `10.0.2.2`. A real phone needs the tunnel URL.
 

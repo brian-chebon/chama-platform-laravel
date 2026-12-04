@@ -12,4 +12,9 @@ final class InvalidCallback extends RuntimeException
     {
         return new self("Not an M-Pesa Express callback: {$reason}");
     }
+
+    public static function c2b(string $reason): self
+    {
+        return new self("Not a C2B payment notification: {$reason}");
+    }
 }

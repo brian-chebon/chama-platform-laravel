@@ -9,6 +9,16 @@ use DomainException;
 
 final class PaymentRefused extends DomainException implements DomainRuleViolation
 {
+    public static function urlRefusedByDaraja(string $word): self
+    {
+        return new self("Safaricom refuses callback URLs containing \"{$word}\". Change MPESA_CALLBACK_BASE_URL or generate a new MPESA_CALLBACK_SECRET.");
+    }
+
+    public static function urlNotHttps(): self
+    {
+        return new self('Safaricom needs HTTPS callback URLs in production.');
+    }
+
     public static function notSetUp(): self
     {
         return new self('This group hasn\'t set up M-Pesa payments yet.');

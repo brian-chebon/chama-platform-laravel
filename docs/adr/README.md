@@ -22,3 +22,4 @@ Each record is short:
 | [0007](0007-demo-is-its-own-deployment.md) | The public demo is its own deployment, rebuilt from scratch every night | accepted |
 | [0008](0008-mpesa-callbacks-find-their-group.md) | M-Pesa callbacks are stored first and find their group afterwards | accepted |
 | [0009](0009-two-official-approvals.md) | Two-official approvals in one polymorphic table | accepted |
+| [0010](0010-c2b-payments-and-suspense.md) | Paybill payments find their group by shortcode, and anything unclear waits in 2900 | accepted |

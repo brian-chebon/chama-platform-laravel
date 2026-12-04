@@ -27,7 +27,10 @@ use App\Http\Controllers\Api\V1\Payments\PaymentController;
 use App\Http\Controllers\Api\V1\Payments\StkPushController;
 use App\Http\Controllers\Api\V1\Sync\SyncPullController;
 use App\Http\Controllers\Api\V1\Sync\SyncPushController;
+use App\Http\Controllers\Webhooks\C2bConfirmationController;
+use App\Http\Controllers\Webhooks\C2bValidationController;
 use App\Http\Controllers\Webhooks\MpesaStkCallbackController;
+use App\Http\Middleware\VerifyMpesaWebhook;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -90,8 +93,10 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
     });
 });
 
-// Safaricom's callbacks (SPEC §10): no session or token, the secret path segment is the credential. Kept out of the
-// API docs (config/scribe.php).
-Route::post('webhooks/mpesa/{secret}/stk', MpesaStkCallbackController::class)
-    ->middleware('throttle:mpesa-callbacks')
-    ->name('webhooks.mpesa.stk');
+// Safaricom's callbacks (SPEC §10): no session or token, the secret path segment is the credential (VerifyMpesaWebhook).
+// Kept out of the API docs (config/scribe.php). Daraja refuses C2B URLs containing "mpesa", so those say "c2b".
+Route::middleware(['throttle:mpesa-callbacks', VerifyMpesaWebhook::class])->group(function (): void {
+    Route::post('webhooks/mpesa/{secret}/stk', MpesaStkCallbackController::class)->name('webhooks.mpesa.stk');
+    Route::post('webhooks/c2b/{secret}/validation', C2bValidationController::class)->name('webhooks.c2b.validation');
+    Route::post('webhooks/c2b/{secret}/confirmation', C2bConfirmationController::class)->name('webhooks.c2b.confirmation');
+});

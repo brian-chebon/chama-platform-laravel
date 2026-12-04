@@ -12,6 +12,7 @@ use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Ledger\Data\EntryData;
 use App\Domain\Ledger\Data\LineData;
+use App\Domain\Ledger\Enums\AccountCode;
 use App\Domain\Ledger\Enums\EntryType;
 use App\Domain\Ledger\LedgerService;
 use App\Domain\Shared\Money;
@@ -24,6 +25,9 @@ use Illuminate\Support\Facades\DB;
  *
  * The idempotency key comes from the caller, such as the app's offline mutation ID or an M-Pesa receipt, so a retried
  * request returns the first contribution instead of counting the money twice.
+ *
+ * With $fromSuspense the money is already in the books, in 2900 (unallocated receipts): allocating it debits 2900
+ * instead of M-Pesa or cash, so it isn't counted as received twice (SPEC §4, ADR 0010).
  */
 final readonly class RecordContribution
 {
@@ -37,6 +41,7 @@ final readonly class RecordContribution
         CarbonImmutable $receivedOn,
         ?Membership $recordedBy = null,
         ?string $idempotencyKey = null,
+        bool $fromSuspense = false,
     ): Contribution {
         if ($idempotencyKey !== null && ($existing = $this->replay($idempotencyKey, $member, $schedule, $amount)) instanceof Contribution) {
             return $existing;
@@ -45,7 +50,7 @@ final readonly class RecordContribution
         $this->check($member, $schedule, $amount, $receivedOn);
 
         try {
-            return $this->record($member, $schedule, $amount, $method, $receivedOn, $recordedBy, $idempotencyKey);
+            return $this->record($member, $schedule, $amount, $method, $receivedOn, $recordedBy, $idempotencyKey, $fromSuspense);
         } catch (UniqueConstraintViolationException $e) {
             // Two requests with the same key raced; the other one won.
             return ($idempotencyKey !== null ? $this->replay($idempotencyKey, $member, $schedule, $amount) : null) ?? throw $e;
@@ -60,8 +65,9 @@ final readonly class RecordContribution
         CarbonImmutable $receivedOn,
         ?Membership $recordedBy,
         ?string $idempotencyKey,
+        bool $fromSuspense,
     ): Contribution {
-        return DB::transaction(function () use ($member, $schedule, $amount, $method, $receivedOn, $recordedBy, $idempotencyKey) {
+        return DB::transaction(function () use ($member, $schedule, $amount, $method, $receivedOn, $recordedBy, $idempotencyKey, $fromSuspense) {
             $contribution = Contribution::query()->create([
                 'schedule_id' => $schedule->getKey(),
                 'member_id' => $member->getKey(),
@@ -74,10 +80,10 @@ final readonly class RecordContribution
 
             $account = $schedule->account();
             $entry = $this->ledger->post(new EntryData(
-                type: EntryType::Contribution,
-                description: "{$schedule->name}: member {$member->member_no} ({$method->value})",
+                type: $fromSuspense ? EntryType::ReceiptAllocated : EntryType::Contribution,
+                description: "{$schedule->name}: member {$member->member_no} ({$method->value})".($fromSuspense ? ', allocated from unallocated receipts' : ''),
                 lines: [
-                    LineData::debit($method->receivingAccount(), $amount),
+                    LineData::debit($fromSuspense ? AccountCode::UnallocatedReceipts : $method->receivingAccount(), $amount),
                     LineData::credit($account, $amount, $account->hasMemberSubledger() ? $member : null),
                 ],
                 effectiveDate: $receivedOn,
