@@ -143,6 +143,9 @@ Section references (§) point to `docs/SPEC.md`.
     disbursement with the fee, repayment allocation (also from unallocated receipts) and `loans:penalties`. 61 tests,
     the shared vectors included on disbursed loans. The API and web screens are next; defaulting and write-off later.
   - 2026-12-04: API v1 for the app: products, quote, apply, guarantee, submit, cancel, recommend and decide.
+  - 2026-12-04: web pages (`groups/loans`, `groups/loan`): products for the chair and treasurer, applying with
+    guarantors, each next step by role, the schedule and repayments; the demo seeds a loan in each state. The Kiswahili
+    strings for the loan pages need Brian's review.
 - [ ] Merry-go-round cycles and slots (§8).
 - [ ] Notifications (§11):
   - Africa's Talking SMS (sandbox), FCM (HTTP v1), and mail via Mailpit locally / SES in production;

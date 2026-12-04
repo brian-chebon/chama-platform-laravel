@@ -1,5 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, HandCoins, House, LayoutGrid, Users } from 'lucide-react';
+import {
+    BookOpen,
+    HandCoins,
+    House,
+    Landmark,
+    LayoutGrid,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { GroupSwitcher } from '@/components/group-switcher';
 import { NavFooter } from '@/components/nav-footer';
@@ -18,6 +25,7 @@ import { useTrans } from '@/hooks/use-trans';
 import { dashboard } from '@/routes';
 import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
+import { index as loans } from '@/routes/groups/loans';
 import { index as members } from '@/routes/groups/members';
 import type { NavItem } from '@/types';
 
@@ -45,6 +53,11 @@ export function AppSidebar() {
                   title: t('Contributions'),
                   href: contributions(currentGroup.id),
                   icon: HandCoins,
+              },
+              {
+                  title: t('Loans'),
+                  href: loans(currentGroup.id),
+                  icon: Landmark,
               },
           ]
         : [{ title: t('Dashboard'), href: dashboard(), icon: LayoutGrid }];

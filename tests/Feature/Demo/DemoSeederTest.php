@@ -8,6 +8,9 @@ use App\Domain\Groups\Models\Group;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Ledger\LedgerVerifier;
+use App\Domain\Loans\Enums\LoanStatus;
+use App\Domain\Loans\Models\Loan;
+use App\Domain\Loans\Models\LoanRepayment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoSeeder;
@@ -69,4 +72,19 @@ it('puts the two demo logins in the sandbox group, and only they know their pass
 
     $this->post(route('login.store'), ['email' => $someoneElse->email, 'password' => 'password']);
     $this->assertGuest();
+});
+
+it('seeds loans in each state a visitor should see, with the ledger still balanced', function (): void {
+    config()->set('demo.history_months', 9);
+    $this->seed(DemoSeeder::class);
+
+    resolve(CurrentGroup::class)->run(Group::query()->where('name', 'Umoja Women Group')->sole(), function (): void {
+        $statuses = Loan::query()->pluck('status')->map(fn (LoanStatus $s): string => $s->value)->sort()->values()->all();
+        $verifier = resolve(LedgerVerifier::class);
+
+        expect($statuses)->toBe(['active', 'draft', 'repaid', 'submitted'])
+            ->and(LoanRepayment::query()->count())->toBeGreaterThan(3)
+            ->and($verifier->trialBalanceMinor())->toBe(0)
+            ->and($verifier->drift())->toBe([]);
+    });
 });

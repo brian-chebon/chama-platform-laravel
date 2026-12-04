@@ -64,3 +64,93 @@ export type GridCell = {
     expected: Money;
     covered: Money;
 };
+
+export type LoanStatus =
+    | 'draft'
+    | 'submitted'
+    | 'approved'
+    | 'rejected'
+    | 'cancelled'
+    | 'active'
+    | 'repaid'
+    | 'defaulted'
+    | 'written_off';
+
+/** A loan product (SPEC §7). Rates are per month in basis points: 100 = 1%. */
+export type LoanProduct = {
+    id: string;
+    name: string;
+    interest_method: 'flat' | 'reducing';
+    rate_bp: number;
+    term_months: number;
+    savings_multiple_bp: number;
+    fee: { amount: Money | null; rate_bp: number | null };
+    penalty_bp: number;
+    grace_days: number;
+    guarantors_required: number;
+    min_membership_months: number;
+    active: boolean;
+};
+
+type Person = { id: string; member_no: string; name: string };
+
+export type LoanInstallment = {
+    number: number;
+    due_on: string;
+    principal: Money;
+    interest: Money;
+    penalty: Money;
+    paid: { principal: Money; interest: Money; penalty: Money };
+    owed: Money;
+    paid_on: string | null;
+};
+
+export type Loan = {
+    id: string;
+    status: LoanStatus;
+    product: { id: string; name: string };
+    member: Person;
+    principal: Money;
+    fee: Money;
+    net_disbursement: Money;
+    interest_method: 'flat' | 'reducing';
+    rate_bp: number;
+    term_months: number;
+    penalty_bp: number;
+    grace_days: number;
+    purpose: string | null;
+    guarantors: {
+        id: string;
+        member: Person;
+        amount: Money;
+        status: 'pending' | 'accepted' | 'declined';
+        responded_at: string | null;
+    }[];
+    outstanding?: Money;
+    installments?: LoanInstallment[];
+    repayments?: {
+        id: string;
+        amount: Money;
+        penalty: Money;
+        interest: Money;
+        principal: Money;
+        method: 'cash' | 'mpesa';
+        received_on: string;
+    }[];
+    approval?: {
+        id: string;
+        status: 'pending' | 'approved' | 'rejected';
+        maker: { id: string; name: string };
+        reason: string;
+        checker: { id: string; name: string } | null;
+        decision_note: string | null;
+        decided_at: string | null;
+    } | null;
+    submitted_at: string | null;
+    decided_at: string | null;
+    disbursed_on: string | null;
+    disbursement_method: 'cash' | 'mpesa' | null;
+    repaid_at: string | null;
+    cancelled_at: string | null;
+    created_at: string | null;
+};

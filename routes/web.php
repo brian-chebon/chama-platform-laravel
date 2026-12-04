@@ -6,6 +6,15 @@ use App\Http\Controllers\Web\GroupController;
 use App\Http\Controllers\Web\Groups\ContributionController;
 use App\Http\Controllers\Web\Groups\ContributionScheduleController;
 use App\Http\Controllers\Web\Groups\GroupHomeController;
+use App\Http\Controllers\Web\Groups\Loans\LoanCancellationController;
+use App\Http\Controllers\Web\Groups\Loans\LoanController;
+use App\Http\Controllers\Web\Groups\Loans\LoanDecisionController;
+use App\Http\Controllers\Web\Groups\Loans\LoanDisbursementController;
+use App\Http\Controllers\Web\Groups\Loans\LoanGuaranteeController;
+use App\Http\Controllers\Web\Groups\Loans\LoanProductController;
+use App\Http\Controllers\Web\Groups\Loans\LoanRecommendationController;
+use App\Http\Controllers\Web\Groups\Loans\LoanRepaymentController;
+use App\Http\Controllers\Web\Groups\Loans\LoanSubmissionController;
 use App\Http\Controllers\Web\Groups\MemberController;
 use App\Http\Controllers\Web\LocaleController;
 use App\Http\Controllers\Web\MemberStatementPdfController;
@@ -39,6 +48,20 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::get('contributions', [ContributionController::class, 'index'])->name('contributions.index');
         Route::post('contributions', [ContributionController::class, 'store'])->name('contributions.store');
         Route::post('schedules', [ContributionScheduleController::class, 'store'])->name('schedules.store');
+
+        // Loans (SPEC §7).
+        Route::get('loans', [LoanController::class, 'index'])->name('loans.index');
+        Route::post('loans', [LoanController::class, 'store'])->name('loans.store');
+        Route::get('loans/{loan}', [LoanController::class, 'show'])->whereUlid('loan')->name('loans.show');
+        Route::post('loans/{loan}/guarantee', LoanGuaranteeController::class)->whereUlid('loan')->name('loans.guarantee');
+        Route::post('loans/{loan}/submit', LoanSubmissionController::class)->whereUlid('loan')->name('loans.submit');
+        Route::post('loans/{loan}/cancel', LoanCancellationController::class)->whereUlid('loan')->name('loans.cancel');
+        Route::post('loans/{loan}/recommend', LoanRecommendationController::class)->whereUlid('loan')->name('loans.recommend');
+        Route::post('loans/{loan}/decision', LoanDecisionController::class)->whereUlid('loan')->name('loans.decision');
+        Route::post('loans/{loan}/disburse', LoanDisbursementController::class)->whereUlid('loan')->name('loans.disburse');
+        Route::post('loans/{loan}/repayments', [LoanRepaymentController::class, 'store'])->whereUlid('loan')->name('loans.repayments.store');
+        Route::post('loan-products', [LoanProductController::class, 'store'])->name('loan-products.store');
+        Route::put('loan-products/{product}', [LoanProductController::class, 'update'])->whereUlid('product')->name('loan-products.update');
     });
 });
 

@@ -22,6 +22,18 @@ use App\Domain\Groups\Models\Group;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Ledger\Enums\AccountCode;
+use App\Domain\Loans\Actions\ApplyForLoan;
+use App\Domain\Loans\Actions\ApplyLoanPenalties;
+use App\Domain\Loans\Actions\DecideLoanApproval;
+use App\Domain\Loans\Actions\DisburseLoan;
+use App\Domain\Loans\Actions\RecordLoanRepayment;
+use App\Domain\Loans\Actions\RequestLoanApproval;
+use App\Domain\Loans\Actions\RespondToGuarantee;
+use App\Domain\Loans\Actions\SaveLoanProduct;
+use App\Domain\Loans\Actions\SubmitLoan;
+use App\Domain\Loans\Enums\InterestMethod;
+use App\Domain\Loans\LoanEligibility;
+use App\Domain\Loans\Models\LoanProduct;
 use App\Domain\Shared\Money;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -99,6 +111,16 @@ final class DemoSeeder extends Seeder
         private readonly VoidContribution $voidContribution,
         private readonly CurrentGroup $currentGroup,
         private readonly DemoMode $demo,
+        private readonly SaveLoanProduct $saveLoanProduct,
+        private readonly LoanEligibility $loanEligibility,
+        private readonly ApplyForLoan $applyForLoan,
+        private readonly RespondToGuarantee $respondToGuarantee,
+        private readonly SubmitLoan $submitLoan,
+        private readonly RequestLoanApproval $requestLoanApproval,
+        private readonly DecideLoanApproval $decideLoanApproval,
+        private readonly DisburseLoan $disburseLoan,
+        private readonly RecordLoanRepayment $recordLoanRepayment,
+        private readonly ApplyLoanPenalties $applyLoanPenalties,
     ) {}
 
     public function run(): void
@@ -192,6 +214,7 @@ final class DemoSeeder extends Seeder
                     $this->recordHistory($schedule, $members, $treasurer['membership'] ?? null);
                 }
 
+                $this->seedLoans($members);
                 $this->applyExits($members);
             });
         });
@@ -308,6 +331,127 @@ final class DemoSeeder extends Seeder
                 $this->travelTo($paidOn->addDay()->setTime(9, 15));
                 $this->voidContribution->handle($copy, 'Recorded twice by mistake.', $treasurer);
             }
+        }
+    }
+
+    /**
+     * Loans in every state a visitor should see (SPEC §7): one repaid, one being repaid with a late installment, one
+     * waiting for the second official, and a draft waiting for a guarantor. Amounts follow each borrower's real limit,
+     * so the rules pass the way they would for a real group.
+     *
+     * @param  list<array{membership: Membership, habit: string, leaves: CarbonImmutable|null, status: MembershipStatus}>  $members
+     */
+    private function seedLoans(array $members): void
+    {
+        $byRole = collect($members)->map(fn (array $m): Membership => $m['membership'])->keyBy(fn (Membership $m): string => $m->role->value);
+        $chair = $byRole->get(MembershipRole::Chairperson->value);
+        $treasurer = $byRole->get(MembershipRole::Treasurer->value);
+        $stayers = collect($members)
+            ->filter(fn (array $m): bool => $m['leaves'] === null && $m['membership']->role === MembershipRole::Member)
+            ->map(fn (array $m): Membership => $m['membership'])
+            ->sortBy(fn (Membership $m): string => $m->joined_at?->toDateString() ?? '')
+            ->values();
+
+        if (! $chair instanceof Membership || ! $treasurer instanceof Membership || $stayers->count() < 6) {
+            return;
+        }
+
+        $this->travelTo($this->start->addMonthsNoOverflow(1)->setTime(11, 0));
+        $development = $this->saveLoanProduct->handle([
+            'name' => 'Development', 'interest_method' => InterestMethod::Reducing, 'rate_bp' => 100, 'term_months' => 6,
+            'savings_multiple_bp' => 30_000, 'fee_bp' => 100, 'penalty_bp' => 1_000, 'grace_days' => 7, 'guarantors_required' => 2,
+            'min_membership_months' => 6,
+        ]);
+        $emergency = $this->saveLoanProduct->handle([
+            'name' => 'Emergency', 'interest_method' => InterestMethod::Flat, 'rate_bp' => 200, 'term_months' => 3,
+            'savings_multiple_bp' => 10_000, 'fee_minor' => Money::ofMinor(10_000), 'penalty_bp' => 500, 'grace_days' => 3,
+            'min_membership_months' => 3,
+        ]);
+
+        [$a, $b, $c, $d, $e, $f] = $stayers->take(6)->all();
+        $officials = [$treasurer, $chair];
+
+        $this->lend($emergency, $a, [], $this->today->subMonthsNoOverflow(6), $officials, paidInstallments: 3);
+        // Paid the first installment only, so the second is late and penalised.
+        $this->lend($development, $b, [$c, $d], $this->today->subMonthsNoOverflow(3), $officials, paidInstallments: 1);
+        $this->lend($development, $e, [$c, $f], $this->today->subDays(2), $officials, stopAt: 'recommended');
+        $this->lend($emergency, $a, [$f], $this->today, $officials, stopAt: 'draft');
+
+        // Late installments get their penalty, as the nightly job would have done.
+        $this->travelTo($this->now);
+        $this->applyLoanPenalties->handle($this->today);
+    }
+
+    /**
+     * One loan through its life up to $stopAt, starting on $on: half the borrower's room under the product's limit,
+     * guarantors pledging what their free savings allow, and repayments made on their due dates.
+     *
+     * @param  list<Membership>  $guarantors
+     * @param  array{Membership, Membership}  $officials  the maker and the checker
+     */
+    private function lend(
+        LoanProduct $product,
+        Membership $borrower,
+        array $guarantors,
+        CarbonImmutable $on,
+        array $officials,
+        int $paidInstallments = 0,
+        string $stopAt = 'disbursed',
+    ): void {
+        $this->travelTo($on->setTime(10, 0));
+        $room = $product->limitFor($this->loanEligibility->freeSavings($borrower))->minus($this->loanEligibility->owedOnOpenLoans($borrower));
+        $principal = Money::ofMinor(intdiv($room->minor, 2 * 100_000) * 100_000); // half the room, in whole thousands
+
+        if ($principal->lessThan(Money::ofMinor(200_000))) {
+            return;
+        }
+
+        $pledges = [];
+
+        foreach ($guarantors as $guarantor) {
+            $free = $this->loanEligibility->freeSavings($guarantor);
+            $pledge = Money::ofMinor(intdiv(min($free->minor, intdiv($principal->minor, 2)), 10_000) * 10_000);
+
+            if ($pledge->isPositive()) {
+                $pledges[] = ['member' => $guarantor, 'amount' => $pledge];
+            }
+        }
+
+        // A short history (the tests seed two months) leaves some borrowers too new or too poor: skip those loans.
+        if (! $this->loanEligibility->quote($product, $borrower, $principal, $on)->eligible() || count($pledges) < $product->guarantors_required) {
+            return;
+        }
+
+        $loan = $this->applyForLoan->handle($product, $borrower, $principal, $pledges, $this->pick(['Stock for the shop', 'School fees', 'A dairy cow', 'Seeds and fertiliser', 'Repairs to the house']), $borrower);
+
+        if ($stopAt === 'draft') {
+            return;
+        }
+
+        foreach ($pledges as $pledge) {
+            $this->respondToGuarantee->handle($loan, $pledge['member'], true);
+        }
+
+        $this->submitLoan->handle($loan);
+        [$maker, $checker] = $officials;
+        $approval = $this->requestLoanApproval->handle($loan, $maker, 'Saves every month; the purpose is checked.');
+
+        if ($stopAt === 'recommended') {
+            return;
+        }
+
+        $this->decideLoanApproval->handle($approval, $checker, true, 'Agreed at the meeting.');
+        $this->disburseLoan->handle($loan, $maker, PaymentMethod::Mpesa, $on);
+
+        foreach ($loan->installments()->limit($paidInstallments)->get() as $installment) {
+            $due = CarbonImmutable::parse($installment->due_on->toDateString(), self::TIMEZONE);
+
+            if ($due->gt($this->today)) {
+                break;
+            }
+
+            $this->travelTo($due->setTime(17, 30));
+            $this->recordLoanRepayment->handle($loan, $installment->refresh()->owed(), PaymentMethod::Mpesa, $due, $maker);
         }
     }
 
