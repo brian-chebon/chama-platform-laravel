@@ -1,0 +1,80 @@
+{
+    "data": {
+        "product": {
+            "id": "01je6q4m2z0000000000000061",
+            "name": "Development"
+        },
+        "principal": {
+            "minor": 500000,
+            "currency": "KES",
+            "formatted": "KES 5,000.00"
+        },
+        "fee": {
+            "minor": 5000,
+            "currency": "KES",
+            "formatted": "KES 50.00"
+        },
+        "net_disbursement": {
+            "minor": 495000,
+            "currency": "KES",
+            "formatted": "KES 4,950.00"
+        },
+        "free_savings": {
+            "minor": 400000,
+            "currency": "KES",
+            "formatted": "KES 4,000.00"
+        },
+        "owed_on_other_loans": {
+            "minor": 0,
+            "currency": "KES",
+            "formatted": "KES 0.00"
+        },
+        "limit": {
+            "minor": 1200000,
+            "currency": "KES",
+            "formatted": "KES 12,000.00"
+        },
+        "eligible": true,
+        "problems": [],
+        "schedule": {
+            "installment": {
+                "minor": 170011,
+                "currency": "KES",
+                "formatted": "KES 1,700.11"
+            },
+            "total_interest": {
+                "minor": 10033,
+                "currency": "KES",
+                "formatted": "KES 100.33"
+            },
+            "total_payable": {
+                "minor": 510033,
+                "currency": "KES",
+                "formatted": "KES 5,100.33"
+            },
+            "rows": [
+                {
+                    "n": 1,
+                    "principal_minor": 165011,
+                    "interest_minor": 5000,
+                    "payment_minor": 170011,
+                    "balance_minor": 334989
+                },
+                {
+                    "n": 2,
+                    "principal_minor": 166661,
+                    "interest_minor": 3350,
+                    "payment_minor": 170011,
+                    "balance_minor": 168328
+                },
+                {
+                    "n": 3,
+                    "principal_minor": 168328,
+                    "interest_minor": 1683,
+                    "payment_minor": 170011,
+                    "balance_minor": 0
+                }
+            ]
+        }
+    }
+}

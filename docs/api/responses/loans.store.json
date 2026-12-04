@@ -1,0 +1,68 @@
+{
+    "data": {
+        "id": "01je6q4m2z0000000000000062",
+        "status": "draft",
+        "product": {
+            "id": "01je6q4m2z0000000000000061",
+            "name": "Development"
+        },
+        "member": {
+            "id": "01je6q4m2z0000000000000017",
+            "member_no": "0002",
+            "name": "Baraka Mfano"
+        },
+        "principal": {
+            "minor": 500000,
+            "currency": "KES",
+            "formatted": "KES 5,000.00"
+        },
+        "fee": {
+            "minor": 5000,
+            "currency": "KES",
+            "formatted": "KES 50.00"
+        },
+        "net_disbursement": {
+            "minor": 495000,
+            "currency": "KES",
+            "formatted": "KES 4,950.00"
+        },
+        "interest_method": "reducing",
+        "rate_bp": 100,
+        "term_months": 3,
+        "penalty_bp": 1000,
+        "grace_days": 5,
+        "purpose": "Stock for the duka",
+        "guarantors": [
+            {
+                "id": "01je6q4m2z0000000000000063",
+                "member": {
+                    "id": "01je6q4m2z0000000000000016",
+                    "member_no": "0001",
+                    "name": "Neema Mfano"
+                },
+                "amount": {
+                    "minor": 200000,
+                    "currency": "KES",
+                    "formatted": "KES 2,000.00"
+                },
+                "status": "pending",
+                "responded_at": null
+            }
+        ],
+        "outstanding": {
+            "minor": 0,
+            "currency": "KES",
+            "formatted": "KES 0.00"
+        },
+        "installments": [],
+        "repayments": [],
+        "approval": null,
+        "submitted_at": null,
+        "decided_at": null,
+        "disbursed_on": null,
+        "disbursement_method": null,
+        "repaid_at": null,
+        "cancelled_at": null,
+        "created_at": "2026-04-10T06:00:00+00:00"
+    }
+}

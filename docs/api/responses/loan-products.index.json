@@ -1,0 +1,21 @@
+{
+    "data": [
+        {
+            "id": "01je6q4m2z0000000000000061",
+            "name": "Development",
+            "interest_method": "reducing",
+            "rate_bp": 100,
+            "term_months": 3,
+            "savings_multiple_bp": 30000,
+            "fee": {
+                "amount": null,
+                "rate_bp": 100
+            },
+            "penalty_bp": 1000,
+            "grace_days": 5,
+            "guarantors_required": 1,
+            "min_membership_months": 0,
+            "active": true
+        }
+    ]
+}

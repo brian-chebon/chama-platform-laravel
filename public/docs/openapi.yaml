@@ -29,6 +29,9 @@ tags:
     name: 'Offline sync'
     description: ''
   -
+    name: Loans
+    description: ''
+  -
     name: Payments
     description: ''
 components:
@@ -2434,6 +2437,3231 @@ paths:
         name: group
         description: "The group's ID (a ULID)."
         example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/loan-products':
+    get:
+      summary: 'List loan products'
+      operationId: listLoanProducts
+      description: 'The loans this group offers now, by name. Rates are per month in basis points (100 = 1%).'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000061
+                      name: Development
+                      interest_method: reducing
+                      rate_bp: 100
+                      term_months: 3
+                      savings_multiple_bp: 30000
+                      fee:
+                        amount: null
+                        rate_bp: 100
+                      penalty_bp: 1000
+                      grace_days: 5
+                      guarantors_required: 1
+                      min_membership_months: 0
+                      active: true
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000061
+                        name: Development
+                        interest_method: reducing
+                        rate_bp: 100
+                        term_months: 3
+                        savings_multiple_bp: 30000
+                        fee:
+                          amount: null
+                          rate_bp: 100
+                        penalty_bp: 1000
+                        grace_days: 5
+                        guarantors_required: 1
+                        min_membership_months: 0
+                        active: true
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000061
+                        name:
+                          type: string
+                          example: Development
+                        interest_method:
+                          type: string
+                          example: reducing
+                        rate_bp:
+                          type: integer
+                          example: 100
+                        term_months:
+                          type: integer
+                          example: 3
+                        savings_multiple_bp:
+                          type: integer
+                          example: 30000
+                        fee:
+                          type: object
+                          properties:
+                            amount:
+                              type: string
+                              example: null
+                              nullable: true
+                            rate_bp:
+                              type: integer
+                              example: 100
+                        penalty_bp:
+                          type: integer
+                          example: 1000
+                        grace_days:
+                          type: integer
+                          example: 5
+                        guarantors_required:
+                          type: integer
+                          example: 1
+                        min_membership_months:
+                          type: integer
+                          example: 0
+                        active:
+                          type: boolean
+                          example: true
+      tags:
+        - Loans
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/loan-products/{product}/quote':
+    post:
+      summary: 'Check a loan before applying'
+      operationId: checkALoanBeforeApplying
+      description: 'The schedule, the fee, what you would receive and your limit, with anything that stands in the way (`eligible` false and `problems` in words). Guarantors are checked on submission, not here. Nothing is saved.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    product:
+                      id: 01je6q4m2z0000000000000061
+                      name: Development
+                    principal:
+                      minor: 500000
+                      currency: KES
+                      formatted: 'KES 5,000.00'
+                    fee:
+                      minor: 5000
+                      currency: KES
+                      formatted: 'KES 50.00'
+                    net_disbursement:
+                      minor: 495000
+                      currency: KES
+                      formatted: 'KES 4,950.00'
+                    free_savings:
+                      minor: 400000
+                      currency: KES
+                      formatted: 'KES 4,000.00'
+                    owed_on_other_loans:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    limit:
+                      minor: 1200000
+                      currency: KES
+                      formatted: 'KES 12,000.00'
+                    eligible: true
+                    problems: []
+                    schedule:
+                      installment:
+                        minor: 170011
+                        currency: KES
+                        formatted: 'KES 1,700.11'
+                      total_interest:
+                        minor: 10033
+                        currency: KES
+                        formatted: 'KES 100.33'
+                      total_payable:
+                        minor: 510033
+                        currency: KES
+                        formatted: 'KES 5,100.33'
+                      rows:
+                        -
+                          'n': 1
+                          principal_minor: 165011
+                          interest_minor: 5000
+                          payment_minor: 170011
+                          balance_minor: 334989
+                        -
+                          'n': 2
+                          principal_minor: 166661
+                          interest_minor: 3350
+                          payment_minor: 170011
+                          balance_minor: 168328
+                        -
+                          'n': 3
+                          principal_minor: 168328
+                          interest_minor: 1683
+                          payment_minor: 170011
+                          balance_minor: 0
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      product:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000061
+                          name:
+                            type: string
+                            example: Development
+                      principal:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 500000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 5,000.00'
+                      fee:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 5000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 50.00'
+                      net_disbursement:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 495000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 4,950.00'
+                      free_savings:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 400000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 4,000.00'
+                      owed_on_other_loans:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      limit:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 1200000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 12,000.00'
+                      eligible:
+                        type: boolean
+                        example: true
+                      problems:
+                        type: array
+                        example: []
+                      schedule:
+                        type: object
+                        properties:
+                          installment:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 170011
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 1,700.11'
+                          total_interest:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 10033
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 100.33'
+                          total_payable:
+                            type: object
+                            properties:
+                              minor:
+                                type: integer
+                                example: 510033
+                              currency:
+                                type: string
+                                example: KES
+                              formatted:
+                                type: string
+                                example: 'KES 5,100.33'
+                          rows:
+                            type: array
+                            example:
+                              -
+                                'n': 1
+                                principal_minor: 165011
+                                interest_minor: 5000
+                                payment_minor: 170011
+                                balance_minor: 334989
+                              -
+                                'n': 2
+                                principal_minor: 166661
+                                interest_minor: 3350
+                                payment_minor: 170011
+                                balance_minor: 168328
+                              -
+                                'n': 3
+                                principal_minor: 168328
+                                interest_minor: 1683
+                                payment_minor: 170011
+                                balance_minor: 0
+                            items:
+                              type: object
+                              properties:
+                                'n':
+                                  type: integer
+                                  example: 1
+                                principal_minor:
+                                  type: integer
+                                  example: 165011
+                                interest_minor:
+                                  type: integer
+                                  example: 5000
+                                payment_minor:
+                                  type: integer
+                                  example: 170011
+                                balance_minor:
+                                  type: integer
+                                  example: 334989
+      tags:
+        - Loans
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                principal_minor:
+                  type: integer
+                  description: 'The amount to borrow, in cents. Must be at least 100. Must not be greater than 10000000000.'
+                  example: 3000000
+              required:
+                - principal_minor
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: product
+        description: ''
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/loans':
+    get:
+      summary: 'List loans'
+      operationId: listLoans
+      description: 'Newest first. Officials see every loan and can filter by member; others see the loans they borrowed or were asked to guarantee.'
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'Only loans in this state: `draft`, `submitted`, `approved`, `active`, `repaid`, `rejected`, `cancelled`, `defaulted` or `written_off`. Officials use `submitted` for their approvals inbox.'
+          example: active
+          required: false
+          schema:
+            type: string
+            description: 'Only loans in this state: `draft`, `submitted`, `approved`, `active`, `repaid`, `rejected`, `cancelled`, `defaulted` or `written_off`. Officials use `submitted` for their approvals inbox.'
+            example: active
+            enum:
+              - draft
+              - submitted
+              - approved
+              - rejected
+              - cancelled
+              - active
+              - repaid
+              - defaulted
+              - written_off
+        -
+          in: query
+          name: member
+          description: "Officials only: one member's loans (a membership ID). Must be 26 characters."
+          example: null
+          required: false
+          schema:
+            type: string
+            description: "Officials only: one member's loans (a membership ID). Must be 26 characters."
+            example: null
+        -
+          in: query
+          name: per_page
+          description: 'Page size. Default 25. Must be between 1 and 100.'
+          example: 25
+          required: false
+          schema:
+            type: integer
+            description: 'Page size. Default 25. Must be between 1 and 100.'
+            example: 25
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000082
+                      status: cancelled
+                      product:
+                        id: 01je6q4m2z0000000000000061
+                        name: Development
+                      member:
+                        id: 01je6q4m2z0000000000000017
+                        member_no: '0002'
+                        name: 'Baraka Mfano'
+                      principal:
+                        minor: 100000
+                        currency: KES
+                        formatted: 'KES 1,000.00'
+                      fee:
+                        minor: 1000
+                        currency: KES
+                        formatted: 'KES 10.00'
+                      net_disbursement:
+                        minor: 99000
+                        currency: KES
+                        formatted: 'KES 990.00'
+                      interest_method: reducing
+                      rate_bp: 100
+                      term_months: 3
+                      penalty_bp: 1000
+                      grace_days: 5
+                      purpose: null
+                      guarantors: []
+                      submitted_at: null
+                      decided_at: null
+                      disbursed_on: null
+                      disbursement_method: null
+                      repaid_at: null
+                      cancelled_at: '2026-04-10T06:00:00+00:00'
+                      created_at: '2026-04-10T06:00:00+00:00'
+                    -
+                      id: 01je6q4m2z0000000000000062
+                      status: active
+                      product:
+                        id: 01je6q4m2z0000000000000061
+                        name: Development
+                      member:
+                        id: 01je6q4m2z0000000000000017
+                        member_no: '0002'
+                        name: 'Baraka Mfano'
+                      principal:
+                        minor: 500000
+                        currency: KES
+                        formatted: 'KES 5,000.00'
+                      fee:
+                        minor: 5000
+                        currency: KES
+                        formatted: 'KES 50.00'
+                      net_disbursement:
+                        minor: 495000
+                        currency: KES
+                        formatted: 'KES 4,950.00'
+                      interest_method: reducing
+                      rate_bp: 100
+                      term_months: 3
+                      penalty_bp: 1000
+                      grace_days: 5
+                      purpose: 'Stock for the duka'
+                      guarantors:
+                        -
+                          id: 01je6q4m2z0000000000000063
+                          member:
+                            id: 01je6q4m2z0000000000000016
+                            member_no: '0001'
+                            name: 'Neema Mfano'
+                          amount:
+                            minor: 200000
+                            currency: KES
+                            formatted: 'KES 2,000.00'
+                          status: accepted
+                          responded_at: '2026-04-10T06:00:00+00:00'
+                      submitted_at: '2026-04-10T06:00:00+00:00'
+                      decided_at: '2026-04-10T06:00:00+00:00'
+                      disbursed_on: '2026-04-10'
+                      disbursement_method: mpesa
+                      repaid_at: null
+                      cancelled_at: null
+                      created_at: '2026-04-10T06:00:00+00:00'
+                  links:
+                    first: null
+                    last: null
+                    prev: null
+                    next: null
+                  meta:
+                    path: 'http://localhost/api/v1/groups/01je6q4m2z0000000000000001/loans'
+                    per_page: 25
+                    next_cursor: null
+                    prev_cursor: null
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000082
+                        status: cancelled
+                        product:
+                          id: 01je6q4m2z0000000000000061
+                          name: Development
+                        member:
+                          id: 01je6q4m2z0000000000000017
+                          member_no: '0002'
+                          name: 'Baraka Mfano'
+                        principal:
+                          minor: 100000
+                          currency: KES
+                          formatted: 'KES 1,000.00'
+                        fee:
+                          minor: 1000
+                          currency: KES
+                          formatted: 'KES 10.00'
+                        net_disbursement:
+                          minor: 99000
+                          currency: KES
+                          formatted: 'KES 990.00'
+                        interest_method: reducing
+                        rate_bp: 100
+                        term_months: 3
+                        penalty_bp: 1000
+                        grace_days: 5
+                        purpose: null
+                        guarantors: []
+                        submitted_at: null
+                        decided_at: null
+                        disbursed_on: null
+                        disbursement_method: null
+                        repaid_at: null
+                        cancelled_at: '2026-04-10T06:00:00+00:00'
+                        created_at: '2026-04-10T06:00:00+00:00'
+                      -
+                        id: 01je6q4m2z0000000000000062
+                        status: active
+                        product:
+                          id: 01je6q4m2z0000000000000061
+                          name: Development
+                        member:
+                          id: 01je6q4m2z0000000000000017
+                          member_no: '0002'
+                          name: 'Baraka Mfano'
+                        principal:
+                          minor: 500000
+                          currency: KES
+                          formatted: 'KES 5,000.00'
+                        fee:
+                          minor: 5000
+                          currency: KES
+                          formatted: 'KES 50.00'
+                        net_disbursement:
+                          minor: 495000
+                          currency: KES
+                          formatted: 'KES 4,950.00'
+                        interest_method: reducing
+                        rate_bp: 100
+                        term_months: 3
+                        penalty_bp: 1000
+                        grace_days: 5
+                        purpose: 'Stock for the duka'
+                        guarantors:
+                          -
+                            id: 01je6q4m2z0000000000000063
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            amount:
+                              minor: 200000
+                              currency: KES
+                              formatted: 'KES 2,000.00'
+                            status: accepted
+                            responded_at: '2026-04-10T06:00:00+00:00'
+                        submitted_at: '2026-04-10T06:00:00+00:00'
+                        decided_at: '2026-04-10T06:00:00+00:00'
+                        disbursed_on: '2026-04-10'
+                        disbursement_method: mpesa
+                        repaid_at: null
+                        cancelled_at: null
+                        created_at: '2026-04-10T06:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000082
+                        status:
+                          type: string
+                          example: cancelled
+                        product:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000061
+                            name:
+                              type: string
+                              example: Development
+                        member:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000017
+                            member_no:
+                              type: string
+                              example: '0002'
+                            name:
+                              type: string
+                              example: 'Baraka Mfano'
+                        principal:
+                          type: object
+                          properties:
+                            minor:
+                              type: integer
+                              example: 100000
+                            currency:
+                              type: string
+                              example: KES
+                            formatted:
+                              type: string
+                              example: 'KES 1,000.00'
+                        fee:
+                          type: object
+                          properties:
+                            minor:
+                              type: integer
+                              example: 1000
+                            currency:
+                              type: string
+                              example: KES
+                            formatted:
+                              type: string
+                              example: 'KES 10.00'
+                        net_disbursement:
+                          type: object
+                          properties:
+                            minor:
+                              type: integer
+                              example: 99000
+                            currency:
+                              type: string
+                              example: KES
+                            formatted:
+                              type: string
+                              example: 'KES 990.00'
+                        interest_method:
+                          type: string
+                          example: reducing
+                        rate_bp:
+                          type: integer
+                          example: 100
+                        term_months:
+                          type: integer
+                          example: 3
+                        penalty_bp:
+                          type: integer
+                          example: 1000
+                        grace_days:
+                          type: integer
+                          example: 5
+                        purpose:
+                          type: string
+                          example: null
+                          nullable: true
+                        guarantors:
+                          type: array
+                          example: []
+                        submitted_at:
+                          type: string
+                          example: null
+                          nullable: true
+                        decided_at:
+                          type: string
+                          example: null
+                          nullable: true
+                        disbursed_on:
+                          type: string
+                          example: null
+                          nullable: true
+                        disbursement_method:
+                          type: string
+                          example: null
+                          nullable: true
+                        repaid_at:
+                          type: string
+                          example: null
+                          nullable: true
+                        cancelled_at:
+                          type: string
+                          example: '2026-04-10T06:00:00+00:00'
+                        created_at:
+                          type: string
+                          example: '2026-04-10T06:00:00+00:00'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                        example: null
+                        nullable: true
+                      last:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev:
+                        type: string
+                        example: null
+                        nullable: true
+                      next:
+                        type: string
+                        example: null
+                        nullable: true
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type: string
+                        example: 'http://localhost/api/v1/groups/01je6q4m2z0000000000000001/loans'
+                      per_page:
+                        type: integer
+                        example: 25
+                      next_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+      tags:
+        - Loans
+    post:
+      summary: 'Apply for a loan'
+      operationId: applyForALoan
+      description: 'Starts a draft and asks the guarantors you name; each answers with `POST loans/{loan}/guarantee`. Officials may apply for another member with `member_id`. The terms are copied from the product and never change after.'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000062
+                    status: draft
+                    product:
+                      id: 01je6q4m2z0000000000000061
+                      name: Development
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    principal:
+                      minor: 500000
+                      currency: KES
+                      formatted: 'KES 5,000.00'
+                    fee:
+                      minor: 5000
+                      currency: KES
+                      formatted: 'KES 50.00'
+                    net_disbursement:
+                      minor: 495000
+                      currency: KES
+                      formatted: 'KES 4,950.00'
+                    interest_method: reducing
+                    rate_bp: 100
+                    term_months: 3
+                    penalty_bp: 1000
+                    grace_days: 5
+                    purpose: 'Stock for the duka'
+                    guarantors:
+                      -
+                        id: 01je6q4m2z0000000000000063
+                        member:
+                          id: 01je6q4m2z0000000000000016
+                          member_no: '0001'
+                          name: 'Neema Mfano'
+                        amount:
+                          minor: 200000
+                          currency: KES
+                          formatted: 'KES 2,000.00'
+                        status: pending
+                        responded_at: null
+                    outstanding:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    installments: []
+                    repayments: []
+                    approval: null
+                    submitted_at: null
+                    decided_at: null
+                    disbursed_on: null
+                    disbursement_method: null
+                    repaid_at: null
+                    cancelled_at: null
+                    created_at: '2026-04-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000062
+                      status:
+                        type: string
+                        example: draft
+                      product:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000061
+                          name:
+                            type: string
+                            example: Development
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      principal:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 500000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 5,000.00'
+                      fee:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 5000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 50.00'
+                      net_disbursement:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 495000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 4,950.00'
+                      interest_method:
+                        type: string
+                        example: reducing
+                      rate_bp:
+                        type: integer
+                        example: 100
+                      term_months:
+                        type: integer
+                        example: 3
+                      penalty_bp:
+                        type: integer
+                        example: 1000
+                      grace_days:
+                        type: integer
+                        example: 5
+                      purpose:
+                        type: string
+                        example: 'Stock for the duka'
+                      guarantors:
+                        type: array
+                        example:
+                          -
+                            id: 01je6q4m2z0000000000000063
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            amount:
+                              minor: 200000
+                              currency: KES
+                              formatted: 'KES 2,000.00'
+                            status: pending
+                            responded_at: null
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000063
+                            member:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000016
+                                member_no:
+                                  type: string
+                                  example: '0001'
+                                name:
+                                  type: string
+                                  example: 'Neema Mfano'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 200000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 2,000.00'
+                            status:
+                              type: string
+                              example: pending
+                            responded_at:
+                              type: string
+                              example: null
+                              nullable: true
+                      outstanding:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      installments:
+                        type: array
+                        example: []
+                      repayments:
+                        type: array
+                        example: []
+                      approval:
+                        type: string
+                        example: null
+                        nullable: true
+                      submitted_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      decided_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursed_on:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursement_method:
+                        type: string
+                        example: null
+                        nullable: true
+                      repaid_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+      tags:
+        - Loans
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: string
+                  description: 'The loan product. Must be 26 characters.'
+                  example: 01je6q4m2z0000000000000040
+                principal_minor:
+                  type: integer
+                  description: 'The amount to borrow, in cents. Must be at least 100. Must not be greater than 10000000000.'
+                  example: 3000000
+                purpose:
+                  type: string
+                  description: 'What the money is for, for the officials deciding. Must not be greater than 200 characters.'
+                  example: 'A dairy cow'
+                  nullable: true
+                member_id:
+                  type: string
+                  description: 'Officials only: apply for this member. Defaults to you. Must be 26 characters.'
+                  example: null
+                guarantors:
+                  type: array
+                  description: 'The members asked to guarantee it; each answers in the app. Must not have more than 10 items.'
+                  example:
+                    -
+                      member_id: 01je6q4m2z0000000000000016
+                      amount_minor: 1000000
+                  items:
+                    type: object
+                    properties:
+                      member_id:
+                        type: string
+                        description: 'A member of this group, not the borrower. Must be 26 characters.'
+                        example: 01je6q4m2z0000000000000016
+                      amount_minor:
+                        type: integer
+                        description: 'Their pledge, in cents. It locks that much of their savings while the loan is open. Must be at least 100.'
+                        example: 1000000
+                    required:
+                      - member_id
+                      - amount_minor
+              required:
+                - product_id
+                - principal_minor
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/loans/{loan}':
+    get:
+      summary: 'Show a loan'
+      operationId: showALoan
+      description: 'With its schedule, repayments, guarantors and the latest approval. 404 for a loan you may not see.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000062
+                    status: active
+                    product:
+                      id: 01je6q4m2z0000000000000061
+                      name: Development
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    principal:
+                      minor: 500000
+                      currency: KES
+                      formatted: 'KES 5,000.00'
+                    fee:
+                      minor: 5000
+                      currency: KES
+                      formatted: 'KES 50.00'
+                    net_disbursement:
+                      minor: 495000
+                      currency: KES
+                      formatted: 'KES 4,950.00'
+                    interest_method: reducing
+                    rate_bp: 100
+                    term_months: 3
+                    penalty_bp: 1000
+                    grace_days: 5
+                    purpose: 'Stock for the duka'
+                    guarantors:
+                      -
+                        id: 01je6q4m2z0000000000000063
+                        member:
+                          id: 01je6q4m2z0000000000000016
+                          member_no: '0001'
+                          name: 'Neema Mfano'
+                        amount:
+                          minor: 200000
+                          currency: KES
+                          formatted: 'KES 2,000.00'
+                        status: accepted
+                        responded_at: '2026-04-10T06:00:00+00:00'
+                    outstanding:
+                      minor: 336633
+                      currency: KES
+                      formatted: 'KES 3,366.33'
+                    installments:
+                      -
+                        number: 1
+                        due_on: '2026-05-10'
+                        principal:
+                          minor: 165011
+                          currency: KES
+                          formatted: 'KES 1,650.11'
+                        interest:
+                          minor: 5000
+                          currency: KES
+                          formatted: 'KES 50.00'
+                        penalty:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        paid:
+                          principal:
+                            minor: 165011
+                            currency: KES
+                            formatted: 'KES 1,650.11'
+                          interest:
+                            minor: 5000
+                            currency: KES
+                            formatted: 'KES 50.00'
+                          penalty:
+                            minor: 0
+                            currency: KES
+                            formatted: 'KES 0.00'
+                        owed:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        paid_on: '2026-04-10'
+                      -
+                        number: 2
+                        due_on: '2026-06-10'
+                        principal:
+                          minor: 166661
+                          currency: KES
+                          formatted: 'KES 1,666.61'
+                        interest:
+                          minor: 3350
+                          currency: KES
+                          formatted: 'KES 33.50'
+                        penalty:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        paid:
+                          principal:
+                            minor: 39
+                            currency: KES
+                            formatted: 'KES 0.39'
+                          interest:
+                            minor: 3350
+                            currency: KES
+                            formatted: 'KES 33.50'
+                          penalty:
+                            minor: 0
+                            currency: KES
+                            formatted: 'KES 0.00'
+                        owed:
+                          minor: 166622
+                          currency: KES
+                          formatted: 'KES 1,666.22'
+                        paid_on: null
+                      -
+                        number: 3
+                        due_on: '2026-07-10'
+                        principal:
+                          minor: 168328
+                          currency: KES
+                          formatted: 'KES 1,683.28'
+                        interest:
+                          minor: 1683
+                          currency: KES
+                          formatted: 'KES 16.83'
+                        penalty:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        paid:
+                          principal:
+                            minor: 0
+                            currency: KES
+                            formatted: 'KES 0.00'
+                          interest:
+                            minor: 0
+                            currency: KES
+                            formatted: 'KES 0.00'
+                          penalty:
+                            minor: 0
+                            currency: KES
+                            formatted: 'KES 0.00'
+                        owed:
+                          minor: 170011
+                          currency: KES
+                          formatted: 'KES 1,700.11'
+                        paid_on: null
+                    repayments:
+                      -
+                        id: 01je6q4m2z0000000000000076
+                        amount:
+                          minor: 173400
+                          currency: KES
+                          formatted: 'KES 1,734.00'
+                        penalty:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        interest:
+                          minor: 8350
+                          currency: KES
+                          formatted: 'KES 83.50'
+                        principal:
+                          minor: 165050
+                          currency: KES
+                          formatted: 'KES 1,650.50'
+                        method: mpesa
+                        received_on: '2026-04-10'
+                    approval:
+                      id: 01je6q4m2z0000000000000064
+                      status: approved
+                      maker:
+                        id: 01je6q4m2z0000000000000016
+                        name: 'Neema Mfano'
+                      reason: 'Saves every month; the stock list is checked.'
+                      checker:
+                        id: 01je6q4m2z0000000000000055
+                        name: 'Jabali Mfano'
+                      decision_note: 'Agreed at the April meeting'
+                      decided_at: '2026-04-10T06:00:00+00:00'
+                    submitted_at: '2026-04-10T06:00:00+00:00'
+                    decided_at: '2026-04-10T06:00:00+00:00'
+                    disbursed_on: '2026-04-10'
+                    disbursement_method: mpesa
+                    repaid_at: null
+                    cancelled_at: null
+                    created_at: '2026-04-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000062
+                      status:
+                        type: string
+                        example: active
+                      product:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000061
+                          name:
+                            type: string
+                            example: Development
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      principal:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 500000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 5,000.00'
+                      fee:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 5000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 50.00'
+                      net_disbursement:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 495000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 4,950.00'
+                      interest_method:
+                        type: string
+                        example: reducing
+                      rate_bp:
+                        type: integer
+                        example: 100
+                      term_months:
+                        type: integer
+                        example: 3
+                      penalty_bp:
+                        type: integer
+                        example: 1000
+                      grace_days:
+                        type: integer
+                        example: 5
+                      purpose:
+                        type: string
+                        example: 'Stock for the duka'
+                      guarantors:
+                        type: array
+                        example:
+                          -
+                            id: 01je6q4m2z0000000000000063
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            amount:
+                              minor: 200000
+                              currency: KES
+                              formatted: 'KES 2,000.00'
+                            status: accepted
+                            responded_at: '2026-04-10T06:00:00+00:00'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000063
+                            member:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000016
+                                member_no:
+                                  type: string
+                                  example: '0001'
+                                name:
+                                  type: string
+                                  example: 'Neema Mfano'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 200000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 2,000.00'
+                            status:
+                              type: string
+                              example: accepted
+                            responded_at:
+                              type: string
+                              example: '2026-04-10T06:00:00+00:00'
+                      outstanding:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 336633
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 3,366.33'
+                      installments:
+                        type: array
+                        example:
+                          -
+                            number: 1
+                            due_on: '2026-05-10'
+                            principal:
+                              minor: 165011
+                              currency: KES
+                              formatted: 'KES 1,650.11'
+                            interest:
+                              minor: 5000
+                              currency: KES
+                              formatted: 'KES 50.00'
+                            penalty:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            paid:
+                              principal:
+                                minor: 165011
+                                currency: KES
+                                formatted: 'KES 1,650.11'
+                              interest:
+                                minor: 5000
+                                currency: KES
+                                formatted: 'KES 50.00'
+                              penalty:
+                                minor: 0
+                                currency: KES
+                                formatted: 'KES 0.00'
+                            owed:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            paid_on: '2026-04-10'
+                          -
+                            number: 2
+                            due_on: '2026-06-10'
+                            principal:
+                              minor: 166661
+                              currency: KES
+                              formatted: 'KES 1,666.61'
+                            interest:
+                              minor: 3350
+                              currency: KES
+                              formatted: 'KES 33.50'
+                            penalty:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            paid:
+                              principal:
+                                minor: 39
+                                currency: KES
+                                formatted: 'KES 0.39'
+                              interest:
+                                minor: 3350
+                                currency: KES
+                                formatted: 'KES 33.50'
+                              penalty:
+                                minor: 0
+                                currency: KES
+                                formatted: 'KES 0.00'
+                            owed:
+                              minor: 166622
+                              currency: KES
+                              formatted: 'KES 1,666.22'
+                            paid_on: null
+                          -
+                            number: 3
+                            due_on: '2026-07-10'
+                            principal:
+                              minor: 168328
+                              currency: KES
+                              formatted: 'KES 1,683.28'
+                            interest:
+                              minor: 1683
+                              currency: KES
+                              formatted: 'KES 16.83'
+                            penalty:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            paid:
+                              principal:
+                                minor: 0
+                                currency: KES
+                                formatted: 'KES 0.00'
+                              interest:
+                                minor: 0
+                                currency: KES
+                                formatted: 'KES 0.00'
+                              penalty:
+                                minor: 0
+                                currency: KES
+                                formatted: 'KES 0.00'
+                            owed:
+                              minor: 170011
+                              currency: KES
+                              formatted: 'KES 1,700.11'
+                            paid_on: null
+                        items:
+                          type: object
+                          properties:
+                            number:
+                              type: integer
+                              example: 1
+                            due_on:
+                              type: string
+                              example: '2026-05-10'
+                            principal:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 165011
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 1,650.11'
+                            interest:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 5000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 50.00'
+                            penalty:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 0
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 0.00'
+                            paid:
+                              type: object
+                              properties:
+                                principal:
+                                  type: object
+                                  properties:
+                                    minor:
+                                      type: integer
+                                      example: 165011
+                                    currency:
+                                      type: string
+                                      example: KES
+                                    formatted:
+                                      type: string
+                                      example: 'KES 1,650.11'
+                                interest:
+                                  type: object
+                                  properties:
+                                    minor:
+                                      type: integer
+                                      example: 5000
+                                    currency:
+                                      type: string
+                                      example: KES
+                                    formatted:
+                                      type: string
+                                      example: 'KES 50.00'
+                                penalty:
+                                  type: object
+                                  properties:
+                                    minor:
+                                      type: integer
+                                      example: 0
+                                    currency:
+                                      type: string
+                                      example: KES
+                                    formatted:
+                                      type: string
+                                      example: 'KES 0.00'
+                            owed:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 0
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 0.00'
+                            paid_on:
+                              type: string
+                              example: '2026-04-10'
+                      repayments:
+                        type: array
+                        example:
+                          -
+                            id: 01je6q4m2z0000000000000076
+                            amount:
+                              minor: 173400
+                              currency: KES
+                              formatted: 'KES 1,734.00'
+                            penalty:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            interest:
+                              minor: 8350
+                              currency: KES
+                              formatted: 'KES 83.50'
+                            principal:
+                              minor: 165050
+                              currency: KES
+                              formatted: 'KES 1,650.50'
+                            method: mpesa
+                            received_on: '2026-04-10'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000076
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 173400
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 1,734.00'
+                            penalty:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 0
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 0.00'
+                            interest:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 8350
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 83.50'
+                            principal:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 165050
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 1,650.50'
+                            method:
+                              type: string
+                              example: mpesa
+                            received_on:
+                              type: string
+                              example: '2026-04-10'
+                      approval:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000064
+                          status:
+                            type: string
+                            example: approved
+                          maker:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                example: 01je6q4m2z0000000000000016
+                              name:
+                                type: string
+                                example: 'Neema Mfano'
+                          reason:
+                            type: string
+                            example: 'Saves every month; the stock list is checked.'
+                          checker:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                example: 01je6q4m2z0000000000000055
+                              name:
+                                type: string
+                                example: 'Jabali Mfano'
+                          decision_note:
+                            type: string
+                            example: 'Agreed at the April meeting'
+                          decided_at:
+                            type: string
+                            example: '2026-04-10T06:00:00+00:00'
+                      submitted_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      decided_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      disbursed_on:
+                        type: string
+                        example: '2026-04-10'
+                      disbursement_method:
+                        type: string
+                        example: mpesa
+                      repaid_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+      tags:
+        - Loans
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: loan
+        description: 'The loan.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/loans/{loan}/guarantee':
+    post:
+      summary: 'Answer a guarantor request'
+      operationId: answerAGuarantorRequest
+      description: 'Accept (`approve: true`) or decline a loan you were named on, while it is a draft. Accepting needs that much free savings, which is locked while the loan is open.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000062
+                    status: draft
+                    product:
+                      id: 01je6q4m2z0000000000000061
+                      name: Development
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    principal:
+                      minor: 500000
+                      currency: KES
+                      formatted: 'KES 5,000.00'
+                    fee:
+                      minor: 5000
+                      currency: KES
+                      formatted: 'KES 50.00'
+                    net_disbursement:
+                      minor: 495000
+                      currency: KES
+                      formatted: 'KES 4,950.00'
+                    interest_method: reducing
+                    rate_bp: 100
+                    term_months: 3
+                    penalty_bp: 1000
+                    grace_days: 5
+                    purpose: 'Stock for the duka'
+                    guarantors:
+                      -
+                        id: 01je6q4m2z0000000000000063
+                        member:
+                          id: 01je6q4m2z0000000000000016
+                          member_no: '0001'
+                          name: 'Neema Mfano'
+                        amount:
+                          minor: 200000
+                          currency: KES
+                          formatted: 'KES 2,000.00'
+                        status: accepted
+                        responded_at: '2026-04-10T06:00:00+00:00'
+                    outstanding:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    installments: []
+                    repayments: []
+                    approval: null
+                    submitted_at: null
+                    decided_at: null
+                    disbursed_on: null
+                    disbursement_method: null
+                    repaid_at: null
+                    cancelled_at: null
+                    created_at: '2026-04-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000062
+                      status:
+                        type: string
+                        example: draft
+                      product:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000061
+                          name:
+                            type: string
+                            example: Development
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      principal:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 500000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 5,000.00'
+                      fee:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 5000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 50.00'
+                      net_disbursement:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 495000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 4,950.00'
+                      interest_method:
+                        type: string
+                        example: reducing
+                      rate_bp:
+                        type: integer
+                        example: 100
+                      term_months:
+                        type: integer
+                        example: 3
+                      penalty_bp:
+                        type: integer
+                        example: 1000
+                      grace_days:
+                        type: integer
+                        example: 5
+                      purpose:
+                        type: string
+                        example: 'Stock for the duka'
+                      guarantors:
+                        type: array
+                        example:
+                          -
+                            id: 01je6q4m2z0000000000000063
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            amount:
+                              minor: 200000
+                              currency: KES
+                              formatted: 'KES 2,000.00'
+                            status: accepted
+                            responded_at: '2026-04-10T06:00:00+00:00'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000063
+                            member:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000016
+                                member_no:
+                                  type: string
+                                  example: '0001'
+                                name:
+                                  type: string
+                                  example: 'Neema Mfano'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 200000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 2,000.00'
+                            status:
+                              type: string
+                              example: accepted
+                            responded_at:
+                              type: string
+                              example: '2026-04-10T06:00:00+00:00'
+                      outstanding:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      installments:
+                        type: array
+                        example: []
+                      repayments:
+                        type: array
+                        example: []
+                      approval:
+                        type: string
+                        example: null
+                        nullable: true
+                      submitted_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      decided_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursed_on:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursement_method:
+                        type: string
+                        example: null
+                        nullable: true
+                      repaid_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+      tags:
+        - Loans
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                approve:
+                  type: boolean
+                  description: '`true` to accept or approve, `false` to decline or reject.'
+                  example: true
+                note:
+                  type: string
+                  description: 'Why, for the record (deciding officials only). Must not be greater than 255 characters.'
+                  example: null
+                  nullable: true
+              required:
+                - approve
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: loan
+        description: 'The loan.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/loans/{loan}/submit':
+    post:
+      summary: 'Submit a loan'
+      operationId: submitALoan
+      description: 'Sends a draft for a decision once every guarantor has answered. 422 `domain_rule` lists whatever stands in the way.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000062
+                    status: submitted
+                    product:
+                      id: 01je6q4m2z0000000000000061
+                      name: Development
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    principal:
+                      minor: 500000
+                      currency: KES
+                      formatted: 'KES 5,000.00'
+                    fee:
+                      minor: 5000
+                      currency: KES
+                      formatted: 'KES 50.00'
+                    net_disbursement:
+                      minor: 495000
+                      currency: KES
+                      formatted: 'KES 4,950.00'
+                    interest_method: reducing
+                    rate_bp: 100
+                    term_months: 3
+                    penalty_bp: 1000
+                    grace_days: 5
+                    purpose: 'Stock for the duka'
+                    guarantors:
+                      -
+                        id: 01je6q4m2z0000000000000063
+                        member:
+                          id: 01je6q4m2z0000000000000016
+                          member_no: '0001'
+                          name: 'Neema Mfano'
+                        amount:
+                          minor: 200000
+                          currency: KES
+                          formatted: 'KES 2,000.00'
+                        status: accepted
+                        responded_at: '2026-04-10T06:00:00+00:00'
+                    outstanding:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    installments: []
+                    repayments: []
+                    approval: null
+                    submitted_at: '2026-04-10T06:00:00+00:00'
+                    decided_at: null
+                    disbursed_on: null
+                    disbursement_method: null
+                    repaid_at: null
+                    cancelled_at: null
+                    created_at: '2026-04-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000062
+                      status:
+                        type: string
+                        example: submitted
+                      product:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000061
+                          name:
+                            type: string
+                            example: Development
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      principal:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 500000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 5,000.00'
+                      fee:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 5000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 50.00'
+                      net_disbursement:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 495000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 4,950.00'
+                      interest_method:
+                        type: string
+                        example: reducing
+                      rate_bp:
+                        type: integer
+                        example: 100
+                      term_months:
+                        type: integer
+                        example: 3
+                      penalty_bp:
+                        type: integer
+                        example: 1000
+                      grace_days:
+                        type: integer
+                        example: 5
+                      purpose:
+                        type: string
+                        example: 'Stock for the duka'
+                      guarantors:
+                        type: array
+                        example:
+                          -
+                            id: 01je6q4m2z0000000000000063
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            amount:
+                              minor: 200000
+                              currency: KES
+                              formatted: 'KES 2,000.00'
+                            status: accepted
+                            responded_at: '2026-04-10T06:00:00+00:00'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000063
+                            member:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000016
+                                member_no:
+                                  type: string
+                                  example: '0001'
+                                name:
+                                  type: string
+                                  example: 'Neema Mfano'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 200000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 2,000.00'
+                            status:
+                              type: string
+                              example: accepted
+                            responded_at:
+                              type: string
+                              example: '2026-04-10T06:00:00+00:00'
+                      outstanding:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      installments:
+                        type: array
+                        example: []
+                      repayments:
+                        type: array
+                        example: []
+                      approval:
+                        type: string
+                        example: null
+                        nullable: true
+                      submitted_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      decided_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursed_on:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursement_method:
+                        type: string
+                        example: null
+                        nullable: true
+                      repaid_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+      tags:
+        - Loans
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: loan
+        description: 'The loan.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/loans/{loan}/cancel':
+    post:
+      summary: 'Withdraw a loan'
+      operationId: withdrawALoan
+      description: 'Cancels a draft, submitted or approved loan; a waiting approval is closed as withdrawn. The borrower or an official.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000082
+                    status: cancelled
+                    product:
+                      id: 01je6q4m2z0000000000000061
+                      name: Development
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    principal:
+                      minor: 100000
+                      currency: KES
+                      formatted: 'KES 1,000.00'
+                    fee:
+                      minor: 1000
+                      currency: KES
+                      formatted: 'KES 10.00'
+                    net_disbursement:
+                      minor: 99000
+                      currency: KES
+                      formatted: 'KES 990.00'
+                    interest_method: reducing
+                    rate_bp: 100
+                    term_months: 3
+                    penalty_bp: 1000
+                    grace_days: 5
+                    purpose: null
+                    guarantors: []
+                    outstanding:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    installments: []
+                    repayments: []
+                    approval: null
+                    submitted_at: null
+                    decided_at: null
+                    disbursed_on: null
+                    disbursement_method: null
+                    repaid_at: null
+                    cancelled_at: '2026-04-10T06:00:00+00:00'
+                    created_at: '2026-04-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000082
+                      status:
+                        type: string
+                        example: cancelled
+                      product:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000061
+                          name:
+                            type: string
+                            example: Development
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      principal:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 100000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 1,000.00'
+                      fee:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 1000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 10.00'
+                      net_disbursement:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 99000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 990.00'
+                      interest_method:
+                        type: string
+                        example: reducing
+                      rate_bp:
+                        type: integer
+                        example: 100
+                      term_months:
+                        type: integer
+                        example: 3
+                      penalty_bp:
+                        type: integer
+                        example: 1000
+                      grace_days:
+                        type: integer
+                        example: 5
+                      purpose:
+                        type: string
+                        example: null
+                        nullable: true
+                      guarantors:
+                        type: array
+                        example: []
+                      outstanding:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      installments:
+                        type: array
+                        example: []
+                      repayments:
+                        type: array
+                        example: []
+                      approval:
+                        type: string
+                        example: null
+                        nullable: true
+                      submitted_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      decided_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursed_on:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursement_method:
+                        type: string
+                        example: null
+                        nullable: true
+                      repaid_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      created_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+      tags:
+        - Loans
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: loan
+        description: 'The loan.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/loans/{loan}/recommend':
+    post:
+      summary: 'Recommend a loan'
+      operationId: recommendALoan
+      description: "Officials, online only: the first of the two officials asks for approval of a submitted loan. A different official decides. The borrower can't take part."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000062
+                    status: submitted
+                    product:
+                      id: 01je6q4m2z0000000000000061
+                      name: Development
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    principal:
+                      minor: 500000
+                      currency: KES
+                      formatted: 'KES 5,000.00'
+                    fee:
+                      minor: 5000
+                      currency: KES
+                      formatted: 'KES 50.00'
+                    net_disbursement:
+                      minor: 495000
+                      currency: KES
+                      formatted: 'KES 4,950.00'
+                    interest_method: reducing
+                    rate_bp: 100
+                    term_months: 3
+                    penalty_bp: 1000
+                    grace_days: 5
+                    purpose: 'Stock for the duka'
+                    guarantors:
+                      -
+                        id: 01je6q4m2z0000000000000063
+                        member:
+                          id: 01je6q4m2z0000000000000016
+                          member_no: '0001'
+                          name: 'Neema Mfano'
+                        amount:
+                          minor: 200000
+                          currency: KES
+                          formatted: 'KES 2,000.00'
+                        status: accepted
+                        responded_at: '2026-04-10T06:00:00+00:00'
+                    outstanding:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    installments: []
+                    repayments: []
+                    approval:
+                      id: 01je6q4m2z0000000000000064
+                      status: pending
+                      maker:
+                        id: 01je6q4m2z0000000000000016
+                        name: 'Neema Mfano'
+                      reason: 'Saves every month; the stock list is checked.'
+                      checker: null
+                      decision_note: null
+                      decided_at: null
+                    submitted_at: '2026-04-10T06:00:00+00:00'
+                    decided_at: null
+                    disbursed_on: null
+                    disbursement_method: null
+                    repaid_at: null
+                    cancelled_at: null
+                    created_at: '2026-04-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000062
+                      status:
+                        type: string
+                        example: submitted
+                      product:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000061
+                          name:
+                            type: string
+                            example: Development
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      principal:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 500000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 5,000.00'
+                      fee:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 5000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 50.00'
+                      net_disbursement:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 495000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 4,950.00'
+                      interest_method:
+                        type: string
+                        example: reducing
+                      rate_bp:
+                        type: integer
+                        example: 100
+                      term_months:
+                        type: integer
+                        example: 3
+                      penalty_bp:
+                        type: integer
+                        example: 1000
+                      grace_days:
+                        type: integer
+                        example: 5
+                      purpose:
+                        type: string
+                        example: 'Stock for the duka'
+                      guarantors:
+                        type: array
+                        example:
+                          -
+                            id: 01je6q4m2z0000000000000063
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            amount:
+                              minor: 200000
+                              currency: KES
+                              formatted: 'KES 2,000.00'
+                            status: accepted
+                            responded_at: '2026-04-10T06:00:00+00:00'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000063
+                            member:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000016
+                                member_no:
+                                  type: string
+                                  example: '0001'
+                                name:
+                                  type: string
+                                  example: 'Neema Mfano'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 200000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 2,000.00'
+                            status:
+                              type: string
+                              example: accepted
+                            responded_at:
+                              type: string
+                              example: '2026-04-10T06:00:00+00:00'
+                      outstanding:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      installments:
+                        type: array
+                        example: []
+                      repayments:
+                        type: array
+                        example: []
+                      approval:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000064
+                          status:
+                            type: string
+                            example: pending
+                          maker:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                example: 01je6q4m2z0000000000000016
+                              name:
+                                type: string
+                                example: 'Neema Mfano'
+                          reason:
+                            type: string
+                            example: 'Saves every month; the stock list is checked.'
+                          checker:
+                            type: string
+                            example: null
+                            nullable: true
+                          decision_note:
+                            type: string
+                            example: null
+                            nullable: true
+                          decided_at:
+                            type: string
+                            example: null
+                            nullable: true
+                      submitted_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      decided_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursed_on:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursement_method:
+                        type: string
+                        example: null
+                        nullable: true
+                      repaid_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+      tags:
+        - Loans
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  description: 'Why you recommend it, for the official who decides. Must not be greater than 255 characters.'
+                  example: 'Saves every month; the purpose is checked.'
+              required:
+                - reason
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: loan
+        description: 'The loan.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/loans/{loan}/decision':
+    post:
+      summary: 'Approve or reject a loan'
+      operationId: approveOrRejectALoan
+      description: 'Officials, online only: the second official decides a recommended loan. Not the one who recommended it, and not the borrower. Approving checks the rules again; rejecting closes the loan. 404 when nothing is waiting.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000062
+                    status: approved
+                    product:
+                      id: 01je6q4m2z0000000000000061
+                      name: Development
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    principal:
+                      minor: 500000
+                      currency: KES
+                      formatted: 'KES 5,000.00'
+                    fee:
+                      minor: 5000
+                      currency: KES
+                      formatted: 'KES 50.00'
+                    net_disbursement:
+                      minor: 495000
+                      currency: KES
+                      formatted: 'KES 4,950.00'
+                    interest_method: reducing
+                    rate_bp: 100
+                    term_months: 3
+                    penalty_bp: 1000
+                    grace_days: 5
+                    purpose: 'Stock for the duka'
+                    guarantors:
+                      -
+                        id: 01je6q4m2z0000000000000063
+                        member:
+                          id: 01je6q4m2z0000000000000016
+                          member_no: '0001'
+                          name: 'Neema Mfano'
+                        amount:
+                          minor: 200000
+                          currency: KES
+                          formatted: 'KES 2,000.00'
+                        status: accepted
+                        responded_at: '2026-04-10T06:00:00+00:00'
+                    outstanding:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    installments: []
+                    repayments: []
+                    approval:
+                      id: 01je6q4m2z0000000000000064
+                      status: approved
+                      maker:
+                        id: 01je6q4m2z0000000000000016
+                        name: 'Neema Mfano'
+                      reason: 'Saves every month; the stock list is checked.'
+                      checker:
+                        id: 01je6q4m2z0000000000000055
+                        name: 'Jabali Mfano'
+                      decision_note: 'Agreed at the April meeting'
+                      decided_at: '2026-04-10T06:00:00+00:00'
+                    submitted_at: '2026-04-10T06:00:00+00:00'
+                    decided_at: '2026-04-10T06:00:00+00:00'
+                    disbursed_on: null
+                    disbursement_method: null
+                    repaid_at: null
+                    cancelled_at: null
+                    created_at: '2026-04-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000062
+                      status:
+                        type: string
+                        example: approved
+                      product:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000061
+                          name:
+                            type: string
+                            example: Development
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      principal:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 500000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 5,000.00'
+                      fee:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 5000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 50.00'
+                      net_disbursement:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 495000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 4,950.00'
+                      interest_method:
+                        type: string
+                        example: reducing
+                      rate_bp:
+                        type: integer
+                        example: 100
+                      term_months:
+                        type: integer
+                        example: 3
+                      penalty_bp:
+                        type: integer
+                        example: 1000
+                      grace_days:
+                        type: integer
+                        example: 5
+                      purpose:
+                        type: string
+                        example: 'Stock for the duka'
+                      guarantors:
+                        type: array
+                        example:
+                          -
+                            id: 01je6q4m2z0000000000000063
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            amount:
+                              minor: 200000
+                              currency: KES
+                              formatted: 'KES 2,000.00'
+                            status: accepted
+                            responded_at: '2026-04-10T06:00:00+00:00'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000063
+                            member:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000016
+                                member_no:
+                                  type: string
+                                  example: '0001'
+                                name:
+                                  type: string
+                                  example: 'Neema Mfano'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 200000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 2,000.00'
+                            status:
+                              type: string
+                              example: accepted
+                            responded_at:
+                              type: string
+                              example: '2026-04-10T06:00:00+00:00'
+                      outstanding:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      installments:
+                        type: array
+                        example: []
+                      repayments:
+                        type: array
+                        example: []
+                      approval:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000064
+                          status:
+                            type: string
+                            example: approved
+                          maker:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                example: 01je6q4m2z0000000000000016
+                              name:
+                                type: string
+                                example: 'Neema Mfano'
+                          reason:
+                            type: string
+                            example: 'Saves every month; the stock list is checked.'
+                          checker:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                example: 01je6q4m2z0000000000000055
+                              name:
+                                type: string
+                                example: 'Jabali Mfano'
+                          decision_note:
+                            type: string
+                            example: 'Agreed at the April meeting'
+                          decided_at:
+                            type: string
+                            example: '2026-04-10T06:00:00+00:00'
+                      submitted_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      decided_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      disbursed_on:
+                        type: string
+                        example: null
+                        nullable: true
+                      disbursement_method:
+                        type: string
+                        example: null
+                        nullable: true
+                      repaid_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+      tags:
+        - Loans
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                approve:
+                  type: boolean
+                  description: '`true` to accept or approve, `false` to decline or reject.'
+                  example: true
+                note:
+                  type: string
+                  description: 'Why, for the record (deciding officials only). Must not be greater than 255 characters.'
+                  example: null
+                  nullable: true
+              required:
+                - approve
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: loan
+        description: 'The loan.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
         required: true
         schema:
           type: string

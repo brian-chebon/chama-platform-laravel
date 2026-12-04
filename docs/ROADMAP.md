@@ -142,6 +142,7 @@ Section references (§) point to `docs/SPEC.md`.
     quote, application and guarantor answers, submission, two-official approval (`loan_approval`), cancelling,
     disbursement with the fee, repayment allocation (also from unallocated receipts) and `loans:penalties`. 61 tests,
     the shared vectors included on disbursed loans. The API and web screens are next; defaulting and write-off later.
+  - 2026-12-04: API v1 for the app: products, quote, apply, guarantee, submit, cancel, recommend and decide.
 - [ ] Merry-go-round cycles and slots (§8).
 - [ ] Notifications (§11):
   - Africa's Talking SMS (sandbox), FCM (HTTP v1), and mail via Mailpit locally / SES in production;

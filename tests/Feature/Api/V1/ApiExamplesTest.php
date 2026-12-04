@@ -12,6 +12,11 @@ use App\Domain\Groups\Enums\MembershipRole;
 use App\Domain\Groups\Models\Group;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
+use App\Domain\Loans\Actions\DisburseLoan;
+use App\Domain\Loans\Actions\RecordLoanRepayment;
+use App\Domain\Loans\Actions\SaveLoanProduct;
+use App\Domain\Loans\Enums\InterestMethod;
+use App\Domain\Loans\Models\Loan;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\SmsSender;
 use App\Domain\Payments\Gateway\FakeGateway;
@@ -144,6 +149,56 @@ it('matches every documented example response', function (): void {
         (string) $checkout->lastCheckoutRequestId(), Money::parse('1000'), 'TDA1B2C3D4', CarbonImmutable::now()->addMinute(),
     ))->assertOk();
     documentedExample('payments.show', $this->getJson("/api/v1/groups/{$group->id}/payments/{$stk->json('data.id')}")->assertOk());
+
+    // Loans (SPEC §7): the member applies with the chair as guarantor; the chair recommends and the treasurer decides.
+    [$treasurer, $product] = resolve(CurrentGroup::class)->run($group, function () use ($chair, $schedule): array {
+        $treasurer = Membership::factory()->role(MembershipRole::Treasurer)
+            ->for(User::factory()->create(['name' => 'Jabali Mfano', 'email' => 'jabali@example.com', 'phone' => '+254700000019']))
+            ->create(['member_no' => '0009', 'joined_at' => '2026-01-01']);
+        resolve(RecordContribution::class)->handle($chair, ContributionSchedule::query()->findOrFail($schedule), Money::parse('3000'), PaymentMethod::Cash, CarbonImmutable::parse('2026-04-01'), $chair);
+        $product = resolve(SaveLoanProduct::class)->handle([
+            'name' => 'Development', 'interest_method' => InterestMethod::Reducing, 'rate_bp' => 100, 'term_months' => 3,
+            'savings_multiple_bp' => 30_000, 'fee_bp' => 100, 'penalty_bp' => 1_000, 'grace_days' => 5, 'guarantors_required' => 1,
+        ]);
+
+        return [$treasurer, $product];
+    });
+    resolve(CurrentGroup::class)->forget();
+    $as = function (Membership $who, string $device): void {
+        $this->app['auth']->forgetGuards();
+        $this->withToken($who->user->createToken($device)->plainTextToken);
+    };
+    $loans = "/api/v1/groups/{$group->id}/loans";
+
+    documentedExample('loan-products.index', $this->getJson("/api/v1/groups/{$group->id}/loan-products")->assertOk());
+    documentedExample('loan-products.quote', $this->postJson("/api/v1/groups/{$group->id}/loan-products/{$product->id}/quote", ['principal_minor' => 500_000])->assertOk());
+    $loan = $this->postJson($loans, [
+        'product_id' => $product->id, 'principal_minor' => 500_000, 'purpose' => 'Stock for the duka',
+        'guarantors' => [['member_id' => $chair->id, 'amount_minor' => 200_000]],
+    ])->assertCreated();
+    documentedExample('loans.store', $loan);
+    $loan = $loan->json('data.id');
+    $as($chair, 'Pixel 8');
+    documentedExample('loans.guarantee', $this->postJson("{$loans}/{$loan}/guarantee", ['approve' => true])->assertOk());
+    $as($member, 'Pixel 7');
+    documentedExample('loans.submit', $this->postJson("{$loans}/{$loan}/submit")->assertOk());
+    $as($chair, 'Pixel 8');
+    documentedExample('loans.recommend', $this->postJson("{$loans}/{$loan}/recommend", ['reason' => 'Saves every month; the stock list is checked.'])->assertOk());
+    $as($treasurer, 'Galaxy A14');
+    documentedExample('loans.decision', $this->postJson("{$loans}/{$loan}/decision", ['approve' => true, 'note' => 'Agreed at the April meeting'])->assertOk());
+
+    // Paid out and partly repaid, so the detail shows a live schedule.
+    resolve(CurrentGroup::class)->run($group, function () use ($loan, $treasurer): void {
+        $model = Loan::query()->findOrFail($loan);
+        resolve(DisburseLoan::class)->handle($model, $treasurer, PaymentMethod::Mpesa, CarbonImmutable::parse('2026-04-10'));
+        resolve(RecordLoanRepayment::class)->handle($model, Money::parse('1734'), PaymentMethod::Mpesa, CarbonImmutable::parse('2026-04-10'), $treasurer);
+    });
+    resolve(CurrentGroup::class)->forget();
+    $as($member, 'Pixel 7');
+    documentedExample('loans.show', $this->getJson("{$loans}/{$loan}")->assertOk());
+    $draft = $this->postJson($loans, ['product_id' => $product->id, 'principal_minor' => 100_000])->assertCreated()->json('data.id');
+    documentedExample('loans.cancel', $this->postJson("{$loans}/{$draft}/cancel")->assertOk());
+    documentedExample('loans.index', $this->getJson($loans)->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);
 });

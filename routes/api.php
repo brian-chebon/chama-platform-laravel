@@ -10,6 +10,14 @@ use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\Invites\AcceptInviteController;
 use App\Http\Controllers\Api\V1\Invites\DeclineInviteController;
+use App\Http\Controllers\Api\V1\Loans\LoanApprovalDecisionController;
+use App\Http\Controllers\Api\V1\Loans\LoanCancellationController;
+use App\Http\Controllers\Api\V1\Loans\LoanController;
+use App\Http\Controllers\Api\V1\Loans\LoanGuaranteeController;
+use App\Http\Controllers\Api\V1\Loans\LoanProductController;
+use App\Http\Controllers\Api\V1\Loans\LoanQuoteController;
+use App\Http\Controllers\Api\V1\Loans\LoanRecommendationController;
+use App\Http\Controllers\Api\V1\Loans\LoanSubmissionController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\MemberStatementController;
@@ -55,6 +63,18 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
         Route::get('members/{member}', [MemberController::class, 'show'])->name('members.show');
         Route::get('members/{member}/statement', MemberStatementController::class)->name('members.statement');
         Route::get('contributions', [ContributionController::class, 'index'])->name('contributions.index');
+
+        // Loans (SPEC §7). Deciding is online only (SPEC §14).
+        Route::get('loan-products', [LoanProductController::class, 'index'])->name('loan-products.index');
+        Route::post('loan-products/{product}/quote', LoanQuoteController::class)->whereUlid('product')->name('loan-products.quote');
+        Route::get('loans', [LoanController::class, 'index'])->name('loans.index');
+        Route::post('loans', [LoanController::class, 'store'])->name('loans.store');
+        Route::get('loans/{loan}', [LoanController::class, 'show'])->whereUlid('loan')->name('loans.show');
+        Route::post('loans/{loan}/guarantee', LoanGuaranteeController::class)->whereUlid('loan')->name('loans.guarantee');
+        Route::post('loans/{loan}/submit', LoanSubmissionController::class)->whereUlid('loan')->name('loans.submit');
+        Route::post('loans/{loan}/cancel', LoanCancellationController::class)->whereUlid('loan')->name('loans.cancel');
+        Route::post('loans/{loan}/recommend', LoanRecommendationController::class)->whereUlid('loan')->name('loans.recommend');
+        Route::post('loans/{loan}/decision', LoanApprovalDecisionController::class)->whereUlid('loan')->name('loans.decision');
 
         // M-Pesa Express (SPEC §10).
         Route::post('payments/stk', StkPushController::class)->middleware('throttle:stk')->name('payments.stk');

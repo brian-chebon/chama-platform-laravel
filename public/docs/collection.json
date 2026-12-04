@@ -932,6 +932,488 @@
             ]
         },
         {
+            "name": "Loans",
+            "description": "",
+            "item": [
+                {
+                    "name": "List loan products",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/loan-products",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/loan-products",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The loans this group offers now, by name. Rates are per month in basis points (100 = 1%)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01je6q4m2z0000000000000061\",\n            \"name\": \"Development\",\n            \"interest_method\": \"reducing\",\n            \"rate_bp\": 100,\n            \"term_months\": 3,\n            \"savings_multiple_bp\": 30000,\n            \"fee\": {\n                \"amount\": null,\n                \"rate_bp\": 100\n            },\n            \"penalty_bp\": 1000,\n            \"grace_days\": 5,\n            \"guarantors_required\": 1,\n            \"min_membership_months\": 0,\n            \"active\": true\n        }\n    ]\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Check a loan before applying",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/loan-products\/:product\/quote",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/loan-products\/:product\/quote",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "product",
+                                    "key": "product",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"principal_minor\":3000000}"
+                        },
+                        "description": "The schedule, the fee, what you would receive and your limit, with anything that stands in the way (`eligible` false and `problems` in words). Guarantors are checked on submission, not here. Nothing is saved."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"product\": {\n            \"id\": \"01je6q4m2z0000000000000061\",\n            \"name\": \"Development\"\n        },\n        \"principal\": {\n            \"minor\": 500000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 5,000.00\"\n        },\n        \"fee\": {\n            \"minor\": 5000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 50.00\"\n        },\n        \"net_disbursement\": {\n            \"minor\": 495000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 4,950.00\"\n        },\n        \"free_savings\": {\n            \"minor\": 400000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 4,000.00\"\n        },\n        \"owed_on_other_loans\": {\n            \"minor\": 0,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 0.00\"\n        },\n        \"limit\": {\n            \"minor\": 1200000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 12,000.00\"\n        },\n        \"eligible\": true,\n        \"problems\": [],\n        \"schedule\": {\n            \"installment\": {\n                \"minor\": 170011,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 1,700.11\"\n            },\n            \"total_interest\": {\n                \"minor\": 10033,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 100.33\"\n            },\n            \"total_payable\": {\n                \"minor\": 510033,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 5,100.33\"\n            },\n            \"rows\": [\n                {\n                    \"n\": 1,\n                    \"principal_minor\": 165011,\n                    \"interest_minor\": 5000,\n                    \"payment_minor\": 170011,\n                    \"balance_minor\": 334989\n                },\n                {\n                    \"n\": 2,\n                    \"principal_minor\": 166661,\n                    \"interest_minor\": 3350,\n                    \"payment_minor\": 170011,\n                    \"balance_minor\": 168328\n                },\n                {\n                    \"n\": 3,\n                    \"principal_minor\": 168328,\n                    \"interest_minor\": 1683,\n                    \"payment_minor\": 170011,\n                    \"balance_minor\": 0\n                }\n            ]\n        }\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "List loans",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/loans",
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "active",
+                                    "description": "Only loans in this state: `draft`, `submitted`, `approved`, `active`, `repaid`, `rejected`, `cancelled`, `defaulted` or `written_off`. Officials use `submitted` for their approvals inbox.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "member",
+                                    "value": "",
+                                    "description": "Officials only: one member's loans (a membership ID). Must be 26 characters.",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "25",
+                                    "description": "Page size. Default 25. Must be between 1 and 100.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/loans?status=active&member=&per_page=25",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Newest first. Officials see every loan and can filter by member; others see the loans they borrowed or were asked to guarantee."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01je6q4m2z0000000000000082\",\n            \"status\": \"cancelled\",\n            \"product\": {\n                \"id\": \"01je6q4m2z0000000000000061\",\n                \"name\": \"Development\"\n            },\n            \"member\": {\n                \"id\": \"01je6q4m2z0000000000000017\",\n                \"member_no\": \"0002\",\n                \"name\": \"Baraka Mfano\"\n            },\n            \"principal\": {\n                \"minor\": 100000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 1,000.00\"\n            },\n            \"fee\": {\n                \"minor\": 1000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 10.00\"\n            },\n            \"net_disbursement\": {\n                \"minor\": 99000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 990.00\"\n            },\n            \"interest_method\": \"reducing\",\n            \"rate_bp\": 100,\n            \"term_months\": 3,\n            \"penalty_bp\": 1000,\n            \"grace_days\": 5,\n            \"purpose\": null,\n            \"guarantors\": [],\n            \"submitted_at\": null,\n            \"decided_at\": null,\n            \"disbursed_on\": null,\n            \"disbursement_method\": null,\n            \"repaid_at\": null,\n            \"cancelled_at\": \"2026-04-10T06:00:00+00:00\",\n            \"created_at\": \"2026-04-10T06:00:00+00:00\"\n        },\n        {\n            \"id\": \"01je6q4m2z0000000000000062\",\n            \"status\": \"active\",\n            \"product\": {\n                \"id\": \"01je6q4m2z0000000000000061\",\n                \"name\": \"Development\"\n            },\n            \"member\": {\n                \"id\": \"01je6q4m2z0000000000000017\",\n                \"member_no\": \"0002\",\n                \"name\": \"Baraka Mfano\"\n            },\n            \"principal\": {\n                \"minor\": 500000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 5,000.00\"\n            },\n            \"fee\": {\n                \"minor\": 5000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 50.00\"\n            },\n            \"net_disbursement\": {\n                \"minor\": 495000,\n                \"currency\": \"KES\",\n                \"formatted\": \"KES 4,950.00\"\n            },\n            \"interest_method\": \"reducing\",\n            \"rate_bp\": 100,\n            \"term_months\": 3,\n            \"penalty_bp\": 1000,\n            \"grace_days\": 5,\n            \"purpose\": \"Stock for the duka\",\n            \"guarantors\": [\n                {\n                    \"id\": \"01je6q4m2z0000000000000063\",\n                    \"member\": {\n                        \"id\": \"01je6q4m2z0000000000000016\",\n                        \"member_no\": \"0001\",\n                        \"name\": \"Neema Mfano\"\n                    },\n                    \"amount\": {\n                        \"minor\": 200000,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 2,000.00\"\n                    },\n                    \"status\": \"accepted\",\n                    \"responded_at\": \"2026-04-10T06:00:00+00:00\"\n                }\n            ],\n            \"submitted_at\": \"2026-04-10T06:00:00+00:00\",\n            \"decided_at\": \"2026-04-10T06:00:00+00:00\",\n            \"disbursed_on\": \"2026-04-10\",\n            \"disbursement_method\": \"mpesa\",\n            \"repaid_at\": null,\n            \"cancelled_at\": null,\n            \"created_at\": \"2026-04-10T06:00:00+00:00\"\n        }\n    ],\n    \"links\": {\n        \"first\": null,\n        \"last\": null,\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"path\": \"http:\/\/localhost\/api\/v1\/groups\/01je6q4m2z0000000000000001\/loans\",\n        \"per_page\": 25,\n        \"next_cursor\": null,\n        \"prev_cursor\": null\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Apply for a loan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/loans",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/loans",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"product_id\":\"01je6q4m2z0000000000000040\",\"principal_minor\":3000000,\"purpose\":\"A dairy cow\",\"guarantors\":[{\"member_id\":\"01je6q4m2z0000000000000016\",\"amount_minor\":1000000}]}"
+                        },
+                        "description": "Starts a draft and asks the guarantors you name; each answers with `POST loans\/{loan}\/guarantee`. Officials may apply for another member with `member_id`. The terms are copied from the product and never change after."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000062\",\n        \"status\": \"draft\",\n        \"product\": {\n            \"id\": \"01je6q4m2z0000000000000061\",\n            \"name\": \"Development\"\n        },\n        \"member\": {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"principal\": {\n            \"minor\": 500000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 5,000.00\"\n        },\n        \"fee\": {\n            \"minor\": 5000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 50.00\"\n        },\n        \"net_disbursement\": {\n            \"minor\": 495000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 4,950.00\"\n        },\n        \"interest_method\": \"reducing\",\n        \"rate_bp\": 100,\n        \"term_months\": 3,\n        \"penalty_bp\": 1000,\n        \"grace_days\": 5,\n        \"purpose\": \"Stock for the duka\",\n        \"guarantors\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000063\",\n                \"member\": {\n                    \"id\": \"01je6q4m2z0000000000000016\",\n                    \"member_no\": \"0001\",\n                    \"name\": \"Neema Mfano\"\n                },\n                \"amount\": {\n                    \"minor\": 200000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 2,000.00\"\n                },\n                \"status\": \"pending\",\n                \"responded_at\": null\n            }\n        ],\n        \"outstanding\": {\n            \"minor\": 0,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 0.00\"\n        },\n        \"installments\": [],\n        \"repayments\": [],\n        \"approval\": null,\n        \"submitted_at\": null,\n        \"decided_at\": null,\n        \"disbursed_on\": null,\n        \"disbursement_method\": null,\n        \"repaid_at\": null,\n        \"cancelled_at\": null,\n        \"created_at\": \"2026-04-10T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Show a loan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/loans\/:loan",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/loans\/:loan",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "loan",
+                                    "key": "loan",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The loan."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "With its schedule, repayments, guarantors and the latest approval. 404 for a loan you may not see."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000062\",\n        \"status\": \"active\",\n        \"product\": {\n            \"id\": \"01je6q4m2z0000000000000061\",\n            \"name\": \"Development\"\n        },\n        \"member\": {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"principal\": {\n            \"minor\": 500000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 5,000.00\"\n        },\n        \"fee\": {\n            \"minor\": 5000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 50.00\"\n        },\n        \"net_disbursement\": {\n            \"minor\": 495000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 4,950.00\"\n        },\n        \"interest_method\": \"reducing\",\n        \"rate_bp\": 100,\n        \"term_months\": 3,\n        \"penalty_bp\": 1000,\n        \"grace_days\": 5,\n        \"purpose\": \"Stock for the duka\",\n        \"guarantors\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000063\",\n                \"member\": {\n                    \"id\": \"01je6q4m2z0000000000000016\",\n                    \"member_no\": \"0001\",\n                    \"name\": \"Neema Mfano\"\n                },\n                \"amount\": {\n                    \"minor\": 200000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 2,000.00\"\n                },\n                \"status\": \"accepted\",\n                \"responded_at\": \"2026-04-10T06:00:00+00:00\"\n            }\n        ],\n        \"outstanding\": {\n            \"minor\": 336633,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 3,366.33\"\n        },\n        \"installments\": [\n            {\n                \"number\": 1,\n                \"due_on\": \"2026-05-10\",\n                \"principal\": {\n                    \"minor\": 165011,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 1,650.11\"\n                },\n                \"interest\": {\n                    \"minor\": 5000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 50.00\"\n                },\n                \"penalty\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"paid\": {\n                    \"principal\": {\n                        \"minor\": 165011,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 1,650.11\"\n                    },\n                    \"interest\": {\n                        \"minor\": 5000,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 50.00\"\n                    },\n                    \"penalty\": {\n                        \"minor\": 0,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 0.00\"\n                    }\n                },\n                \"owed\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"paid_on\": \"2026-04-10\"\n            },\n            {\n                \"number\": 2,\n                \"due_on\": \"2026-06-10\",\n                \"principal\": {\n                    \"minor\": 166661,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 1,666.61\"\n                },\n                \"interest\": {\n                    \"minor\": 3350,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 33.50\"\n                },\n                \"penalty\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"paid\": {\n                    \"principal\": {\n                        \"minor\": 39,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 0.39\"\n                    },\n                    \"interest\": {\n                        \"minor\": 3350,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 33.50\"\n                    },\n                    \"penalty\": {\n                        \"minor\": 0,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 0.00\"\n                    }\n                },\n                \"owed\": {\n                    \"minor\": 166622,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 1,666.22\"\n                },\n                \"paid_on\": null\n            },\n            {\n                \"number\": 3,\n                \"due_on\": \"2026-07-10\",\n                \"principal\": {\n                    \"minor\": 168328,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 1,683.28\"\n                },\n                \"interest\": {\n                    \"minor\": 1683,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 16.83\"\n                },\n                \"penalty\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"paid\": {\n                    \"principal\": {\n                        \"minor\": 0,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 0.00\"\n                    },\n                    \"interest\": {\n                        \"minor\": 0,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 0.00\"\n                    },\n                    \"penalty\": {\n                        \"minor\": 0,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 0.00\"\n                    }\n                },\n                \"owed\": {\n                    \"minor\": 170011,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 1,700.11\"\n                },\n                \"paid_on\": null\n            }\n        ],\n        \"repayments\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000076\",\n                \"amount\": {\n                    \"minor\": 173400,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 1,734.00\"\n                },\n                \"penalty\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"interest\": {\n                    \"minor\": 8350,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 83.50\"\n                },\n                \"principal\": {\n                    \"minor\": 165050,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 1,650.50\"\n                },\n                \"method\": \"mpesa\",\n                \"received_on\": \"2026-04-10\"\n            }\n        ],\n        \"approval\": {\n            \"id\": \"01je6q4m2z0000000000000064\",\n            \"status\": \"approved\",\n            \"maker\": {\n                \"id\": \"01je6q4m2z0000000000000016\",\n                \"name\": \"Neema Mfano\"\n            },\n            \"reason\": \"Saves every month; the stock list is checked.\",\n            \"checker\": {\n                \"id\": \"01je6q4m2z0000000000000055\",\n                \"name\": \"Jabali Mfano\"\n            },\n            \"decision_note\": \"Agreed at the April meeting\",\n            \"decided_at\": \"2026-04-10T06:00:00+00:00\"\n        },\n        \"submitted_at\": \"2026-04-10T06:00:00+00:00\",\n        \"decided_at\": \"2026-04-10T06:00:00+00:00\",\n        \"disbursed_on\": \"2026-04-10\",\n        \"disbursement_method\": \"mpesa\",\n        \"repaid_at\": null,\n        \"cancelled_at\": null,\n        \"created_at\": \"2026-04-10T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Answer a guarantor request",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/loans\/:loan\/guarantee",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/loans\/:loan\/guarantee",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "loan",
+                                    "key": "loan",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The loan."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"approve\":true}"
+                        },
+                        "description": "Accept (`approve: true`) or decline a loan you were named on, while it is a draft. Accepting needs that much free savings, which is locked while the loan is open."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000062\",\n        \"status\": \"draft\",\n        \"product\": {\n            \"id\": \"01je6q4m2z0000000000000061\",\n            \"name\": \"Development\"\n        },\n        \"member\": {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"principal\": {\n            \"minor\": 500000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 5,000.00\"\n        },\n        \"fee\": {\n            \"minor\": 5000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 50.00\"\n        },\n        \"net_disbursement\": {\n            \"minor\": 495000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 4,950.00\"\n        },\n        \"interest_method\": \"reducing\",\n        \"rate_bp\": 100,\n        \"term_months\": 3,\n        \"penalty_bp\": 1000,\n        \"grace_days\": 5,\n        \"purpose\": \"Stock for the duka\",\n        \"guarantors\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000063\",\n                \"member\": {\n                    \"id\": \"01je6q4m2z0000000000000016\",\n                    \"member_no\": \"0001\",\n                    \"name\": \"Neema Mfano\"\n                },\n                \"amount\": {\n                    \"minor\": 200000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 2,000.00\"\n                },\n                \"status\": \"accepted\",\n                \"responded_at\": \"2026-04-10T06:00:00+00:00\"\n            }\n        ],\n        \"outstanding\": {\n            \"minor\": 0,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 0.00\"\n        },\n        \"installments\": [],\n        \"repayments\": [],\n        \"approval\": null,\n        \"submitted_at\": null,\n        \"decided_at\": null,\n        \"disbursed_on\": null,\n        \"disbursement_method\": null,\n        \"repaid_at\": null,\n        \"cancelled_at\": null,\n        \"created_at\": \"2026-04-10T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Submit a loan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/loans\/:loan\/submit",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/loans\/:loan\/submit",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "loan",
+                                    "key": "loan",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The loan."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Sends a draft for a decision once every guarantor has answered. 422 `domain_rule` lists whatever stands in the way."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000062\",\n        \"status\": \"submitted\",\n        \"product\": {\n            \"id\": \"01je6q4m2z0000000000000061\",\n            \"name\": \"Development\"\n        },\n        \"member\": {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"principal\": {\n            \"minor\": 500000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 5,000.00\"\n        },\n        \"fee\": {\n            \"minor\": 5000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 50.00\"\n        },\n        \"net_disbursement\": {\n            \"minor\": 495000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 4,950.00\"\n        },\n        \"interest_method\": \"reducing\",\n        \"rate_bp\": 100,\n        \"term_months\": 3,\n        \"penalty_bp\": 1000,\n        \"grace_days\": 5,\n        \"purpose\": \"Stock for the duka\",\n        \"guarantors\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000063\",\n                \"member\": {\n                    \"id\": \"01je6q4m2z0000000000000016\",\n                    \"member_no\": \"0001\",\n                    \"name\": \"Neema Mfano\"\n                },\n                \"amount\": {\n                    \"minor\": 200000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 2,000.00\"\n                },\n                \"status\": \"accepted\",\n                \"responded_at\": \"2026-04-10T06:00:00+00:00\"\n            }\n        ],\n        \"outstanding\": {\n            \"minor\": 0,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 0.00\"\n        },\n        \"installments\": [],\n        \"repayments\": [],\n        \"approval\": null,\n        \"submitted_at\": \"2026-04-10T06:00:00+00:00\",\n        \"decided_at\": null,\n        \"disbursed_on\": null,\n        \"disbursement_method\": null,\n        \"repaid_at\": null,\n        \"cancelled_at\": null,\n        \"created_at\": \"2026-04-10T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Withdraw a loan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/loans\/:loan\/cancel",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/loans\/:loan\/cancel",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "loan",
+                                    "key": "loan",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The loan."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Cancels a draft, submitted or approved loan; a waiting approval is closed as withdrawn. The borrower or an official."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000082\",\n        \"status\": \"cancelled\",\n        \"product\": {\n            \"id\": \"01je6q4m2z0000000000000061\",\n            \"name\": \"Development\"\n        },\n        \"member\": {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"principal\": {\n            \"minor\": 100000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 1,000.00\"\n        },\n        \"fee\": {\n            \"minor\": 1000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 10.00\"\n        },\n        \"net_disbursement\": {\n            \"minor\": 99000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 990.00\"\n        },\n        \"interest_method\": \"reducing\",\n        \"rate_bp\": 100,\n        \"term_months\": 3,\n        \"penalty_bp\": 1000,\n        \"grace_days\": 5,\n        \"purpose\": null,\n        \"guarantors\": [],\n        \"outstanding\": {\n            \"minor\": 0,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 0.00\"\n        },\n        \"installments\": [],\n        \"repayments\": [],\n        \"approval\": null,\n        \"submitted_at\": null,\n        \"decided_at\": null,\n        \"disbursed_on\": null,\n        \"disbursement_method\": null,\n        \"repaid_at\": null,\n        \"cancelled_at\": \"2026-04-10T06:00:00+00:00\",\n        \"created_at\": \"2026-04-10T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Recommend a loan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/loans\/:loan\/recommend",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/loans\/:loan\/recommend",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "loan",
+                                    "key": "loan",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The loan."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"reason\":\"Saves every month; the purpose is checked.\"}"
+                        },
+                        "description": "Officials, online only: the first of the two officials asks for approval of a submitted loan. A different official decides. The borrower can't take part."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000062\",\n        \"status\": \"submitted\",\n        \"product\": {\n            \"id\": \"01je6q4m2z0000000000000061\",\n            \"name\": \"Development\"\n        },\n        \"member\": {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"principal\": {\n            \"minor\": 500000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 5,000.00\"\n        },\n        \"fee\": {\n            \"minor\": 5000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 50.00\"\n        },\n        \"net_disbursement\": {\n            \"minor\": 495000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 4,950.00\"\n        },\n        \"interest_method\": \"reducing\",\n        \"rate_bp\": 100,\n        \"term_months\": 3,\n        \"penalty_bp\": 1000,\n        \"grace_days\": 5,\n        \"purpose\": \"Stock for the duka\",\n        \"guarantors\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000063\",\n                \"member\": {\n                    \"id\": \"01je6q4m2z0000000000000016\",\n                    \"member_no\": \"0001\",\n                    \"name\": \"Neema Mfano\"\n                },\n                \"amount\": {\n                    \"minor\": 200000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 2,000.00\"\n                },\n                \"status\": \"accepted\",\n                \"responded_at\": \"2026-04-10T06:00:00+00:00\"\n            }\n        ],\n        \"outstanding\": {\n            \"minor\": 0,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 0.00\"\n        },\n        \"installments\": [],\n        \"repayments\": [],\n        \"approval\": {\n            \"id\": \"01je6q4m2z0000000000000064\",\n            \"status\": \"pending\",\n            \"maker\": {\n                \"id\": \"01je6q4m2z0000000000000016\",\n                \"name\": \"Neema Mfano\"\n            },\n            \"reason\": \"Saves every month; the stock list is checked.\",\n            \"checker\": null,\n            \"decision_note\": null,\n            \"decided_at\": null\n        },\n        \"submitted_at\": \"2026-04-10T06:00:00+00:00\",\n        \"decided_at\": null,\n        \"disbursed_on\": null,\n        \"disbursement_method\": null,\n        \"repaid_at\": null,\n        \"cancelled_at\": null,\n        \"created_at\": \"2026-04-10T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Approve or reject a loan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/loans\/:loan\/decision",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/loans\/:loan\/decision",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "loan",
+                                    "key": "loan",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The loan."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"approve\":true}"
+                        },
+                        "description": "Officials, online only: the second official decides a recommended loan. Not the one who recommended it, and not the borrower. Approving checks the rules again; rejecting closes the loan. 404 when nothing is waiting."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000062\",\n        \"status\": \"approved\",\n        \"product\": {\n            \"id\": \"01je6q4m2z0000000000000061\",\n            \"name\": \"Development\"\n        },\n        \"member\": {\n            \"id\": \"01je6q4m2z0000000000000017\",\n            \"member_no\": \"0002\",\n            \"name\": \"Baraka Mfano\"\n        },\n        \"principal\": {\n            \"minor\": 500000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 5,000.00\"\n        },\n        \"fee\": {\n            \"minor\": 5000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 50.00\"\n        },\n        \"net_disbursement\": {\n            \"minor\": 495000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 4,950.00\"\n        },\n        \"interest_method\": \"reducing\",\n        \"rate_bp\": 100,\n        \"term_months\": 3,\n        \"penalty_bp\": 1000,\n        \"grace_days\": 5,\n        \"purpose\": \"Stock for the duka\",\n        \"guarantors\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000063\",\n                \"member\": {\n                    \"id\": \"01je6q4m2z0000000000000016\",\n                    \"member_no\": \"0001\",\n                    \"name\": \"Neema Mfano\"\n                },\n                \"amount\": {\n                    \"minor\": 200000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 2,000.00\"\n                },\n                \"status\": \"accepted\",\n                \"responded_at\": \"2026-04-10T06:00:00+00:00\"\n            }\n        ],\n        \"outstanding\": {\n            \"minor\": 0,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 0.00\"\n        },\n        \"installments\": [],\n        \"repayments\": [],\n        \"approval\": {\n            \"id\": \"01je6q4m2z0000000000000064\",\n            \"status\": \"approved\",\n            \"maker\": {\n                \"id\": \"01je6q4m2z0000000000000016\",\n                \"name\": \"Neema Mfano\"\n            },\n            \"reason\": \"Saves every month; the stock list is checked.\",\n            \"checker\": {\n                \"id\": \"01je6q4m2z0000000000000055\",\n                \"name\": \"Jabali Mfano\"\n            },\n            \"decision_note\": \"Agreed at the April meeting\",\n            \"decided_at\": \"2026-04-10T06:00:00+00:00\"\n        },\n        \"submitted_at\": \"2026-04-10T06:00:00+00:00\",\n        \"decided_at\": \"2026-04-10T06:00:00+00:00\",\n        \"disbursed_on\": null,\n        \"disbursement_method\": null,\n        \"repaid_at\": null,\n        \"cancelled_at\": null,\n        \"created_at\": \"2026-04-10T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Payments",
             "description": "",
             "item": [

@@ -1,0 +1,235 @@
+{
+    "data": {
+        "id": "01je6q4m2z0000000000000062",
+        "status": "active",
+        "product": {
+            "id": "01je6q4m2z0000000000000061",
+            "name": "Development"
+        },
+        "member": {
+            "id": "01je6q4m2z0000000000000017",
+            "member_no": "0002",
+            "name": "Baraka Mfano"
+        },
+        "principal": {
+            "minor": 500000,
+            "currency": "KES",
+            "formatted": "KES 5,000.00"
+        },
+        "fee": {
+            "minor": 5000,
+            "currency": "KES",
+            "formatted": "KES 50.00"
+        },
+        "net_disbursement": {
+            "minor": 495000,
+            "currency": "KES",
+            "formatted": "KES 4,950.00"
+        },
+        "interest_method": "reducing",
+        "rate_bp": 100,
+        "term_months": 3,
+        "penalty_bp": 1000,
+        "grace_days": 5,
+        "purpose": "Stock for the duka",
+        "guarantors": [
+            {
+                "id": "01je6q4m2z0000000000000063",
+                "member": {
+                    "id": "01je6q4m2z0000000000000016",
+                    "member_no": "0001",
+                    "name": "Neema Mfano"
+                },
+                "amount": {
+                    "minor": 200000,
+                    "currency": "KES",
+                    "formatted": "KES 2,000.00"
+                },
+                "status": "accepted",
+                "responded_at": "2026-04-10T06:00:00+00:00"
+            }
+        ],
+        "outstanding": {
+            "minor": 336633,
+            "currency": "KES",
+            "formatted": "KES 3,366.33"
+        },
+        "installments": [
+            {
+                "number": 1,
+                "due_on": "2026-05-10",
+                "principal": {
+                    "minor": 165011,
+                    "currency": "KES",
+                    "formatted": "KES 1,650.11"
+                },
+                "interest": {
+                    "minor": 5000,
+                    "currency": "KES",
+                    "formatted": "KES 50.00"
+                },
+                "penalty": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "paid": {
+                    "principal": {
+                        "minor": 165011,
+                        "currency": "KES",
+                        "formatted": "KES 1,650.11"
+                    },
+                    "interest": {
+                        "minor": 5000,
+                        "currency": "KES",
+                        "formatted": "KES 50.00"
+                    },
+                    "penalty": {
+                        "minor": 0,
+                        "currency": "KES",
+                        "formatted": "KES 0.00"
+                    }
+                },
+                "owed": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "paid_on": "2026-04-10"
+            },
+            {
+                "number": 2,
+                "due_on": "2026-06-10",
+                "principal": {
+                    "minor": 166661,
+                    "currency": "KES",
+                    "formatted": "KES 1,666.61"
+                },
+                "interest": {
+                    "minor": 3350,
+                    "currency": "KES",
+                    "formatted": "KES 33.50"
+                },
+                "penalty": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "paid": {
+                    "principal": {
+                        "minor": 39,
+                        "currency": "KES",
+                        "formatted": "KES 0.39"
+                    },
+                    "interest": {
+                        "minor": 3350,
+                        "currency": "KES",
+                        "formatted": "KES 33.50"
+                    },
+                    "penalty": {
+                        "minor": 0,
+                        "currency": "KES",
+                        "formatted": "KES 0.00"
+                    }
+                },
+                "owed": {
+                    "minor": 166622,
+                    "currency": "KES",
+                    "formatted": "KES 1,666.22"
+                },
+                "paid_on": null
+            },
+            {
+                "number": 3,
+                "due_on": "2026-07-10",
+                "principal": {
+                    "minor": 168328,
+                    "currency": "KES",
+                    "formatted": "KES 1,683.28"
+                },
+                "interest": {
+                    "minor": 1683,
+                    "currency": "KES",
+                    "formatted": "KES 16.83"
+                },
+                "penalty": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "paid": {
+                    "principal": {
+                        "minor": 0,
+                        "currency": "KES",
+                        "formatted": "KES 0.00"
+                    },
+                    "interest": {
+                        "minor": 0,
+                        "currency": "KES",
+                        "formatted": "KES 0.00"
+                    },
+                    "penalty": {
+                        "minor": 0,
+                        "currency": "KES",
+                        "formatted": "KES 0.00"
+                    }
+                },
+                "owed": {
+                    "minor": 170011,
+                    "currency": "KES",
+                    "formatted": "KES 1,700.11"
+                },
+                "paid_on": null
+            }
+        ],
+        "repayments": [
+            {
+                "id": "01je6q4m2z0000000000000076",
+                "amount": {
+                    "minor": 173400,
+                    "currency": "KES",
+                    "formatted": "KES 1,734.00"
+                },
+                "penalty": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "interest": {
+                    "minor": 8350,
+                    "currency": "KES",
+                    "formatted": "KES 83.50"
+                },
+                "principal": {
+                    "minor": 165050,
+                    "currency": "KES",
+                    "formatted": "KES 1,650.50"
+                },
+                "method": "mpesa",
+                "received_on": "2026-04-10"
+            }
+        ],
+        "approval": {
+            "id": "01je6q4m2z0000000000000064",
+            "status": "approved",
+            "maker": {
+                "id": "01je6q4m2z0000000000000016",
+                "name": "Neema Mfano"
+            },
+            "reason": "Saves every month; the stock list is checked.",
+            "checker": {
+                "id": "01je6q4m2z0000000000000055",
+                "name": "Jabali Mfano"
+            },
+            "decision_note": "Agreed at the April meeting",
+            "decided_at": "2026-04-10T06:00:00+00:00"
+        },
+        "submitted_at": "2026-04-10T06:00:00+00:00",
+        "decided_at": "2026-04-10T06:00:00+00:00",
+        "disbursed_on": "2026-04-10",
+        "disbursement_method": "mpesa",
+        "repaid_at": null,
+        "cancelled_at": null,
+        "created_at": "2026-04-10T06:00:00+00:00"
+    }
+}

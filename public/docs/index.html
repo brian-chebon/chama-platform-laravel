@@ -166,6 +166,43 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-loans" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="loans">
+                    <a href="#loans">Loans</a>
+                </li>
+                                    <ul id="tocify-subheader-loans" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="loans-GETapi-v1-groups--group--loan-products">
+                                <a href="#loans-GETapi-v1-groups--group--loan-products">List loan products</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="loans-POSTapi-v1-groups--group--loan-products--product--quote">
+                                <a href="#loans-POSTapi-v1-groups--group--loan-products--product--quote">Check a loan before applying</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="loans-GETapi-v1-groups--group--loans">
+                                <a href="#loans-GETapi-v1-groups--group--loans">List loans</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="loans-POSTapi-v1-groups--group--loans">
+                                <a href="#loans-POSTapi-v1-groups--group--loans">Apply for a loan</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="loans-GETapi-v1-groups--group--loans--loan-">
+                                <a href="#loans-GETapi-v1-groups--group--loans--loan-">Show a loan</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="loans-POSTapi-v1-groups--group--loans--loan--guarantee">
+                                <a href="#loans-POSTapi-v1-groups--group--loans--loan--guarantee">Answer a guarantor request</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="loans-POSTapi-v1-groups--group--loans--loan--submit">
+                                <a href="#loans-POSTapi-v1-groups--group--loans--loan--submit">Submit a loan</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="loans-POSTapi-v1-groups--group--loans--loan--cancel">
+                                <a href="#loans-POSTapi-v1-groups--group--loans--loan--cancel">Withdraw a loan</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="loans-POSTapi-v1-groups--group--loans--loan--recommend">
+                                <a href="#loans-POSTapi-v1-groups--group--loans--loan--recommend">Recommend a loan</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="loans-POSTapi-v1-groups--group--loans--loan--decision">
+                                <a href="#loans-POSTapi-v1-groups--group--loans--loan--decision">Approve or reject a loan</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-payments" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="payments">
                     <a href="#payments">Payments</a>
@@ -3745,6 +3782,2526 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Log entries to read, 1 to 500. Default 200. Must be between 1 and 500. Example: <code>200</code></p>
             </div>
                 </form>
+
+                <h1 id="loans">Loans</h1>
+
+    
+
+                                <h2 id="loans-GETapi-v1-groups--group--loan-products">List loan products</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The loans this group offers now, by name. Rates are per month in basis points (100 = 1%).</p>
+
+<span id="example-requests-GETapi-v1-groups--group--loan-products">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loan-products" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loan-products"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--loan-products">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+            &quot;name&quot;: &quot;Development&quot;,
+            &quot;interest_method&quot;: &quot;reducing&quot;,
+            &quot;rate_bp&quot;: 100,
+            &quot;term_months&quot;: 3,
+            &quot;savings_multiple_bp&quot;: 30000,
+            &quot;fee&quot;: {
+                &quot;amount&quot;: null,
+                &quot;rate_bp&quot;: 100
+            },
+            &quot;penalty_bp&quot;: 1000,
+            &quot;grace_days&quot;: 5,
+            &quot;guarantors_required&quot;: 1,
+            &quot;min_membership_months&quot;: 0,
+            &quot;active&quot;: true
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--loan-products" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--loan-products"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--loan-products"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--loan-products" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--loan-products">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--loan-products" data-method="GET"
+      data-path="api/v1/groups/{group}/loan-products"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--loan-products', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/loan-products</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--loan-products"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--loan-products"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--loan-products"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--loan-products"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="loans-POSTapi-v1-groups--group--loan-products--product--quote">Check a loan before applying</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The schedule, the fee, what you would receive and your limit, with anything that stands in the way (<code>eligible</code> false and <code>problems</code> in words). Guarantors are checked on submission, not here. Nothing is saved.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--loan-products--product--quote">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loan-products/58C6f7nnFCJ9M6rjyc6rTKMzn6/quote" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"principal_minor\": 3000000
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loan-products/58C6f7nnFCJ9M6rjyc6rTKMzn6/quote"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "principal_minor": 3000000
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--loan-products--product--quote">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;product&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+            &quot;name&quot;: &quot;Development&quot;
+        },
+        &quot;principal&quot;: {
+            &quot;minor&quot;: 500000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 5,000.00&quot;
+        },
+        &quot;fee&quot;: {
+            &quot;minor&quot;: 5000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 50.00&quot;
+        },
+        &quot;net_disbursement&quot;: {
+            &quot;minor&quot;: 495000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 4,950.00&quot;
+        },
+        &quot;free_savings&quot;: {
+            &quot;minor&quot;: 400000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 4,000.00&quot;
+        },
+        &quot;owed_on_other_loans&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;limit&quot;: {
+            &quot;minor&quot;: 1200000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 12,000.00&quot;
+        },
+        &quot;eligible&quot;: true,
+        &quot;problems&quot;: [],
+        &quot;schedule&quot;: {
+            &quot;installment&quot;: {
+                &quot;minor&quot;: 170011,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 1,700.11&quot;
+            },
+            &quot;total_interest&quot;: {
+                &quot;minor&quot;: 10033,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 100.33&quot;
+            },
+            &quot;total_payable&quot;: {
+                &quot;minor&quot;: 510033,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 5,100.33&quot;
+            },
+            &quot;rows&quot;: [
+                {
+                    &quot;n&quot;: 1,
+                    &quot;principal_minor&quot;: 165011,
+                    &quot;interest_minor&quot;: 5000,
+                    &quot;payment_minor&quot;: 170011,
+                    &quot;balance_minor&quot;: 334989
+                },
+                {
+                    &quot;n&quot;: 2,
+                    &quot;principal_minor&quot;: 166661,
+                    &quot;interest_minor&quot;: 3350,
+                    &quot;payment_minor&quot;: 170011,
+                    &quot;balance_minor&quot;: 168328
+                },
+                {
+                    &quot;n&quot;: 3,
+                    &quot;principal_minor&quot;: 168328,
+                    &quot;interest_minor&quot;: 1683,
+                    &quot;payment_minor&quot;: 170011,
+                    &quot;balance_minor&quot;: 0
+                }
+            ]
+        }
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--loan-products--product--quote" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--loan-products--product--quote"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--loan-products--product--quote"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--loan-products--product--quote" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--loan-products--product--quote">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--loan-products--product--quote" data-method="POST"
+      data-path="api/v1/groups/{group}/loan-products/{product}/quote"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--loan-products--product--quote', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/loan-products/{product}/quote</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--loan-products--product--quote"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--loan-products--product--quote"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--loan-products--product--quote"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--loan-products--product--quote"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>product</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="product"                data-endpoint="POSTapi-v1-groups--group--loan-products--product--quote"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>principal_minor</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="principal_minor"                data-endpoint="POSTapi-v1-groups--group--loan-products--product--quote"
+               value="3000000"
+               data-component="body">
+    <br>
+<p>The amount to borrow, in cents. Must be at least 100. Must not be greater than 10000000000. Example: <code>3000000</code></p>
+        </div>
+        </form>
+
+                    <h2 id="loans-GETapi-v1-groups--group--loans">List loans</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Newest first. Officials see every loan and can filter by member; others see the loans they borrowed or were asked to guarantee.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--loans">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans?status=active&amp;per_page=25" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans"
+);
+
+const params = {
+    "status": "active",
+    "per_page": "25",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--loans">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000082&quot;,
+            &quot;status&quot;: &quot;cancelled&quot;,
+            &quot;product&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+                &quot;name&quot;: &quot;Development&quot;
+            },
+            &quot;member&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+                &quot;member_no&quot;: &quot;0002&quot;,
+                &quot;name&quot;: &quot;Baraka Mfano&quot;
+            },
+            &quot;principal&quot;: {
+                &quot;minor&quot;: 100000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 1,000.00&quot;
+            },
+            &quot;fee&quot;: {
+                &quot;minor&quot;: 1000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 10.00&quot;
+            },
+            &quot;net_disbursement&quot;: {
+                &quot;minor&quot;: 99000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 990.00&quot;
+            },
+            &quot;interest_method&quot;: &quot;reducing&quot;,
+            &quot;rate_bp&quot;: 100,
+            &quot;term_months&quot;: 3,
+            &quot;penalty_bp&quot;: 1000,
+            &quot;grace_days&quot;: 5,
+            &quot;purpose&quot;: null,
+            &quot;guarantors&quot;: [],
+            &quot;submitted_at&quot;: null,
+            &quot;decided_at&quot;: null,
+            &quot;disbursed_on&quot;: null,
+            &quot;disbursement_method&quot;: null,
+            &quot;repaid_at&quot;: null,
+            &quot;cancelled_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+            &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000062&quot;,
+            &quot;status&quot;: &quot;active&quot;,
+            &quot;product&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+                &quot;name&quot;: &quot;Development&quot;
+            },
+            &quot;member&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+                &quot;member_no&quot;: &quot;0002&quot;,
+                &quot;name&quot;: &quot;Baraka Mfano&quot;
+            },
+            &quot;principal&quot;: {
+                &quot;minor&quot;: 500000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 5,000.00&quot;
+            },
+            &quot;fee&quot;: {
+                &quot;minor&quot;: 5000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 50.00&quot;
+            },
+            &quot;net_disbursement&quot;: {
+                &quot;minor&quot;: 495000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 4,950.00&quot;
+            },
+            &quot;interest_method&quot;: &quot;reducing&quot;,
+            &quot;rate_bp&quot;: 100,
+            &quot;term_months&quot;: 3,
+            &quot;penalty_bp&quot;: 1000,
+            &quot;grace_days&quot;: 5,
+            &quot;purpose&quot;: &quot;Stock for the duka&quot;,
+            &quot;guarantors&quot;: [
+                {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000063&quot;,
+                    &quot;member&quot;: {
+                        &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                        &quot;member_no&quot;: &quot;0001&quot;,
+                        &quot;name&quot;: &quot;Neema Mfano&quot;
+                    },
+                    &quot;amount&quot;: {
+                        &quot;minor&quot;: 200000,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 2,000.00&quot;
+                    },
+                    &quot;status&quot;: &quot;accepted&quot;,
+                    &quot;responded_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+                }
+            ],
+            &quot;submitted_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+            &quot;decided_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+            &quot;disbursed_on&quot;: &quot;2026-04-10&quot;,
+            &quot;disbursement_method&quot;: &quot;mpesa&quot;,
+            &quot;repaid_at&quot;: null,
+            &quot;cancelled_at&quot;: null,
+            &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+        }
+    ],
+    &quot;links&quot;: {
+        &quot;first&quot;: null,
+        &quot;last&quot;: null,
+        &quot;prev&quot;: null,
+        &quot;next&quot;: null
+    },
+    &quot;meta&quot;: {
+        &quot;path&quot;: &quot;http://localhost/api/v1/groups/01je6q4m2z0000000000000001/loans&quot;,
+        &quot;per_page&quot;: 25,
+        &quot;next_cursor&quot;: null,
+        &quot;prev_cursor&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--loans" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--loans"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--loans"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--loans" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--loans">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--loans" data-method="GET"
+      data-path="api/v1/groups/{group}/loans"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--loans', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/loans</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--loans"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--loans"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--loans"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--loans"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-v1-groups--group--loans"
+               value="active"
+               data-component="query">
+    <br>
+<p>Only loans in this state: <code>draft</code>, <code>submitted</code>, <code>approved</code>, <code>active</code>, <code>repaid</code>, <code>rejected</code>, <code>cancelled</code>, <code>defaulted</code> or <code>written_off</code>. Officials use <code>submitted</code> for their approvals inbox. Example: <code>active</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>draft</code></li> <li><code>submitted</code></li> <li><code>approved</code></li> <li><code>rejected</code></li> <li><code>cancelled</code></li> <li><code>active</code></li> <li><code>repaid</code></li> <li><code>defaulted</code></li> <li><code>written_off</code></li></ul>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>member</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="member"                data-endpoint="GETapi-v1-groups--group--loans"
+               value=""
+               data-component="query">
+    <br>
+<p>Officials only: one member's loans (a membership ID). Must be 26 characters.</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-groups--group--loans"
+               value="25"
+               data-component="query">
+    <br>
+<p>Page size. Default 25. Must be between 1 and 100. Example: <code>25</code></p>
+            </div>
+                </form>
+
+                    <h2 id="loans-POSTapi-v1-groups--group--loans">Apply for a loan</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Starts a draft and asks the guarantors you name; each answers with <code>POST loans/{loan}/guarantee</code>. Officials may apply for another member with <code>member_id</code>. The terms are copied from the product and never change after.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--loans">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"product_id\": \"01je6q4m2z0000000000000040\",
+    \"principal_minor\": 3000000,
+    \"purpose\": \"A dairy cow\",
+    \"guarantors\": [
+        {
+            \"member_id\": \"01je6q4m2z0000000000000016\",
+            \"amount_minor\": 1000000
+        }
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "product_id": "01je6q4m2z0000000000000040",
+    "principal_minor": 3000000,
+    "purpose": "A dairy cow",
+    "guarantors": [
+        {
+            "member_id": "01je6q4m2z0000000000000016",
+            "amount_minor": 1000000
+        }
+    ]
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--loans">
+            <blockquote>
+            <p>Example response (201):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000062&quot;,
+        &quot;status&quot;: &quot;draft&quot;,
+        &quot;product&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+            &quot;name&quot;: &quot;Development&quot;
+        },
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;principal&quot;: {
+            &quot;minor&quot;: 500000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 5,000.00&quot;
+        },
+        &quot;fee&quot;: {
+            &quot;minor&quot;: 5000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 50.00&quot;
+        },
+        &quot;net_disbursement&quot;: {
+            &quot;minor&quot;: 495000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 4,950.00&quot;
+        },
+        &quot;interest_method&quot;: &quot;reducing&quot;,
+        &quot;rate_bp&quot;: 100,
+        &quot;term_months&quot;: 3,
+        &quot;penalty_bp&quot;: 1000,
+        &quot;grace_days&quot;: 5,
+        &quot;purpose&quot;: &quot;Stock for the duka&quot;,
+        &quot;guarantors&quot;: [
+            {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000063&quot;,
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                    &quot;member_no&quot;: &quot;0001&quot;,
+                    &quot;name&quot;: &quot;Neema Mfano&quot;
+                },
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 200000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 2,000.00&quot;
+                },
+                &quot;status&quot;: &quot;pending&quot;,
+                &quot;responded_at&quot;: null
+            }
+        ],
+        &quot;outstanding&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;installments&quot;: [],
+        &quot;repayments&quot;: [],
+        &quot;approval&quot;: null,
+        &quot;submitted_at&quot;: null,
+        &quot;decided_at&quot;: null,
+        &quot;disbursed_on&quot;: null,
+        &quot;disbursement_method&quot;: null,
+        &quot;repaid_at&quot;: null,
+        &quot;cancelled_at&quot;: null,
+        &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--loans" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--loans"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--loans"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--loans" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--loans">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--loans" data-method="POST"
+      data-path="api/v1/groups/{group}/loans"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--loans', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/loans</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--loans"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--loans"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--loans"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--loans"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>product_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="product_id"                data-endpoint="POSTapi-v1-groups--group--loans"
+               value="01je6q4m2z0000000000000040"
+               data-component="body">
+    <br>
+<p>The loan product. Must be 26 characters. Example: <code>01je6q4m2z0000000000000040</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>principal_minor</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="principal_minor"                data-endpoint="POSTapi-v1-groups--group--loans"
+               value="3000000"
+               data-component="body">
+    <br>
+<p>The amount to borrow, in cents. Must be at least 100. Must not be greater than 10000000000. Example: <code>3000000</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>purpose</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="purpose"                data-endpoint="POSTapi-v1-groups--group--loans"
+               value="A dairy cow"
+               data-component="body">
+    <br>
+<p>What the money is for, for the officials deciding. Must not be greater than 200 characters. Example: <code>A dairy cow</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>member_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="member_id"                data-endpoint="POSTapi-v1-groups--group--loans"
+               value=""
+               data-component="body">
+    <br>
+<p>Officials only: apply for this member. Defaults to you. Must be 26 characters.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>guarantors</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+<p>The members asked to guarantee it; each answers in the app. Must not have more than 10 items.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>member_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="guarantors.0.member_id"                data-endpoint="POSTapi-v1-groups--group--loans"
+               value="01je6q4m2z0000000000000016"
+               data-component="body">
+    <br>
+<p>A member of this group, not the borrower. Must be 26 characters. Example: <code>01je6q4m2z0000000000000016</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>amount_minor</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="guarantors.0.amount_minor"                data-endpoint="POSTapi-v1-groups--group--loans"
+               value="1000000"
+               data-component="body">
+    <br>
+<p>Their pledge, in cents. It locks that much of their savings while the loan is open. Must be at least 100. Example: <code>1000000</code></p>
+                    </div>
+                                    </details>
+        </div>
+        </form>
+
+                    <h2 id="loans-GETapi-v1-groups--group--loans--loan-">Show a loan</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>With its schedule, repayments, guarantors and the latest approval. 404 for a loan you may not see.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--loans--loan-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--loans--loan-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000062&quot;,
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;product&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+            &quot;name&quot;: &quot;Development&quot;
+        },
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;principal&quot;: {
+            &quot;minor&quot;: 500000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 5,000.00&quot;
+        },
+        &quot;fee&quot;: {
+            &quot;minor&quot;: 5000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 50.00&quot;
+        },
+        &quot;net_disbursement&quot;: {
+            &quot;minor&quot;: 495000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 4,950.00&quot;
+        },
+        &quot;interest_method&quot;: &quot;reducing&quot;,
+        &quot;rate_bp&quot;: 100,
+        &quot;term_months&quot;: 3,
+        &quot;penalty_bp&quot;: 1000,
+        &quot;grace_days&quot;: 5,
+        &quot;purpose&quot;: &quot;Stock for the duka&quot;,
+        &quot;guarantors&quot;: [
+            {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000063&quot;,
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                    &quot;member_no&quot;: &quot;0001&quot;,
+                    &quot;name&quot;: &quot;Neema Mfano&quot;
+                },
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 200000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 2,000.00&quot;
+                },
+                &quot;status&quot;: &quot;accepted&quot;,
+                &quot;responded_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+            }
+        ],
+        &quot;outstanding&quot;: {
+            &quot;minor&quot;: 336633,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 3,366.33&quot;
+        },
+        &quot;installments&quot;: [
+            {
+                &quot;number&quot;: 1,
+                &quot;due_on&quot;: &quot;2026-05-10&quot;,
+                &quot;principal&quot;: {
+                    &quot;minor&quot;: 165011,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 1,650.11&quot;
+                },
+                &quot;interest&quot;: {
+                    &quot;minor&quot;: 5000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 50.00&quot;
+                },
+                &quot;penalty&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;paid&quot;: {
+                    &quot;principal&quot;: {
+                        &quot;minor&quot;: 165011,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 1,650.11&quot;
+                    },
+                    &quot;interest&quot;: {
+                        &quot;minor&quot;: 5000,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 50.00&quot;
+                    },
+                    &quot;penalty&quot;: {
+                        &quot;minor&quot;: 0,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 0.00&quot;
+                    }
+                },
+                &quot;owed&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;paid_on&quot;: &quot;2026-04-10&quot;
+            },
+            {
+                &quot;number&quot;: 2,
+                &quot;due_on&quot;: &quot;2026-06-10&quot;,
+                &quot;principal&quot;: {
+                    &quot;minor&quot;: 166661,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 1,666.61&quot;
+                },
+                &quot;interest&quot;: {
+                    &quot;minor&quot;: 3350,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 33.50&quot;
+                },
+                &quot;penalty&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;paid&quot;: {
+                    &quot;principal&quot;: {
+                        &quot;minor&quot;: 39,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 0.39&quot;
+                    },
+                    &quot;interest&quot;: {
+                        &quot;minor&quot;: 3350,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 33.50&quot;
+                    },
+                    &quot;penalty&quot;: {
+                        &quot;minor&quot;: 0,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 0.00&quot;
+                    }
+                },
+                &quot;owed&quot;: {
+                    &quot;minor&quot;: 166622,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 1,666.22&quot;
+                },
+                &quot;paid_on&quot;: null
+            },
+            {
+                &quot;number&quot;: 3,
+                &quot;due_on&quot;: &quot;2026-07-10&quot;,
+                &quot;principal&quot;: {
+                    &quot;minor&quot;: 168328,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 1,683.28&quot;
+                },
+                &quot;interest&quot;: {
+                    &quot;minor&quot;: 1683,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 16.83&quot;
+                },
+                &quot;penalty&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;paid&quot;: {
+                    &quot;principal&quot;: {
+                        &quot;minor&quot;: 0,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 0.00&quot;
+                    },
+                    &quot;interest&quot;: {
+                        &quot;minor&quot;: 0,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 0.00&quot;
+                    },
+                    &quot;penalty&quot;: {
+                        &quot;minor&quot;: 0,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 0.00&quot;
+                    }
+                },
+                &quot;owed&quot;: {
+                    &quot;minor&quot;: 170011,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 1,700.11&quot;
+                },
+                &quot;paid_on&quot;: null
+            }
+        ],
+        &quot;repayments&quot;: [
+            {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000076&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 173400,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 1,734.00&quot;
+                },
+                &quot;penalty&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;interest&quot;: {
+                    &quot;minor&quot;: 8350,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 83.50&quot;
+                },
+                &quot;principal&quot;: {
+                    &quot;minor&quot;: 165050,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 1,650.50&quot;
+                },
+                &quot;method&quot;: &quot;mpesa&quot;,
+                &quot;received_on&quot;: &quot;2026-04-10&quot;
+            }
+        ],
+        &quot;approval&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000064&quot;,
+            &quot;status&quot;: &quot;approved&quot;,
+            &quot;maker&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                &quot;name&quot;: &quot;Neema Mfano&quot;
+            },
+            &quot;reason&quot;: &quot;Saves every month; the stock list is checked.&quot;,
+            &quot;checker&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000055&quot;,
+                &quot;name&quot;: &quot;Jabali Mfano&quot;
+            },
+            &quot;decision_note&quot;: &quot;Agreed at the April meeting&quot;,
+            &quot;decided_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+        },
+        &quot;submitted_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;decided_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;disbursed_on&quot;: &quot;2026-04-10&quot;,
+        &quot;disbursement_method&quot;: &quot;mpesa&quot;,
+        &quot;repaid_at&quot;: null,
+        &quot;cancelled_at&quot;: null,
+        &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--loans--loan-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--loans--loan-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--loans--loan-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--loans--loan-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--loans--loan-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--loans--loan-" data-method="GET"
+      data-path="api/v1/groups/{group}/loans/{loan}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--loans--loan-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/loans/{loan}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--loans--loan-"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--loans--loan-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--loans--loan-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--loans--loan-"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>loan</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="loan"                data-endpoint="GETapi-v1-groups--group--loans--loan-"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The loan. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="loans-POSTapi-v1-groups--group--loans--loan--guarantee">Answer a guarantor request</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Accept (<code>approve: true</code>) or decline a loan you were named on, while it is a draft. Accepting needs that much free savings, which is locked while the loan is open.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--loans--loan--guarantee">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6/guarantee" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"approve\": true
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6/guarantee"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "approve": true
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--loans--loan--guarantee">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000062&quot;,
+        &quot;status&quot;: &quot;draft&quot;,
+        &quot;product&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+            &quot;name&quot;: &quot;Development&quot;
+        },
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;principal&quot;: {
+            &quot;minor&quot;: 500000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 5,000.00&quot;
+        },
+        &quot;fee&quot;: {
+            &quot;minor&quot;: 5000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 50.00&quot;
+        },
+        &quot;net_disbursement&quot;: {
+            &quot;minor&quot;: 495000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 4,950.00&quot;
+        },
+        &quot;interest_method&quot;: &quot;reducing&quot;,
+        &quot;rate_bp&quot;: 100,
+        &quot;term_months&quot;: 3,
+        &quot;penalty_bp&quot;: 1000,
+        &quot;grace_days&quot;: 5,
+        &quot;purpose&quot;: &quot;Stock for the duka&quot;,
+        &quot;guarantors&quot;: [
+            {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000063&quot;,
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                    &quot;member_no&quot;: &quot;0001&quot;,
+                    &quot;name&quot;: &quot;Neema Mfano&quot;
+                },
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 200000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 2,000.00&quot;
+                },
+                &quot;status&quot;: &quot;accepted&quot;,
+                &quot;responded_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+            }
+        ],
+        &quot;outstanding&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;installments&quot;: [],
+        &quot;repayments&quot;: [],
+        &quot;approval&quot;: null,
+        &quot;submitted_at&quot;: null,
+        &quot;decided_at&quot;: null,
+        &quot;disbursed_on&quot;: null,
+        &quot;disbursement_method&quot;: null,
+        &quot;repaid_at&quot;: null,
+        &quot;cancelled_at&quot;: null,
+        &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--loans--loan--guarantee" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--loans--loan--guarantee"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--loans--loan--guarantee"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--loans--loan--guarantee" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--loans--loan--guarantee">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--loans--loan--guarantee" data-method="POST"
+      data-path="api/v1/groups/{group}/loans/{loan}/guarantee"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--loans--loan--guarantee', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/loans/{loan}/guarantee</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--loans--loan--guarantee"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--loans--loan--guarantee"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--loans--loan--guarantee"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--loans--loan--guarantee"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>loan</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="loan"                data-endpoint="POSTapi-v1-groups--group--loans--loan--guarantee"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The loan. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>approve</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-groups--group--loans--loan--guarantee" style="display: none">
+            <input type="radio" name="approve"
+                   value="true"
+                   data-endpoint="POSTapi-v1-groups--group--loans--loan--guarantee"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-groups--group--loans--loan--guarantee" style="display: none">
+            <input type="radio" name="approve"
+                   value="false"
+                   data-endpoint="POSTapi-v1-groups--group--loans--loan--guarantee"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p><code>true</code> to accept or approve, <code>false</code> to decline or reject. Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>note</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="note"                data-endpoint="POSTapi-v1-groups--group--loans--loan--guarantee"
+               value=""
+               data-component="body">
+    <br>
+<p>Why, for the record (deciding officials only). Must not be greater than 255 characters.</p>
+        </div>
+        </form>
+
+                    <h2 id="loans-POSTapi-v1-groups--group--loans--loan--submit">Submit a loan</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Sends a draft for a decision once every guarantor has answered. 422 <code>domain_rule</code> lists whatever stands in the way.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--loans--loan--submit">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6/submit" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6/submit"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--loans--loan--submit">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000062&quot;,
+        &quot;status&quot;: &quot;submitted&quot;,
+        &quot;product&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+            &quot;name&quot;: &quot;Development&quot;
+        },
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;principal&quot;: {
+            &quot;minor&quot;: 500000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 5,000.00&quot;
+        },
+        &quot;fee&quot;: {
+            &quot;minor&quot;: 5000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 50.00&quot;
+        },
+        &quot;net_disbursement&quot;: {
+            &quot;minor&quot;: 495000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 4,950.00&quot;
+        },
+        &quot;interest_method&quot;: &quot;reducing&quot;,
+        &quot;rate_bp&quot;: 100,
+        &quot;term_months&quot;: 3,
+        &quot;penalty_bp&quot;: 1000,
+        &quot;grace_days&quot;: 5,
+        &quot;purpose&quot;: &quot;Stock for the duka&quot;,
+        &quot;guarantors&quot;: [
+            {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000063&quot;,
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                    &quot;member_no&quot;: &quot;0001&quot;,
+                    &quot;name&quot;: &quot;Neema Mfano&quot;
+                },
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 200000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 2,000.00&quot;
+                },
+                &quot;status&quot;: &quot;accepted&quot;,
+                &quot;responded_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+            }
+        ],
+        &quot;outstanding&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;installments&quot;: [],
+        &quot;repayments&quot;: [],
+        &quot;approval&quot;: null,
+        &quot;submitted_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;decided_at&quot;: null,
+        &quot;disbursed_on&quot;: null,
+        &quot;disbursement_method&quot;: null,
+        &quot;repaid_at&quot;: null,
+        &quot;cancelled_at&quot;: null,
+        &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--loans--loan--submit" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--loans--loan--submit"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--loans--loan--submit"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--loans--loan--submit" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--loans--loan--submit">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--loans--loan--submit" data-method="POST"
+      data-path="api/v1/groups/{group}/loans/{loan}/submit"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--loans--loan--submit', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/loans/{loan}/submit</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--loans--loan--submit"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--loans--loan--submit"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--loans--loan--submit"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--loans--loan--submit"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>loan</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="loan"                data-endpoint="POSTapi-v1-groups--group--loans--loan--submit"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The loan. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="loans-POSTapi-v1-groups--group--loans--loan--cancel">Withdraw a loan</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Cancels a draft, submitted or approved loan; a waiting approval is closed as withdrawn. The borrower or an official.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--loans--loan--cancel">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6/cancel" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6/cancel"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--loans--loan--cancel">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000082&quot;,
+        &quot;status&quot;: &quot;cancelled&quot;,
+        &quot;product&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+            &quot;name&quot;: &quot;Development&quot;
+        },
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;principal&quot;: {
+            &quot;minor&quot;: 100000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 1,000.00&quot;
+        },
+        &quot;fee&quot;: {
+            &quot;minor&quot;: 1000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 10.00&quot;
+        },
+        &quot;net_disbursement&quot;: {
+            &quot;minor&quot;: 99000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 990.00&quot;
+        },
+        &quot;interest_method&quot;: &quot;reducing&quot;,
+        &quot;rate_bp&quot;: 100,
+        &quot;term_months&quot;: 3,
+        &quot;penalty_bp&quot;: 1000,
+        &quot;grace_days&quot;: 5,
+        &quot;purpose&quot;: null,
+        &quot;guarantors&quot;: [],
+        &quot;outstanding&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;installments&quot;: [],
+        &quot;repayments&quot;: [],
+        &quot;approval&quot;: null,
+        &quot;submitted_at&quot;: null,
+        &quot;decided_at&quot;: null,
+        &quot;disbursed_on&quot;: null,
+        &quot;disbursement_method&quot;: null,
+        &quot;repaid_at&quot;: null,
+        &quot;cancelled_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--loans--loan--cancel" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--loans--loan--cancel"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--loans--loan--cancel"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--loans--loan--cancel" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--loans--loan--cancel">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--loans--loan--cancel" data-method="POST"
+      data-path="api/v1/groups/{group}/loans/{loan}/cancel"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--loans--loan--cancel', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/loans/{loan}/cancel</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--loans--loan--cancel"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--loans--loan--cancel"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--loans--loan--cancel"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--loans--loan--cancel"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>loan</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="loan"                data-endpoint="POSTapi-v1-groups--group--loans--loan--cancel"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The loan. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="loans-POSTapi-v1-groups--group--loans--loan--recommend">Recommend a loan</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials, online only: the first of the two officials asks for approval of a submitted loan. A different official decides. The borrower can't take part.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--loans--loan--recommend">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6/recommend" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"reason\": \"Saves every month; the purpose is checked.\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6/recommend"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "reason": "Saves every month; the purpose is checked."
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--loans--loan--recommend">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000062&quot;,
+        &quot;status&quot;: &quot;submitted&quot;,
+        &quot;product&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+            &quot;name&quot;: &quot;Development&quot;
+        },
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;principal&quot;: {
+            &quot;minor&quot;: 500000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 5,000.00&quot;
+        },
+        &quot;fee&quot;: {
+            &quot;minor&quot;: 5000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 50.00&quot;
+        },
+        &quot;net_disbursement&quot;: {
+            &quot;minor&quot;: 495000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 4,950.00&quot;
+        },
+        &quot;interest_method&quot;: &quot;reducing&quot;,
+        &quot;rate_bp&quot;: 100,
+        &quot;term_months&quot;: 3,
+        &quot;penalty_bp&quot;: 1000,
+        &quot;grace_days&quot;: 5,
+        &quot;purpose&quot;: &quot;Stock for the duka&quot;,
+        &quot;guarantors&quot;: [
+            {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000063&quot;,
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                    &quot;member_no&quot;: &quot;0001&quot;,
+                    &quot;name&quot;: &quot;Neema Mfano&quot;
+                },
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 200000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 2,000.00&quot;
+                },
+                &quot;status&quot;: &quot;accepted&quot;,
+                &quot;responded_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+            }
+        ],
+        &quot;outstanding&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;installments&quot;: [],
+        &quot;repayments&quot;: [],
+        &quot;approval&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000064&quot;,
+            &quot;status&quot;: &quot;pending&quot;,
+            &quot;maker&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                &quot;name&quot;: &quot;Neema Mfano&quot;
+            },
+            &quot;reason&quot;: &quot;Saves every month; the stock list is checked.&quot;,
+            &quot;checker&quot;: null,
+            &quot;decision_note&quot;: null,
+            &quot;decided_at&quot;: null
+        },
+        &quot;submitted_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;decided_at&quot;: null,
+        &quot;disbursed_on&quot;: null,
+        &quot;disbursement_method&quot;: null,
+        &quot;repaid_at&quot;: null,
+        &quot;cancelled_at&quot;: null,
+        &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--loans--loan--recommend" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--loans--loan--recommend"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--loans--loan--recommend"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--loans--loan--recommend" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--loans--loan--recommend">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--loans--loan--recommend" data-method="POST"
+      data-path="api/v1/groups/{group}/loans/{loan}/recommend"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--loans--loan--recommend', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/loans/{loan}/recommend</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--loans--loan--recommend"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--loans--loan--recommend"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--loans--loan--recommend"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--loans--loan--recommend"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>loan</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="loan"                data-endpoint="POSTapi-v1-groups--group--loans--loan--recommend"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The loan. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>reason</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="reason"                data-endpoint="POSTapi-v1-groups--group--loans--loan--recommend"
+               value="Saves every month; the purpose is checked."
+               data-component="body">
+    <br>
+<p>Why you recommend it, for the official who decides. Must not be greater than 255 characters. Example: <code>Saves every month; the purpose is checked.</code></p>
+        </div>
+        </form>
+
+                    <h2 id="loans-POSTapi-v1-groups--group--loans--loan--decision">Approve or reject a loan</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials, online only: the second official decides a recommended loan. Not the one who recommended it, and not the borrower. Approving checks the rules again; rejecting closes the loan. 404 when nothing is waiting.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--loans--loan--decision">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6/decision" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"approve\": true
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/loans/58C6f7nnFCJ9M6rjyc6rTKMzn6/decision"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "approve": true
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--loans--loan--decision">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000062&quot;,
+        &quot;status&quot;: &quot;approved&quot;,
+        &quot;product&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000061&quot;,
+            &quot;name&quot;: &quot;Development&quot;
+        },
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;principal&quot;: {
+            &quot;minor&quot;: 500000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 5,000.00&quot;
+        },
+        &quot;fee&quot;: {
+            &quot;minor&quot;: 5000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 50.00&quot;
+        },
+        &quot;net_disbursement&quot;: {
+            &quot;minor&quot;: 495000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 4,950.00&quot;
+        },
+        &quot;interest_method&quot;: &quot;reducing&quot;,
+        &quot;rate_bp&quot;: 100,
+        &quot;term_months&quot;: 3,
+        &quot;penalty_bp&quot;: 1000,
+        &quot;grace_days&quot;: 5,
+        &quot;purpose&quot;: &quot;Stock for the duka&quot;,
+        &quot;guarantors&quot;: [
+            {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000063&quot;,
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                    &quot;member_no&quot;: &quot;0001&quot;,
+                    &quot;name&quot;: &quot;Neema Mfano&quot;
+                },
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 200000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 2,000.00&quot;
+                },
+                &quot;status&quot;: &quot;accepted&quot;,
+                &quot;responded_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+            }
+        ],
+        &quot;outstanding&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;installments&quot;: [],
+        &quot;repayments&quot;: [],
+        &quot;approval&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000064&quot;,
+            &quot;status&quot;: &quot;approved&quot;,
+            &quot;maker&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                &quot;name&quot;: &quot;Neema Mfano&quot;
+            },
+            &quot;reason&quot;: &quot;Saves every month; the stock list is checked.&quot;,
+            &quot;checker&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000055&quot;,
+                &quot;name&quot;: &quot;Jabali Mfano&quot;
+            },
+            &quot;decision_note&quot;: &quot;Agreed at the April meeting&quot;,
+            &quot;decided_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+        },
+        &quot;submitted_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;decided_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;disbursed_on&quot;: null,
+        &quot;disbursement_method&quot;: null,
+        &quot;repaid_at&quot;: null,
+        &quot;cancelled_at&quot;: null,
+        &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--loans--loan--decision" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--loans--loan--decision"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--loans--loan--decision"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--loans--loan--decision" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--loans--loan--decision">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--loans--loan--decision" data-method="POST"
+      data-path="api/v1/groups/{group}/loans/{loan}/decision"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--loans--loan--decision', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/loans/{loan}/decision</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--loans--loan--decision"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--loans--loan--decision"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--loans--loan--decision"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--loans--loan--decision"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>loan</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="loan"                data-endpoint="POSTapi-v1-groups--group--loans--loan--decision"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The loan. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>approve</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-groups--group--loans--loan--decision" style="display: none">
+            <input type="radio" name="approve"
+                   value="true"
+                   data-endpoint="POSTapi-v1-groups--group--loans--loan--decision"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-groups--group--loans--loan--decision" style="display: none">
+            <input type="radio" name="approve"
+                   value="false"
+                   data-endpoint="POSTapi-v1-groups--group--loans--loan--decision"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p><code>true</code> to accept or approve, <code>false</code> to decline or reject. Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>note</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="note"                data-endpoint="POSTapi-v1-groups--group--loans--loan--decision"
+               value=""
+               data-component="body">
+    <br>
+<p>Why, for the record (deciding officials only). Must not be greater than 255 characters.</p>
+        </div>
+        </form>
 
                 <h1 id="payments">Payments</h1>
 
