@@ -5,6 +5,7 @@ import {
     House,
     Landmark,
     LayoutGrid,
+    RefreshCw,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -26,6 +27,7 @@ import { dashboard } from '@/routes';
 import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
 import { index as loans } from '@/routes/groups/loans';
+import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
 import type { NavItem } from '@/types';
 
@@ -58,6 +60,11 @@ export function AppSidebar() {
                   title: t('Loans'),
                   href: loans(currentGroup.id),
                   icon: Landmark,
+              },
+              {
+                  title: t('Merry-go-round'),
+                  href: merryGoRound(currentGroup.id),
+                  icon: RefreshCw,
               },
           ]
         : [{ title: t('Dashboard'), href: dashboard(), icon: LayoutGrid }];

@@ -1,0 +1,76 @@
+{
+    "data": [
+        {
+            "id": "01je6q4m2z0000000000000084",
+            "name": "2026 rotation",
+            "status": "active",
+            "order_method": "fixed",
+            "schedule": {
+                "id": "01je6q4m2z0000000000000083",
+                "name": "Merry-go-round",
+                "amount": {
+                    "minor": 50000,
+                    "currency": "KES",
+                    "formatted": "KES 500.00"
+                }
+            },
+            "slots": [
+                {
+                    "id": "01je6q4m2z0000000000000085",
+                    "position": 1,
+                    "member": {
+                        "id": "01je6q4m2z0000000000000017",
+                        "member_no": "0002",
+                        "name": "Baraka Mfano"
+                    },
+                    "payout_on": "2026-03-15",
+                    "amount": {
+                        "minor": 150000,
+                        "currency": "KES",
+                        "formatted": "KES 1,500.00"
+                    },
+                    "status": "paid_out",
+                    "swapped": false,
+                    "paid_out_on": "2026-03-15"
+                },
+                {
+                    "id": "01je6q4m2z0000000000000086",
+                    "position": 2,
+                    "member": {
+                        "id": "01je6q4m2z0000000000000016",
+                        "member_no": "0001",
+                        "name": "Neema Mfano"
+                    },
+                    "payout_on": "2026-04-15",
+                    "amount": {
+                        "minor": 150000,
+                        "currency": "KES",
+                        "formatted": "KES 1,500.00"
+                    },
+                    "status": "pending",
+                    "swapped": false,
+                    "paid_out_on": null
+                },
+                {
+                    "id": "01je6q4m2z0000000000000087",
+                    "position": 3,
+                    "member": {
+                        "id": "01je6q4m2z0000000000000055",
+                        "member_no": "0009",
+                        "name": "Jabali Mfano"
+                    },
+                    "payout_on": "2026-05-15",
+                    "amount": {
+                        "minor": 150000,
+                        "currency": "KES",
+                        "formatted": "KES 1,500.00"
+                    },
+                    "status": "pending",
+                    "swapped": false,
+                    "paid_out_on": null
+                }
+            ],
+            "swaps": []
+        }
+    ]
+}

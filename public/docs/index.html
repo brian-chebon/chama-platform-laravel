@@ -203,6 +203,16 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-merry-go-round" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="merry-go-round">
+                    <a href="#merry-go-round">Merry-go-round</a>
+                </li>
+                                    <ul id="tocify-subheader-merry-go-round" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="merry-go-round-GETapi-v1-groups--group--merry-go-round">
+                                <a href="#merry-go-round-GETapi-v1-groups--group--merry-go-round">Show the merry-go-round</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-payments" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="payments">
                     <a href="#payments">Payments</a>
@@ -6302,6 +6312,214 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Why, for the record (deciding officials only). Must not be greater than 255 characters.</p>
         </div>
         </form>
+
+                <h1 id="merry-go-round">Merry-go-round</h1>
+
+    
+
+                                <h2 id="merry-go-round-GETapi-v1-groups--group--merry-go-round">Show the merry-go-round</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The running cycles, newest first, each with its order, payout days and who has been paid, and the swap requests still open. Officials run it on the web.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--merry-go-round">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/merry-go-round" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/merry-go-round"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--merry-go-round">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000084&quot;,
+            &quot;name&quot;: &quot;2026 rotation&quot;,
+            &quot;status&quot;: &quot;active&quot;,
+            &quot;order_method&quot;: &quot;fixed&quot;,
+            &quot;schedule&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000083&quot;,
+                &quot;name&quot;: &quot;Merry-go-round&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 50000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 500.00&quot;
+                }
+            },
+            &quot;slots&quot;: [
+                {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000085&quot;,
+                    &quot;position&quot;: 1,
+                    &quot;member&quot;: {
+                        &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+                        &quot;member_no&quot;: &quot;0002&quot;,
+                        &quot;name&quot;: &quot;Baraka Mfano&quot;
+                    },
+                    &quot;payout_on&quot;: &quot;2026-03-15&quot;,
+                    &quot;amount&quot;: {
+                        &quot;minor&quot;: 150000,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 1,500.00&quot;
+                    },
+                    &quot;status&quot;: &quot;paid_out&quot;,
+                    &quot;swapped&quot;: false,
+                    &quot;paid_out_on&quot;: &quot;2026-03-15&quot;
+                },
+                {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000086&quot;,
+                    &quot;position&quot;: 2,
+                    &quot;member&quot;: {
+                        &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                        &quot;member_no&quot;: &quot;0001&quot;,
+                        &quot;name&quot;: &quot;Neema Mfano&quot;
+                    },
+                    &quot;payout_on&quot;: &quot;2026-04-15&quot;,
+                    &quot;amount&quot;: {
+                        &quot;minor&quot;: 150000,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 1,500.00&quot;
+                    },
+                    &quot;status&quot;: &quot;pending&quot;,
+                    &quot;swapped&quot;: false,
+                    &quot;paid_out_on&quot;: null
+                },
+                {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000087&quot;,
+                    &quot;position&quot;: 3,
+                    &quot;member&quot;: {
+                        &quot;id&quot;: &quot;01je6q4m2z0000000000000055&quot;,
+                        &quot;member_no&quot;: &quot;0009&quot;,
+                        &quot;name&quot;: &quot;Jabali Mfano&quot;
+                    },
+                    &quot;payout_on&quot;: &quot;2026-05-15&quot;,
+                    &quot;amount&quot;: {
+                        &quot;minor&quot;: 150000,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 1,500.00&quot;
+                    },
+                    &quot;status&quot;: &quot;pending&quot;,
+                    &quot;swapped&quot;: false,
+                    &quot;paid_out_on&quot;: null
+                }
+            ],
+            &quot;swaps&quot;: []
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--merry-go-round" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--merry-go-round"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--merry-go-round"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--merry-go-round" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--merry-go-round">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--merry-go-round" data-method="GET"
+      data-path="api/v1/groups/{group}/merry-go-round"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--merry-go-round', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/merry-go-round</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--merry-go-round"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--merry-go-round"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--merry-go-round"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--merry-go-round"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    </form>
 
                 <h1 id="payments">Payments</h1>
 

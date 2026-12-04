@@ -147,6 +147,9 @@ Section references (§) point to `docs/SPEC.md`.
     guarantors, each next step by role, the schedule and repayments; the demo seeds a loan in each state. The Kiswahili
     strings for the loan pages need Brian's review.
 - [ ] Merry-go-round cycles and slots (§8).
+  - 2026-12-04: cycles on a pot schedule (random draw or fixed order), slots with payout dates, swaps (both members
+    + an official), two-official payouts from each recipient's 2100 line, skips, `GET groups/{g}/merry-go-round` and
+    the web page. Reminders before a round and the meeting board come with notifications and meetings.
 - [ ] Notifications (§11):
   - Africa's Talking SMS (sandbox), FCM (HTTP v1), and mail via Mailpit locally / SES in production;
   - user preferences, and EN/SW templates.

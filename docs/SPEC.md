@@ -60,7 +60,7 @@ Each group carries these settings:
     as the posting. `php artisan ledger:verify` rebuilds it from the lines and reports any drift.
 - **Contributions and fines:** `contribution_schedules`, `contribution_periods`, `fine_rules`, `fines`.
 - **Loans:** `loan_products`, `loans`, `loan_installments`, `loan_guarantors`, `loan_repayments`.
-- **Merry-go-round:** `mgr_cycles`, `mgr_slots`.
+- **Merry-go-round:** `mgr_cycles`, `mgr_slots`, `mgr_swaps`.
 - **Meetings and documents:** `meetings`, `attendances`, `minutes`, `resolutions`, `documents`.
 - **Payments:**
   - `mpesa_settings`: one per group, with the secrets encrypted.
@@ -225,10 +225,19 @@ twice: against the calculator, and on the installments of a loan actually disbur
 
 ## 8. Merry-go-round
 
-- **Cycles:** contribution amount, frequency, and order method (random draw or fixed).
-- **Slots:** member, position, date, and status (pending|paid_out|skipped|swapped).
-- **Swaps:** need both members to agree plus one official.
-- **Payouts:** need two officials.
+- **Cycles:** run on a contribution schedule that pays into the pot (2100), with calendar due dates. The order is a
+  random draw made once when the cycle starts, or the order the officials list. The chairperson or the treasurer
+  starts one; a schedule runs one cycle at a time.
+- **Slots:** member, position, payout date (the schedule's n-th due date from the first round), the round's pot (the
+  schedule's amount from every member in the cycle) and status (pending|paid_out|skipped). A swap is recorded on the
+  slot (`swapped_at`), not as a status, because a swapped slot still waits for its payout.
+- **Swaps:** a member offers their place; the other member agrees; an official who is neither of them confirms, and the
+  two slots exchange positions and dates.
+- **Payouts:** two officials (ADR 0009), neither of them the member being paid, on or after the slot's date, and only
+  when the pot holds the round. The payout debits the recipient's line of 2100 and credits the paybill or cash, so
+  each member's pot line nets to zero over a full cycle. An official can skip a slot with a reason (a member who
+  left). The cycle completes when every slot is paid out or skipped.
+- **API:** `GET groups/{g}/merry-go-round` shows the running cycles to every member; officials run them on the web.
 
 ## 9. Meetings and documents
 

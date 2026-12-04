@@ -8,6 +8,7 @@ use App\Domain\Contributions\Enums\Frequency;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\BelongsToGroup;
 use App\Domain\Ledger\Enums\AccountCode;
+use App\Domain\MerryGoRound\Models\MgrCycle;
 use App\Domain\Shared\Casts\MoneyCast;
 use App\Domain\Shared\Money;
 use App\Domain\Sync\Syncs;
@@ -78,6 +79,16 @@ class ContributionSchedule extends Model
     public function contributions(): HasMany
     {
         return $this->hasMany(Contribution::class, 'schedule_id');
+    }
+
+    /**
+     * Merry-go-round cycles running on this schedule (SPEC §8).
+     *
+     * @return HasMany<MgrCycle, $this>
+     */
+    public function mgrCycles(): HasMany
+    {
+        return $this->hasMany(MgrCycle::class, 'schedule_id');
     }
 
     public function account(): AccountCode

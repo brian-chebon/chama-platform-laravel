@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\Loans\LoanSubmissionController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\MemberStatementController;
+use App\Http\Controllers\Api\V1\MerryGoRound\MerryGoRoundController;
 use App\Http\Controllers\Api\V1\MyEmailController;
 use App\Http\Controllers\Api\V1\Payments\PaymentController;
 use App\Http\Controllers\Api\V1\Payments\StkPushController;
@@ -75,6 +76,9 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
         Route::post('loans/{loan}/cancel', LoanCancellationController::class)->whereUlid('loan')->name('loans.cancel');
         Route::post('loans/{loan}/recommend', LoanRecommendationController::class)->whereUlid('loan')->name('loans.recommend');
         Route::post('loans/{loan}/decision', LoanApprovalDecisionController::class)->whereUlid('loan')->name('loans.decision');
+
+        // Merry-go-round (SPEC §8), read only in the app.
+        Route::get('merry-go-round', MerryGoRoundController::class)->name('merry-go-round');
 
         // M-Pesa Express (SPEC §10).
         Route::post('payments/stk', StkPushController::class)->middleware('throttle:stk')->name('payments.stk');

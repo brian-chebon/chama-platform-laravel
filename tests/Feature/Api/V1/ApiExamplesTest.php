@@ -12,11 +12,15 @@ use App\Domain\Groups\Enums\MembershipRole;
 use App\Domain\Groups\Models\Group;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
+use App\Domain\Ledger\Enums\AccountCode;
 use App\Domain\Loans\Actions\DisburseLoan;
 use App\Domain\Loans\Actions\RecordLoanRepayment;
 use App\Domain\Loans\Actions\SaveLoanProduct;
 use App\Domain\Loans\Enums\InterestMethod;
 use App\Domain\Loans\Models\Loan;
+use App\Domain\MerryGoRound\Actions\PayOutSlot;
+use App\Domain\MerryGoRound\Actions\StartCycle;
+use App\Domain\MerryGoRound\Enums\OrderMethod;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\SmsSender;
 use App\Domain\Payments\Gateway\FakeGateway;
@@ -199,6 +203,20 @@ it('matches every documented example response', function (): void {
     $draft = $this->postJson($loans, ['product_id' => $product->id, 'principal_minor' => 100_000])->assertCreated()->json('data.id');
     documentedExample('loans.cancel', $this->postJson("{$loans}/{$draft}/cancel")->assertOk());
     documentedExample('loans.index', $this->getJson($loans)->assertOk());
+
+    // Merry-go-round (SPEC §8): a cycle on its own pot schedule, the first round paid.
+    resolve(CurrentGroup::class)->run($group, function () use ($chair, $member, $treasurer): void {
+        $pot = resolve(CreateSchedule::class)->handle('Merry-go-round', Money::parse('500'), Frequency::Monthly, 15, CarbonImmutable::parse('2026-01-01'), AccountCode::MerryGoRoundPot);
+        $cycle = resolve(StartCycle::class)->handle($pot, [$member, $chair, $treasurer], OrderMethod::Fixed, '2026 rotation', $treasurer, CarbonImmutable::parse('2026-03-01'));
+        foreach ([$member, $chair, $treasurer] as $who) {
+            resolve(RecordContribution::class)->handle($who, $pot, Money::parse('500'), PaymentMethod::Cash, CarbonImmutable::parse('2026-03-15', 'Africa/Nairobi'), $treasurer);
+        }
+        $payouts = resolve(PayOutSlot::class);
+        $approval = $payouts->request($cycle->slots()->where('position', 1)->sole(), $treasurer, 'Round 1');
+        $payouts->decide($approval, $chair, true, PaymentMethod::Cash, CarbonImmutable::parse('2026-03-15', 'Africa/Nairobi'));
+    });
+    resolve(CurrentGroup::class)->forget();
+    documentedExample('merry-go-round', $this->getJson("/api/v1/groups/{$group->id}/merry-go-round")->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);
 });

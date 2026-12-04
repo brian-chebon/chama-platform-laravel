@@ -32,6 +32,9 @@ tags:
     name: Loans
     description: ''
   -
+    name: Merry-go-round
+    description: ''
+  -
     name: Payments
     description: ''
 components:
@@ -5662,6 +5665,286 @@ paths:
         name: loan
         description: 'The loan.'
         example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/merry-go-round':
+    get:
+      summary: 'Show the merry-go-round'
+      operationId: showTheMerryGoRound
+      description: 'The running cycles, newest first, each with its order, payout days and who has been paid, and the swap requests still open. Officials run it on the web.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000084
+                      name: '2026 rotation'
+                      status: active
+                      order_method: fixed
+                      schedule:
+                        id: 01je6q4m2z0000000000000083
+                        name: Merry-go-round
+                        amount:
+                          minor: 50000
+                          currency: KES
+                          formatted: 'KES 500.00'
+                      slots:
+                        -
+                          id: 01je6q4m2z0000000000000085
+                          position: 1
+                          member:
+                            id: 01je6q4m2z0000000000000017
+                            member_no: '0002'
+                            name: 'Baraka Mfano'
+                          payout_on: '2026-03-15'
+                          amount:
+                            minor: 150000
+                            currency: KES
+                            formatted: 'KES 1,500.00'
+                          status: paid_out
+                          swapped: false
+                          paid_out_on: '2026-03-15'
+                        -
+                          id: 01je6q4m2z0000000000000086
+                          position: 2
+                          member:
+                            id: 01je6q4m2z0000000000000016
+                            member_no: '0001'
+                            name: 'Neema Mfano'
+                          payout_on: '2026-04-15'
+                          amount:
+                            minor: 150000
+                            currency: KES
+                            formatted: 'KES 1,500.00'
+                          status: pending
+                          swapped: false
+                          paid_out_on: null
+                        -
+                          id: 01je6q4m2z0000000000000087
+                          position: 3
+                          member:
+                            id: 01je6q4m2z0000000000000055
+                            member_no: '0009'
+                            name: 'Jabali Mfano'
+                          payout_on: '2026-05-15'
+                          amount:
+                            minor: 150000
+                            currency: KES
+                            formatted: 'KES 1,500.00'
+                          status: pending
+                          swapped: false
+                          paid_out_on: null
+                      swaps: []
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000084
+                        name: '2026 rotation'
+                        status: active
+                        order_method: fixed
+                        schedule:
+                          id: 01je6q4m2z0000000000000083
+                          name: Merry-go-round
+                          amount:
+                            minor: 50000
+                            currency: KES
+                            formatted: 'KES 500.00'
+                        slots:
+                          -
+                            id: 01je6q4m2z0000000000000085
+                            position: 1
+                            member:
+                              id: 01je6q4m2z0000000000000017
+                              member_no: '0002'
+                              name: 'Baraka Mfano'
+                            payout_on: '2026-03-15'
+                            amount:
+                              minor: 150000
+                              currency: KES
+                              formatted: 'KES 1,500.00'
+                            status: paid_out
+                            swapped: false
+                            paid_out_on: '2026-03-15'
+                          -
+                            id: 01je6q4m2z0000000000000086
+                            position: 2
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            payout_on: '2026-04-15'
+                            amount:
+                              minor: 150000
+                              currency: KES
+                              formatted: 'KES 1,500.00'
+                            status: pending
+                            swapped: false
+                            paid_out_on: null
+                          -
+                            id: 01je6q4m2z0000000000000087
+                            position: 3
+                            member:
+                              id: 01je6q4m2z0000000000000055
+                              member_no: '0009'
+                              name: 'Jabali Mfano'
+                            payout_on: '2026-05-15'
+                            amount:
+                              minor: 150000
+                              currency: KES
+                              formatted: 'KES 1,500.00'
+                            status: pending
+                            swapped: false
+                            paid_out_on: null
+                        swaps: []
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000084
+                        name:
+                          type: string
+                          example: '2026 rotation'
+                        status:
+                          type: string
+                          example: active
+                        order_method:
+                          type: string
+                          example: fixed
+                        schedule:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000083
+                            name:
+                              type: string
+                              example: Merry-go-round
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 50000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 500.00'
+                        slots:
+                          type: array
+                          example:
+                            -
+                              id: 01je6q4m2z0000000000000085
+                              position: 1
+                              member:
+                                id: 01je6q4m2z0000000000000017
+                                member_no: '0002'
+                                name: 'Baraka Mfano'
+                              payout_on: '2026-03-15'
+                              amount:
+                                minor: 150000
+                                currency: KES
+                                formatted: 'KES 1,500.00'
+                              status: paid_out
+                              swapped: false
+                              paid_out_on: '2026-03-15'
+                            -
+                              id: 01je6q4m2z0000000000000086
+                              position: 2
+                              member:
+                                id: 01je6q4m2z0000000000000016
+                                member_no: '0001'
+                                name: 'Neema Mfano'
+                              payout_on: '2026-04-15'
+                              amount:
+                                minor: 150000
+                                currency: KES
+                                formatted: 'KES 1,500.00'
+                              status: pending
+                              swapped: false
+                              paid_out_on: null
+                            -
+                              id: 01je6q4m2z0000000000000087
+                              position: 3
+                              member:
+                                id: 01je6q4m2z0000000000000055
+                                member_no: '0009'
+                                name: 'Jabali Mfano'
+                              payout_on: '2026-05-15'
+                              amount:
+                                minor: 150000
+                                currency: KES
+                                formatted: 'KES 1,500.00'
+                              status: pending
+                              swapped: false
+                              paid_out_on: null
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                example: 01je6q4m2z0000000000000085
+                              position:
+                                type: integer
+                                example: 1
+                              member:
+                                type: object
+                                properties:
+                                  id:
+                                    type: string
+                                    example: 01je6q4m2z0000000000000017
+                                  member_no:
+                                    type: string
+                                    example: '0002'
+                                  name:
+                                    type: string
+                                    example: 'Baraka Mfano'
+                              payout_on:
+                                type: string
+                                example: '2026-03-15'
+                              amount:
+                                type: object
+                                properties:
+                                  minor:
+                                    type: integer
+                                    example: 150000
+                                  currency:
+                                    type: string
+                                    example: KES
+                                  formatted:
+                                    type: string
+                                    example: 'KES 1,500.00'
+                              status:
+                                type: string
+                                example: paid_out
+                              swapped:
+                                type: boolean
+                                example: false
+                              paid_out_on:
+                                type: string
+                                example: '2026-03-15'
+                        swaps:
+                          type: array
+                          example: []
+      tags:
+        - Merry-go-round
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
         required: true
         schema:
           type: string

@@ -6,11 +6,17 @@ import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
 import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
 import { index as loans } from '@/routes/groups/loans';
+import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
 import type { BreadcrumbItem, CurrentGroup } from '@/types';
 
 /** A page inside a group names its section; the layout builds the breadcrumbs from the current group. */
-export type GroupSection = 'home' | 'members' | 'contributions' | 'loans';
+export type GroupSection =
+    | 'home'
+    | 'members'
+    | 'contributions'
+    | 'loans'
+    | 'merry-go-round';
 
 function groupBreadcrumbs(
     group: CurrentGroup,
@@ -29,6 +35,11 @@ function groupBreadcrumbs(
             ];
         case 'loans':
             return [home, { title: t('Loans'), href: loans(group.id) }];
+        case 'merry-go-round':
+            return [
+                home,
+                { title: t('Merry-go-round'), href: merryGoRound(group.id) },
+            ];
         default:
             return [home];
     }

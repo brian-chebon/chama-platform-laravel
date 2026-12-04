@@ -1414,6 +1414,52 @@
             ]
         },
         {
+            "name": "Merry-go-round",
+            "description": "",
+            "item": [
+                {
+                    "name": "Show the merry-go-round",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/merry-go-round",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/merry-go-round",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The running cycles, newest first, each with its order, payout days and who has been paid, and the swap requests still open. Officials run it on the web."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01je6q4m2z0000000000000084\",\n            \"name\": \"2026 rotation\",\n            \"status\": \"active\",\n            \"order_method\": \"fixed\",\n            \"schedule\": {\n                \"id\": \"01je6q4m2z0000000000000083\",\n                \"name\": \"Merry-go-round\",\n                \"amount\": {\n                    \"minor\": 50000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 500.00\"\n                }\n            },\n            \"slots\": [\n                {\n                    \"id\": \"01je6q4m2z0000000000000085\",\n                    \"position\": 1,\n                    \"member\": {\n                        \"id\": \"01je6q4m2z0000000000000017\",\n                        \"member_no\": \"0002\",\n                        \"name\": \"Baraka Mfano\"\n                    },\n                    \"payout_on\": \"2026-03-15\",\n                    \"amount\": {\n                        \"minor\": 150000,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 1,500.00\"\n                    },\n                    \"status\": \"paid_out\",\n                    \"swapped\": false,\n                    \"paid_out_on\": \"2026-03-15\"\n                },\n                {\n                    \"id\": \"01je6q4m2z0000000000000086\",\n                    \"position\": 2,\n                    \"member\": {\n                        \"id\": \"01je6q4m2z0000000000000016\",\n                        \"member_no\": \"0001\",\n                        \"name\": \"Neema Mfano\"\n                    },\n                    \"payout_on\": \"2026-04-15\",\n                    \"amount\": {\n                        \"minor\": 150000,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 1,500.00\"\n                    },\n                    \"status\": \"pending\",\n                    \"swapped\": false,\n                    \"paid_out_on\": null\n                },\n                {\n                    \"id\": \"01je6q4m2z0000000000000087\",\n                    \"position\": 3,\n                    \"member\": {\n                        \"id\": \"01je6q4m2z0000000000000055\",\n                        \"member_no\": \"0009\",\n                        \"name\": \"Jabali Mfano\"\n                    },\n                    \"payout_on\": \"2026-05-15\",\n                    \"amount\": {\n                        \"minor\": 150000,\n                        \"currency\": \"KES\",\n                        \"formatted\": \"KES 1,500.00\"\n                    },\n                    \"status\": \"pending\",\n                    \"swapped\": false,\n                    \"paid_out_on\": null\n                }\n            ],\n            \"swaps\": []\n        }\n    ]\n}\n",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Payments",
             "description": "",
             "item": [

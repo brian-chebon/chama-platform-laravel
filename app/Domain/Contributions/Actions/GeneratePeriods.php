@@ -30,7 +30,7 @@ final class GeneratePeriods
         $end = $schedule->ends_on === null ? $until : CarbonImmutable::parse($schedule->ends_on)->min($until);
         $created = 0;
 
-        foreach ($this->dueDates($schedule->frequency, $schedule->due_day, $start, $end) as [$startsOn, $dueOn, $label]) {
+        foreach (self::dueDates($schedule->frequency, $schedule->due_day, $start, $end) as [$startsOn, $dueOn, $label]) {
             $period = ContributionPeriod::query()->firstOrCreate(
                 ['schedule_id' => $schedule->getKey(), 'due_on' => $dueOn->toDateString()],
                 ['starts_on' => $startsOn->toDateString(), 'label' => $label],
@@ -43,9 +43,34 @@ final class GeneratePeriods
     }
 
     /**
+     * The next $count due dates of $schedule on or after $from (calendar schedules only), for planning ahead such as a
+     * merry-go-round's payout days (SPEC §8).
+     *
+     * @return list<CarbonImmutable>
+     */
+    public static function upcomingDueDates(ContributionSchedule $schedule, CarbonImmutable $from, int $count): array
+    {
+        if ($schedule->frequency === Frequency::PerMeeting || $schedule->due_day === null || $count < 1) {
+            return [];
+        }
+
+        $dates = [];
+        // Generously far ahead; the loop stops at $count.
+        foreach (self::dueDates($schedule->frequency, $schedule->due_day, $from, $from->addWeeks(2 * $count + 2)->addMonthsNoOverflow($count)) as [, $due]) {
+            $dates[] = $due;
+
+            if (count($dates) === $count) {
+                break;
+            }
+        }
+
+        return $dates;
+    }
+
+    /**
      * @return iterable<array{CarbonImmutable, CarbonImmutable, string}> start, due date and label of each period
      */
-    private function dueDates(Frequency $frequency, int $dueDay, CarbonImmutable $from, CarbonImmutable $to): iterable
+    private static function dueDates(Frequency $frequency, int $dueDay, CarbonImmutable $from, CarbonImmutable $to): iterable
     {
         if ($frequency === Frequency::Monthly) {
             for ($month = $from->startOfMonth(); $month->lte($to); $month = $month->addMonthNoOverflow()) {

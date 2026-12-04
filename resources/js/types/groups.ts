@@ -154,3 +154,28 @@ export type Loan = {
     cancelled_at: string | null;
     created_at: string | null;
 };
+
+/** A merry-go-round cycle (SPEC §8), as `GET groups/{g}/merry-go-round` and the page send it. */
+export type MgrCycle = {
+    id: string;
+    name: string;
+    status: 'active' | 'completed';
+    order_method: 'random' | 'fixed';
+    schedule: { id: string; name: string; amount: Money };
+    slots: {
+        id: string;
+        position: number;
+        member: { id: string; member_no: string; name: string };
+        payout_on: string;
+        amount: Money;
+        status: 'pending' | 'paid_out' | 'skipped';
+        swapped: boolean;
+        paid_out_on: string | null;
+    }[];
+    swaps: {
+        id: string;
+        from_slot_id: string;
+        to_slot_id: string;
+        status: 'pending' | 'accepted';
+    }[];
+};

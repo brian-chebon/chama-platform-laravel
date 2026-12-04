@@ -16,6 +16,9 @@ use App\Http\Controllers\Web\Groups\Loans\LoanRecommendationController;
 use App\Http\Controllers\Web\Groups\Loans\LoanRepaymentController;
 use App\Http\Controllers\Web\Groups\Loans\LoanSubmissionController;
 use App\Http\Controllers\Web\Groups\MemberController;
+use App\Http\Controllers\Web\Groups\MerryGoRound\MerryGoRoundController;
+use App\Http\Controllers\Web\Groups\MerryGoRound\MgrPayoutController;
+use App\Http\Controllers\Web\Groups\MerryGoRound\MgrSwapController;
 use App\Http\Controllers\Web\LocaleController;
 use App\Http\Controllers\Web\MemberStatementPdfController;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +63,14 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::post('loans/{loan}/decision', LoanDecisionController::class)->whereUlid('loan')->name('loans.decision');
         Route::post('loans/{loan}/disburse', LoanDisbursementController::class)->whereUlid('loan')->name('loans.disburse');
         Route::post('loans/{loan}/repayments', [LoanRepaymentController::class, 'store'])->whereUlid('loan')->name('loans.repayments.store');
+        // Merry-go-round (SPEC §8).
+        Route::get('merry-go-round', [MerryGoRoundController::class, 'index'])->name('merry-go-round.index');
+        Route::post('merry-go-round', [MerryGoRoundController::class, 'store'])->name('merry-go-round.store');
+        Route::post('merry-go-round/slots/{slot}/payout', [MgrPayoutController::class, 'store'])->whereUlid('slot')->name('merry-go-round.payout.store');
+        Route::put('merry-go-round/slots/{slot}/payout', [MgrPayoutController::class, 'update'])->whereUlid('slot')->name('merry-go-round.payout.update');
+        Route::delete('merry-go-round/slots/{slot}', [MgrPayoutController::class, 'destroy'])->whereUlid('slot')->name('merry-go-round.slots.destroy');
+        Route::post('merry-go-round/swaps', [MgrSwapController::class, 'store'])->name('merry-go-round.swaps.store');
+        Route::put('merry-go-round/swaps/{swap}', [MgrSwapController::class, 'update'])->whereUlid('swap')->name('merry-go-round.swaps.update');
         Route::post('loan-products', [LoanProductController::class, 'store'])->name('loan-products.store');
         Route::put('loan-products/{product}', [LoanProductController::class, 'update'])->whereUlid('product')->name('loan-products.update');
     });
