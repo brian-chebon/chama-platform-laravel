@@ -11,6 +11,8 @@ Artisan::command('inspire', function (): void {
 
 // Times are East Africa Time, where the groups are.
 Schedule::command('contributions:generate-periods')->dailyAt('05:30')->timezone('Africa/Nairobi');
+// After the periods exist, so a deadline that ended yesterday is fined this morning (SPEC §6).
+Schedule::command('fines:apply')->dailyAt('06:00')->timezone('Africa/Nairobi');
 Schedule::command('ledger:verify')->dailyAt('03:30')->timezone('Africa/Nairobi');
 
 // The public demo starts again from fresh fictional data every night (SPEC §25). It runs only with DEMO_MODE=true,

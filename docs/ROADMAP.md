@@ -129,6 +129,9 @@ Section references (§) point to `docs/SPEC.md`.
   - the 2900 suspense account, and allocation with two approvals.
 - [ ] Nightly reconciliation job and a reconciliation-issues screen (§10).
 - [ ] Fines: rules, a daily scheduler, and waivers with two approvals (§6).
+  - 2026-12-03: domain layer done: fine rules, fines charged by hand or by `fines:apply` (06:00 EAT, late
+    contributions), and waivers through the new two-official `approvals` table (ADR 0009). Paying a fine, absence and
+    late-arrival fines (with meetings), and the web and API screens are still to do.
 - [ ] Loans (§7):
   - products, eligibility, application, guarantors, two-official approval and disbursement;
   - flat and reducing schedules, repayment allocation and the penalty job;

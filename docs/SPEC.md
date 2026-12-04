@@ -137,6 +137,19 @@ generated postings: every entry balances, and the trial balance is always zero.
   - An override applies to every period, past ones included, from the moment it is set.
 - **Fine rules:** late contribution (fixed or %), absence, late arrival, and custom. The scheduler applies the automatic
   ones daily at 06:00 EAT, and each application is idempotent per period.
+  - A rule is a fixed amount, or for late contributions a rate in basis points of what the period expected from that
+    member (their override included), rounded HALF_UP.
+  - **Late contribution:** a period's deadline is its due date plus the rule's grace days (0–60). When the deadline has
+    ended, each active or suspended member who owed the period and hadn't fully paid it gets one fine, dated the next
+    day. "Paid" counts contributions received on or before the deadline, spread oldest period first as on the
+    contributions grid, so a run's result doesn't depend on the day it runs. Fines are unique per rule, member and
+    period (`fines:apply`, `ApplyLateContributionFines`).
+  - A rule only fines deadlines from its `starts_on` (the day it is created, by default), so a new rule never charges
+    old periods. Switching a rule off and on again doesn't fine the days it was off.
+  - Absence and late-arrival rules can be set up now; they are applied from attendance when meetings exist (§9).
+  - Officials charge custom fines by hand, with a reason.
+- **Waivers:** an official asks to waive an outstanding fine with a reason, and a different official approves or
+  rejects it (ADR 0009). Approval reverses the charge in the ledger and marks the fine waived.
 - **Reminders:** SMS and push, never between 21:00 and 07:00 EAT.
 
 ## 7. Loans

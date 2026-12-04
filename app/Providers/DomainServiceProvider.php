@@ -10,6 +10,7 @@ use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Contributions\Policies\ContributionPolicy;
 use App\Domain\Contributions\Policies\ContributionSchedulePolicy;
+use App\Domain\Fines\Console\ApplyFinesCommand;
 use App\Domain\Groups\Http\Middleware\ResolveCurrentGroup;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Policies\MembershipPolicy;
@@ -102,6 +103,7 @@ class DomainServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 GeneratePeriodsCommand::class,
+                ApplyFinesCommand::class,
                 VerifyLedgerCommand::class,
                 PruneSyncLogCommand::class,
                 SuperAdminCommand::class,
