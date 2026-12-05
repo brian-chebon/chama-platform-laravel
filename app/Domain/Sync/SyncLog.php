@@ -8,6 +8,7 @@ use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Groups\Models\Group;
 use App\Domain\Groups\Models\Membership;
+use App\Domain\Meetings\Models\Meeting;
 use App\Domain\Sync\Models\SyncChange;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,7 @@ final class SyncLog
         'member' => Membership::class,
         'contribution_schedule' => ContributionSchedule::class,
         'contribution' => Contribution::class,
+        'meeting' => Meeting::class,
     ];
 
     public function record(Model $model, bool $deleted = false): void

@@ -22,6 +22,8 @@ use App\Domain\Loans\Models\Loan;
 use App\Domain\Loans\Models\LoanProduct;
 use App\Domain\Loans\Policies\LoanPolicy;
 use App\Domain\Loans\Policies\LoanProductPolicy;
+use App\Domain\Meetings\Models\Meeting;
+use App\Domain\Meetings\Policies\MeetingPolicy;
 use App\Domain\Messaging\Sms\AfricasTalkingSmsSender;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\LogSmsSender;
@@ -83,6 +85,7 @@ class DomainServiceProvider extends ServiceProvider
         Gate::policy(ReconciliationIssue::class, ReconciliationIssuePolicy::class);
         Gate::policy(LoanProduct::class, LoanProductPolicy::class);
         Gate::policy(Loan::class, LoanPolicy::class);
+        Gate::policy(Meeting::class, MeetingPolicy::class);
 
         // A member's name and phone live on the user, so a change there is a change to every one of their memberships.
         User::updated(function (User $user): void {

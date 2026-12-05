@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property string $member_id
  * @property string|null $rule_id
  * @property string|null $period_id
+ * @property string|null $meeting_id
  * @property string $reason
  * @property Money $amount_minor
  * @property FineStatus $status
@@ -44,7 +45,7 @@ use Illuminate\Support\Carbon;
  * @property-read JournalEntry|null $journalEntry
  */
 #[Fillable([
-    'group_id', 'member_id', 'rule_id', 'period_id', 'reason', 'amount_minor', 'status', 'charged_on', 'journal_entry_id',
+    'group_id', 'member_id', 'rule_id', 'period_id', 'meeting_id', 'reason', 'amount_minor', 'status', 'charged_on', 'journal_entry_id',
     'charged_by', 'waiver_entry_id', 'waived_at',
 ])]
 class Fine extends Model

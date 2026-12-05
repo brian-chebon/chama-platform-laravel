@@ -32,6 +32,9 @@ tags:
     name: Loans
     description: ''
   -
+    name: Meetings
+    description: ''
+  -
     name: Merry-go-round
     description: ''
   -
@@ -2194,8 +2197,8 @@ paths:
                     -
                       id: 01JE6Q4M2Z0000000000000902
                       status: rejected
-                      code: unsupported_type
-                      message: '"attendance.marked" can''t be synced yet.'
+                      code: invalid_payload
+                      message: 'The meeting id field is required.'
                 properties:
                   results:
                     type: array
@@ -2206,8 +2209,8 @@ paths:
                       -
                         id: 01JE6Q4M2Z0000000000000902
                         status: rejected
-                        code: unsupported_type
-                        message: '"attendance.marked" can''t be synced yet.'
+                        code: invalid_payload
+                        message: 'The meeting id field is required.'
                     items:
                       type: object
                       properties:
@@ -2320,7 +2323,7 @@ paths:
     get:
       summary: 'Pull changes'
       operationId: pullChanges
-      description: 'Members, contribution schedules and contributions that changed after `cursor`, each once with its current state, plus tombstones for deleted ones. Keep calling with `next_cursor` while `has_more` is true. Leave `cursor` out for a first, full copy. Ordinary members get only their own contributions; the same rules as the other endpoints apply to every field. A cursor older than the pruned log (90 days of tombstones) is a 410 `sync_reset_required`: drop the local copy and pull from the start.'
+      description: 'Members, contribution schedules, contributions and meetings that changed after `cursor`, each once with its current state, plus tombstones for deleted ones. Keep calling with `next_cursor` while `has_more` is true. Leave `cursor` out for a first, full copy. Ordinary members get only their own contributions; the same rules as the other endpoints apply to every field. A cursor older than the pruned log (90 days of tombstones) is a 410 `sync_reset_required`: drop the local copy and pull from the start.'
       parameters:
         -
           in: query
@@ -5706,6 +5709,1199 @@ paths:
         in: path
         name: loan
         description: 'The loan.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/meetings':
+    get:
+      summary: 'List meetings'
+      operationId: listMeetings
+      description: "Each with the attendance counts, your own mark and, once published, the minutes. Officials also get every member's mark and the minutes at any stage."
+      parameters:
+        -
+          in: query
+          name: when
+          description: '`upcoming` (scheduled, soonest first) or `past` (newest first). Leave it out for all, newest first.'
+          example: upcoming
+          required: false
+          schema:
+            type: string
+            description: '`upcoming` (scheduled, soonest first) or `past` (newest first). Leave it out for all, newest first.'
+            example: upcoming
+            enum:
+              - upcoming
+              - past
+        -
+          in: query
+          name: per_page
+          description: 'Page size. Default 25. Must be between 1 and 100.'
+          example: 25
+          required: false
+          schema:
+            type: integer
+            description: 'Page size. Default 25. Must be between 1 and 100.'
+            example: 25
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000125
+                      title: 'May meeting'
+                      scheduled_at: '2026-05-03T11:00:00+00:00'
+                      location: null
+                      agenda: null
+                      status: scheduled
+                      closed_at: null
+                      cancel_reason: null
+                      counts:
+                        present: 0
+                        late: 0
+                        absent: 0
+                        apology: 0
+                      my_attendance: null
+                      minutes: null
+                    -
+                      id: 01je6q4m2z0000000000000108
+                      title: 'April meeting'
+                      scheduled_at: '2026-04-05T11:00:00+00:00'
+                      location: "Neema's home, Kisumu"
+                      agenda: "1. Contributions\n2. Loans\n3. AOB"
+                      status: held
+                      closed_at: '2026-04-10T06:00:00+00:00'
+                      cancel_reason: null
+                      counts:
+                        present: 1
+                        late: 1
+                        absent: 2
+                        apology: 0
+                      my_attendance: absent
+                      minutes:
+                        status: published
+                        body: "Present: 2 of 3, one late.\nContributions for March were received."
+                        resolutions:
+                          - 'Raise the monthly contribution to KES 1,500 from June.'
+                        published_at: '2026-04-10T06:00:00+00:00'
+                  links:
+                    first: null
+                    last: null
+                    prev: null
+                    next: null
+                  meta:
+                    path: 'http://localhost/api/v1/groups/01je6q4m2z0000000000000001/meetings'
+                    per_page: 25
+                    next_cursor: null
+                    prev_cursor: null
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000125
+                        title: 'May meeting'
+                        scheduled_at: '2026-05-03T11:00:00+00:00'
+                        location: null
+                        agenda: null
+                        status: scheduled
+                        closed_at: null
+                        cancel_reason: null
+                        counts:
+                          present: 0
+                          late: 0
+                          absent: 0
+                          apology: 0
+                        my_attendance: null
+                        minutes: null
+                      -
+                        id: 01je6q4m2z0000000000000108
+                        title: 'April meeting'
+                        scheduled_at: '2026-04-05T11:00:00+00:00'
+                        location: "Neema's home, Kisumu"
+                        agenda: "1. Contributions\n2. Loans\n3. AOB"
+                        status: held
+                        closed_at: '2026-04-10T06:00:00+00:00'
+                        cancel_reason: null
+                        counts:
+                          present: 1
+                          late: 1
+                          absent: 2
+                          apology: 0
+                        my_attendance: absent
+                        minutes:
+                          status: published
+                          body: "Present: 2 of 3, one late.\nContributions for March were received."
+                          resolutions:
+                            - 'Raise the monthly contribution to KES 1,500 from June.'
+                          published_at: '2026-04-10T06:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000125
+                        title:
+                          type: string
+                          example: 'May meeting'
+                        scheduled_at:
+                          type: string
+                          example: '2026-05-03T11:00:00+00:00'
+                        location:
+                          type: string
+                          example: null
+                          nullable: true
+                        agenda:
+                          type: string
+                          example: null
+                          nullable: true
+                        status:
+                          type: string
+                          example: scheduled
+                        closed_at:
+                          type: string
+                          example: null
+                          nullable: true
+                        cancel_reason:
+                          type: string
+                          example: null
+                          nullable: true
+                        counts:
+                          type: object
+                          properties:
+                            present:
+                              type: integer
+                              example: 0
+                            late:
+                              type: integer
+                              example: 0
+                            absent:
+                              type: integer
+                              example: 0
+                            apology:
+                              type: integer
+                              example: 0
+                        my_attendance:
+                          type: string
+                          example: null
+                          nullable: true
+                        minutes:
+                          type: string
+                          example: null
+                          nullable: true
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                        example: null
+                        nullable: true
+                      last:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev:
+                        type: string
+                        example: null
+                        nullable: true
+                      next:
+                        type: string
+                        example: null
+                        nullable: true
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type: string
+                        example: 'http://localhost/api/v1/groups/01je6q4m2z0000000000000001/meetings'
+                      per_page:
+                        type: integer
+                        example: 25
+                      next_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+      tags:
+        - Meetings
+    post:
+      summary: 'Schedule a meeting'
+      operationId: scheduleAMeeting
+      description: 'Officials only. A meeting already held can be entered afterwards, to mark its attendance.'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000108
+                    title: 'April meeting'
+                    scheduled_at: '2026-04-05T11:00:00+00:00'
+                    location: "Neema's home, Kisumu"
+                    agenda: "1. Contributions\n2. Loans\n3. AOB"
+                    status: scheduled
+                    closed_at: null
+                    cancel_reason: null
+                    counts:
+                      present: 0
+                      late: 0
+                      absent: 0
+                      apology: 0
+                    my_attendance: null
+                    attendance: []
+                    minutes: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000108
+                      title:
+                        type: string
+                        example: 'April meeting'
+                      scheduled_at:
+                        type: string
+                        example: '2026-04-05T11:00:00+00:00'
+                      location:
+                        type: string
+                        example: "Neema's home, Kisumu"
+                      agenda:
+                        type: string
+                        example: "1. Contributions\n2. Loans\n3. AOB"
+                      status:
+                        type: string
+                        example: scheduled
+                      closed_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancel_reason:
+                        type: string
+                        example: null
+                        nullable: true
+                      counts:
+                        type: object
+                        properties:
+                          present:
+                            type: integer
+                            example: 0
+                          late:
+                            type: integer
+                            example: 0
+                          absent:
+                            type: integer
+                            example: 0
+                          apology:
+                            type: integer
+                            example: 0
+                      my_attendance:
+                        type: string
+                        example: null
+                        nullable: true
+                      attendance:
+                        type: array
+                        example: []
+                      minutes:
+                        type: string
+                        example: null
+                        nullable: true
+      tags:
+        - Meetings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: 'What the meeting is. Must not be greater than 120 characters.'
+                  example: 'December meeting'
+                scheduled_at:
+                  type: string
+                  description: 'When it starts, ISO 8601 with an offset. Must be a valid date.'
+                  example: '2026-04-25T14:00:00+03:00'
+                location:
+                  type: string
+                  description: 'Where. Must not be greater than 120 characters.'
+                  example: "Chairperson's home, Kisumu"
+                  nullable: true
+                agenda:
+                  type: string
+                  description: 'The agenda, as text. Must not be greater than 5000 characters.'
+                  example: "1. Contributions\n2. Loans\n3. AOB"
+                  nullable: true
+              required:
+                - title
+                - scheduled_at
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/meetings/{meeting}':
+    get:
+      summary: 'Show a meeting'
+      operationId: showAMeeting
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000108
+                    title: 'April meeting'
+                    scheduled_at: '2026-04-05T11:00:00+00:00'
+                    location: "Neema's home, Kisumu"
+                    agenda: "1. Contributions\n2. Loans\n3. AOB"
+                    status: held
+                    closed_at: '2026-04-10T06:00:00+00:00'
+                    cancel_reason: null
+                    counts:
+                      present: 1
+                      late: 1
+                      absent: 2
+                      apology: 0
+                    my_attendance: absent
+                    minutes:
+                      status: published
+                      body: "Present: 2 of 3, one late.\nContributions for March were received."
+                      resolutions:
+                        - 'Raise the monthly contribution to KES 1,500 from June.'
+                      published_at: '2026-04-10T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000108
+                      title:
+                        type: string
+                        example: 'April meeting'
+                      scheduled_at:
+                        type: string
+                        example: '2026-04-05T11:00:00+00:00'
+                      location:
+                        type: string
+                        example: "Neema's home, Kisumu"
+                      agenda:
+                        type: string
+                        example: "1. Contributions\n2. Loans\n3. AOB"
+                      status:
+                        type: string
+                        example: held
+                      closed_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      cancel_reason:
+                        type: string
+                        example: null
+                        nullable: true
+                      counts:
+                        type: object
+                        properties:
+                          present:
+                            type: integer
+                            example: 1
+                          late:
+                            type: integer
+                            example: 1
+                          absent:
+                            type: integer
+                            example: 2
+                          apology:
+                            type: integer
+                            example: 0
+                      my_attendance:
+                        type: string
+                        example: absent
+                      minutes:
+                        type: object
+                        properties:
+                          status:
+                            type: string
+                            example: published
+                          body:
+                            type: string
+                            example: "Present: 2 of 3, one late.\nContributions for March were received."
+                          resolutions:
+                            type: array
+                            example:
+                              - 'Raise the monthly contribution to KES 1,500 from June.'
+                            items:
+                              type: string
+                          published_at:
+                            type: string
+                            example: '2026-04-10T06:00:00+00:00'
+      tags:
+        - Meetings
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: meeting
+        description: 'The meeting.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/meetings/{meeting}/attendance':
+    post:
+      summary: 'Mark attendance'
+      operationId: markAttendance
+      description: 'Officials only, until the meeting is closed. All the marks are saved together or none are. The app can also send them offline as `attendance.marked` mutations.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000108
+                    title: 'April meeting'
+                    scheduled_at: '2026-04-05T11:00:00+00:00'
+                    location: "Neema's home, Kisumu"
+                    agenda: "1. Contributions\n2. Loans\n3. AOB"
+                    status: scheduled
+                    closed_at: null
+                    cancel_reason: null
+                    counts:
+                      present: 1
+                      late: 1
+                      absent: 0
+                      apology: 0
+                    my_attendance: late
+                    attendance:
+                      -
+                        member:
+                          id: 01je6q4m2z0000000000000016
+                          member_no: '0001'
+                          name: 'Neema Mfano'
+                        status: present
+                        arrived_at: '2026-04-05T10:55:00+00:00'
+                        note: null
+                      -
+                        member:
+                          id: 01je6q4m2z0000000000000055
+                          member_no: '0009'
+                          name: 'Jabali Mfano'
+                        status: late
+                        arrived_at: '2026-04-05T11:40:00+00:00'
+                        note: null
+                    minutes: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000108
+                      title:
+                        type: string
+                        example: 'April meeting'
+                      scheduled_at:
+                        type: string
+                        example: '2026-04-05T11:00:00+00:00'
+                      location:
+                        type: string
+                        example: "Neema's home, Kisumu"
+                      agenda:
+                        type: string
+                        example: "1. Contributions\n2. Loans\n3. AOB"
+                      status:
+                        type: string
+                        example: scheduled
+                      closed_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancel_reason:
+                        type: string
+                        example: null
+                        nullable: true
+                      counts:
+                        type: object
+                        properties:
+                          present:
+                            type: integer
+                            example: 1
+                          late:
+                            type: integer
+                            example: 1
+                          absent:
+                            type: integer
+                            example: 0
+                          apology:
+                            type: integer
+                            example: 0
+                      my_attendance:
+                        type: string
+                        example: late
+                      attendance:
+                        type: array
+                        example:
+                          -
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            status: present
+                            arrived_at: '2026-04-05T10:55:00+00:00'
+                            note: null
+                          -
+                            member:
+                              id: 01je6q4m2z0000000000000055
+                              member_no: '0009'
+                              name: 'Jabali Mfano'
+                            status: late
+                            arrived_at: '2026-04-05T11:40:00+00:00'
+                            note: null
+                        items:
+                          type: object
+                          properties:
+                            member:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000016
+                                member_no:
+                                  type: string
+                                  example: '0001'
+                                name:
+                                  type: string
+                                  example: 'Neema Mfano'
+                            status:
+                              type: string
+                              example: present
+                            arrived_at:
+                              type: string
+                              example: '2026-04-05T10:55:00+00:00'
+                            note:
+                              type: string
+                              example: null
+                              nullable: true
+                      minutes:
+                        type: string
+                        example: null
+                        nullable: true
+      tags:
+        - Meetings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                marks:
+                  type: array
+                  description: 'One mark per member. Marking a member again replaces their mark. Must have at least 1 items. Must not have more than 500 items.'
+                  example: null
+                  items:
+                    type: object
+                    properties:
+                      member_id:
+                        type: string
+                        description: 'A membership ID. Must be 26 characters.'
+                        example: 01je6q4m2z0000000000000002
+                      status:
+                        type: string
+                        description: '`present`, `late`, `absent` or `apology`.'
+                        example: late
+                        enum:
+                          - present
+                          - late
+                          - absent
+                          - apology
+                      arrived_at:
+                        type: string
+                        description: 'For present or late: when they arrived. Must be a valid date.'
+                        example: '2026-04-25T14:40:00+03:00'
+                        nullable: true
+                      note:
+                        type: string
+                        description: 'Optional, such as the reason for an apology. Must not be greater than 255 characters.'
+                        example: null
+                        nullable: true
+                    required:
+                      - member_id
+                      - status
+              required:
+                - marks
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: meeting
+        description: 'The meeting.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/meetings/{meeting}/close':
+    post:
+      summary: 'Close a meeting'
+      operationId: closeAMeeting
+      description: "Officials only, once it has started. Members with no mark become absent, the group's absence and late-arrival fine rules are charged (apologies never are), and attendance becomes final. `meta` says how many were marked absent and fined."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000108
+                    title: 'April meeting'
+                    scheduled_at: '2026-04-05T11:00:00+00:00'
+                    location: "Neema's home, Kisumu"
+                    agenda: "1. Contributions\n2. Loans\n3. AOB"
+                    status: held
+                    closed_at: '2026-04-10T06:00:00+00:00'
+                    cancel_reason: null
+                    counts:
+                      present: 1
+                      late: 1
+                      absent: 2
+                      apology: 0
+                    my_attendance: late
+                    attendance:
+                      -
+                        member:
+                          id: 01je6q4m2z0000000000000016
+                          member_no: '0001'
+                          name: 'Neema Mfano'
+                        status: present
+                        arrived_at: '2026-04-05T10:55:00+00:00'
+                        note: null
+                      -
+                        member:
+                          id: 01je6q4m2z0000000000000017
+                          member_no: '0002'
+                          name: 'Baraka Mfano'
+                        status: absent
+                        arrived_at: null
+                        note: null
+                      -
+                        member:
+                          id: 01je6q4m2z0000000000000039
+                          member_no: '0004'
+                          name: 'Zawadi Mfano'
+                        status: absent
+                        arrived_at: null
+                        note: null
+                      -
+                        member:
+                          id: 01je6q4m2z0000000000000055
+                          member_no: '0009'
+                          name: 'Jabali Mfano'
+                        status: late
+                        arrived_at: '2026-04-05T11:40:00+00:00'
+                        note: null
+                    minutes: null
+                  meta:
+                    marked_absent: 2
+                    fines: 2
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000108
+                      title:
+                        type: string
+                        example: 'April meeting'
+                      scheduled_at:
+                        type: string
+                        example: '2026-04-05T11:00:00+00:00'
+                      location:
+                        type: string
+                        example: "Neema's home, Kisumu"
+                      agenda:
+                        type: string
+                        example: "1. Contributions\n2. Loans\n3. AOB"
+                      status:
+                        type: string
+                        example: held
+                      closed_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      cancel_reason:
+                        type: string
+                        example: null
+                        nullable: true
+                      counts:
+                        type: object
+                        properties:
+                          present:
+                            type: integer
+                            example: 1
+                          late:
+                            type: integer
+                            example: 1
+                          absent:
+                            type: integer
+                            example: 2
+                          apology:
+                            type: integer
+                            example: 0
+                      my_attendance:
+                        type: string
+                        example: late
+                      attendance:
+                        type: array
+                        example:
+                          -
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            status: present
+                            arrived_at: '2026-04-05T10:55:00+00:00'
+                            note: null
+                          -
+                            member:
+                              id: 01je6q4m2z0000000000000017
+                              member_no: '0002'
+                              name: 'Baraka Mfano'
+                            status: absent
+                            arrived_at: null
+                            note: null
+                          -
+                            member:
+                              id: 01je6q4m2z0000000000000039
+                              member_no: '0004'
+                              name: 'Zawadi Mfano'
+                            status: absent
+                            arrived_at: null
+                            note: null
+                          -
+                            member:
+                              id: 01je6q4m2z0000000000000055
+                              member_no: '0009'
+                              name: 'Jabali Mfano'
+                            status: late
+                            arrived_at: '2026-04-05T11:40:00+00:00'
+                            note: null
+                        items:
+                          type: object
+                          properties:
+                            member:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000016
+                                member_no:
+                                  type: string
+                                  example: '0001'
+                                name:
+                                  type: string
+                                  example: 'Neema Mfano'
+                            status:
+                              type: string
+                              example: present
+                            arrived_at:
+                              type: string
+                              example: '2026-04-05T10:55:00+00:00'
+                            note:
+                              type: string
+                              example: null
+                              nullable: true
+                      minutes:
+                        type: string
+                        example: null
+                        nullable: true
+                  meta:
+                    type: object
+                    properties:
+                      marked_absent:
+                        type: integer
+                        example: 2
+                      fines:
+                        type: integer
+                        example: 2
+      tags:
+        - Meetings
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: meeting
+        description: 'The meeting.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/meetings/{meeting}/cancel':
+    post:
+      summary: 'Cancel a meeting'
+      operationId: cancelAMeeting
+      description: 'Officials only, before it is closed. Nobody is fined for it.'
+      parameters: []
+      responses: {}
+      tags:
+        - Meetings
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  description: 'Why, for the members.'
+                  example: 'Postponed to next week: the hall is booked.'
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: meeting
+        description: 'The meeting.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/meetings/{meeting}/minutes':
+    put:
+      summary: 'Save the minutes'
+      operationId: saveTheMinutes
+      description: "Officials only. Saving makes them a draft again, until the secretary reviews and publishes them; published minutes can't change. The app can also send drafts offline as `minutes.draft_saved` mutations."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000108
+                    title: 'April meeting'
+                    scheduled_at: '2026-04-05T11:00:00+00:00'
+                    location: "Neema's home, Kisumu"
+                    agenda: "1. Contributions\n2. Loans\n3. AOB"
+                    status: held
+                    closed_at: '2026-04-10T06:00:00+00:00'
+                    cancel_reason: null
+                    counts:
+                      present: 1
+                      late: 1
+                      absent: 2
+                      apology: 0
+                    my_attendance: late
+                    attendance:
+                      -
+                        member:
+                          id: 01je6q4m2z0000000000000016
+                          member_no: '0001'
+                          name: 'Neema Mfano'
+                        status: present
+                        arrived_at: '2026-04-05T10:55:00+00:00'
+                        note: null
+                      -
+                        member:
+                          id: 01je6q4m2z0000000000000017
+                          member_no: '0002'
+                          name: 'Baraka Mfano'
+                        status: absent
+                        arrived_at: null
+                        note: null
+                      -
+                        member:
+                          id: 01je6q4m2z0000000000000039
+                          member_no: '0004'
+                          name: 'Zawadi Mfano'
+                        status: absent
+                        arrived_at: null
+                        note: null
+                      -
+                        member:
+                          id: 01je6q4m2z0000000000000055
+                          member_no: '0009'
+                          name: 'Jabali Mfano'
+                        status: late
+                        arrived_at: '2026-04-05T11:40:00+00:00'
+                        note: null
+                    minutes:
+                      status: draft
+                      body: "Present: 2 of 3, one late.\nContributions for March were received."
+                      resolutions:
+                        - 'Raise the monthly contribution to KES 1,500 from June.'
+                      published_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000108
+                      title:
+                        type: string
+                        example: 'April meeting'
+                      scheduled_at:
+                        type: string
+                        example: '2026-04-05T11:00:00+00:00'
+                      location:
+                        type: string
+                        example: "Neema's home, Kisumu"
+                      agenda:
+                        type: string
+                        example: "1. Contributions\n2. Loans\n3. AOB"
+                      status:
+                        type: string
+                        example: held
+                      closed_at:
+                        type: string
+                        example: '2026-04-10T06:00:00+00:00'
+                      cancel_reason:
+                        type: string
+                        example: null
+                        nullable: true
+                      counts:
+                        type: object
+                        properties:
+                          present:
+                            type: integer
+                            example: 1
+                          late:
+                            type: integer
+                            example: 1
+                          absent:
+                            type: integer
+                            example: 2
+                          apology:
+                            type: integer
+                            example: 0
+                      my_attendance:
+                        type: string
+                        example: late
+                      attendance:
+                        type: array
+                        example:
+                          -
+                            member:
+                              id: 01je6q4m2z0000000000000016
+                              member_no: '0001'
+                              name: 'Neema Mfano'
+                            status: present
+                            arrived_at: '2026-04-05T10:55:00+00:00'
+                            note: null
+                          -
+                            member:
+                              id: 01je6q4m2z0000000000000017
+                              member_no: '0002'
+                              name: 'Baraka Mfano'
+                            status: absent
+                            arrived_at: null
+                            note: null
+                          -
+                            member:
+                              id: 01je6q4m2z0000000000000039
+                              member_no: '0004'
+                              name: 'Zawadi Mfano'
+                            status: absent
+                            arrived_at: null
+                            note: null
+                          -
+                            member:
+                              id: 01je6q4m2z0000000000000055
+                              member_no: '0009'
+                              name: 'Jabali Mfano'
+                            status: late
+                            arrived_at: '2026-04-05T11:40:00+00:00'
+                            note: null
+                        items:
+                          type: object
+                          properties:
+                            member:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 01je6q4m2z0000000000000016
+                                member_no:
+                                  type: string
+                                  example: '0001'
+                                name:
+                                  type: string
+                                  example: 'Neema Mfano'
+                            status:
+                              type: string
+                              example: present
+                            arrived_at:
+                              type: string
+                              example: '2026-04-05T10:55:00+00:00'
+                            note:
+                              type: string
+                              example: null
+                              nullable: true
+                      minutes:
+                        type: object
+                        properties:
+                          status:
+                            type: string
+                            example: draft
+                          body:
+                            type: string
+                            example: "Present: 2 of 3, one late.\nContributions for March were received."
+                          resolutions:
+                            type: array
+                            example:
+                              - 'Raise the monthly contribution to KES 1,500 from June.'
+                            items:
+                              type: string
+                          published_at:
+                            type: string
+                            example: null
+                            nullable: true
+      tags:
+        - Meetings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  description: 'The minutes, as text. Must not be greater than 65000 characters.'
+                  example: "Present: 12 of 15.\nContributions for April were received."
+                resolutions:
+                  type: array
+                  description: 'One resolution. Must not be greater than 1000 characters.'
+                  example:
+                    - No-example
+                  items:
+                    type: string
+              required:
+                - body
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: meeting
+        description: 'The meeting.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/meetings/{meeting}/minutes/review':
+    post:
+      summary: 'Review the minutes'
+      operationId: reviewTheMinutes
+      description: 'The secretary or the chairperson marks the draft reviewed.'
+      parameters: []
+      responses: {}
+      tags:
+        - Meetings
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: meeting
+        description: 'The meeting.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/meetings/{meeting}/minutes/publish':
+    post:
+      summary: 'Publish the minutes'
+      operationId: publishTheMinutes
+      description: 'The secretary or the chairperson publishes reviewed minutes; every member can then read them.'
+      parameters: []
+      responses: {}
+      tags:
+        - Meetings
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: meeting
+        description: 'The meeting.'
         example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
         required: true
         schema:

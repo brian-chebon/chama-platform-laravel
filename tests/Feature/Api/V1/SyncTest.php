@@ -145,14 +145,14 @@ describe('push', function (): void {
         Sanctum::actingAs($this->treasurer->user);
         $good = ($this->cash)($this->member);
         $unknown = [...($this->cash)($this->member), 'type' => 'loan.disbursed'];
-        $notYet = [...($this->cash)($this->member), 'type' => 'attendance.marked', 'payload' => []];
+        $emptyMark = [...($this->cash)($this->member), 'type' => 'attendance.marked', 'payload' => []];
         $zero = ($this->cash)($this->member, 0);
 
-        ($this->push)($good, $unknown, $notYet, $zero)
+        ($this->push)($good, $unknown, $emptyMark, $zero)
             ->assertOk()
             ->assertJsonPath('results.0.status', 'applied')
             ->assertJsonPath('results.1.code', 'unknown_type')
-            ->assertJsonPath('results.2.code', 'unsupported_type')
+            ->assertJsonPath('results.2.code', 'invalid_payload')
             ->assertJsonPath('results.3.code', 'invalid_payload');
 
         expect(($this->contributions)())->toBe(1);

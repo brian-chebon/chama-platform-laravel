@@ -13,6 +13,8 @@ use App\Domain\Contributions\Enums\Frequency;
 use App\Domain\Contributions\Enums\PaymentMethod;
 use App\Domain\Contributions\Models\ContributionPeriod;
 use App\Domain\Contributions\Models\ContributionSchedule;
+use App\Domain\Fines\Actions\CreateFineRule;
+use App\Domain\Fines\Enums\FineRuleType;
 use App\Domain\Groups\Actions\CreateGroup;
 use App\Domain\Groups\Actions\MemberNumbers;
 use App\Domain\Groups\Enums\GroupType;
@@ -34,6 +36,13 @@ use App\Domain\Loans\Actions\SubmitLoan;
 use App\Domain\Loans\Enums\InterestMethod;
 use App\Domain\Loans\LoanEligibility;
 use App\Domain\Loans\Models\LoanProduct;
+use App\Domain\Meetings\Actions\CloseMeeting;
+use App\Domain\Meetings\Actions\MarkAttendance;
+use App\Domain\Meetings\Actions\PublishMinutes;
+use App\Domain\Meetings\Actions\ReviewMinutes;
+use App\Domain\Meetings\Actions\SaveMinutes;
+use App\Domain\Meetings\Actions\ScheduleMeeting;
+use App\Domain\Meetings\Enums\AttendanceStatus;
 use App\Domain\Payments\Actions\ReconcilePayments;
 use App\Domain\Payments\Actions\RecordC2bReceipt;
 use App\Domain\Payments\Enums\ReconciliationTrigger;
@@ -127,6 +136,13 @@ final class DemoSeeder extends Seeder
         private readonly ApplyLoanPenalties $applyLoanPenalties,
         private readonly RecordC2bReceipt $recordC2bReceipt,
         private readonly ReconcilePayments $reconcilePayments,
+        private readonly CreateFineRule $createFineRule,
+        private readonly ScheduleMeeting $scheduleMeeting,
+        private readonly MarkAttendance $markAttendance,
+        private readonly CloseMeeting $closeMeeting,
+        private readonly SaveMinutes $saveMinutes,
+        private readonly ReviewMinutes $reviewMinutes,
+        private readonly PublishMinutes $publishMinutes,
     ) {}
 
     public function run(): void
@@ -188,6 +204,57 @@ final class DemoSeeder extends Seeder
         );
 
         $this->seedReconciliation($sandbox);
+    }
+
+    /**
+     * The last three monthly meetings, held and minuted, and next month's (SPEC §9). Most members come; a few are late,
+     * send an apology or stay away, and the absence rule fines those who stayed away.
+     *
+     * @param  list<array{membership: Membership, habit: string, leaves: CarbonImmutable|null, status: MembershipStatus}>  $members
+     */
+    private function seedMeetings(array $members): void
+    {
+        $byRole = collect($members)->map(fn (array $m): Membership => $m['membership'])->keyBy(fn (Membership $m): string => $m->role->value);
+        $chair = $byRole->get(MembershipRole::Chairperson->value);
+
+        if (! $chair instanceof Membership) {
+            return;
+        }
+
+        $secretary = $byRole->get(MembershipRole::Secretary->value) ?? $chair;
+        $this->travelTo($this->today->subMonthsNoOverflow(4)->setTime(9, 0));
+        $this->createFineRule->handle('Missed meeting', FineRuleType::Absence, Money::ofMinor(20_000), startsOn: $this->today->subMonthsNoOverflow(4));
+        $agenda = "1. Contributions and arrears\n2. Loans\n3. Merry-go-round\n4. Any other business";
+
+        foreach ([3, 2, 1] as $monthsAgo) {
+            $at = $this->today->subMonthsNoOverflow($monthsAgo)->startOfMonth()->addDays(5)->setTime(14, 0);
+            $this->travelTo($at->subDays(10));
+            $meeting = $this->scheduleMeeting->handle($secretary, $at->format('F Y').' meeting', $at, 'Community hall', $agenda);
+            $this->travelTo($at->addHours(3));
+
+            foreach (Membership::query()->active()->whereDate('joined_at', '<=', $at->toDateString())->get() as $member) {
+                $roll = $this->random->getInt(1, 100);
+                $status = match (true) {
+                    $roll <= 78 => AttendanceStatus::Present,
+                    $roll <= 86 => AttendanceStatus::Late,
+                    $roll <= 93 => AttendanceStatus::Apology,
+                    default => null,
+                };
+
+                if ($status !== null) {
+                    $this->markAttendance->handle($meeting, $member, $status, $secretary);
+                }
+            }
+
+            $this->closeMeeting->handle($meeting, $secretary);
+            $this->saveMinutes->handle($meeting, $secretary, "The chairperson opened the meeting at 2 pm.\nThe treasurer read the month's contributions and loan repayments.\nMembers in arrears were reminded to pay before the next meeting.", ['Members in arrears pay by the 20th.']);
+            $this->reviewMinutes->handle($meeting, $chair);
+            $this->publishMinutes->handle($meeting, $chair);
+        }
+
+        $next = $this->today->addMonthNoOverflow()->startOfMonth()->addDays(5)->setTime(14, 0);
+        $this->travelTo($this->now);
+        $this->scheduleMeeting->handle($secretary, $next->format('F Y').' meeting', $next, 'Community hall', $agenda);
     }
 
     /**
@@ -258,6 +325,7 @@ final class DemoSeeder extends Seeder
 
                 $this->seedLoans($members);
                 $this->applyExits($members);
+                $this->seedMeetings($members);
             });
         });
 

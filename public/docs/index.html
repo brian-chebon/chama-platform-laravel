@@ -203,6 +203,40 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-meetings" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="meetings">
+                    <a href="#meetings">Meetings</a>
+                </li>
+                                    <ul id="tocify-subheader-meetings" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="meetings-GETapi-v1-groups--group--meetings">
+                                <a href="#meetings-GETapi-v1-groups--group--meetings">List meetings</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="meetings-POSTapi-v1-groups--group--meetings">
+                                <a href="#meetings-POSTapi-v1-groups--group--meetings">Schedule a meeting</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="meetings-GETapi-v1-groups--group--meetings--meeting-">
+                                <a href="#meetings-GETapi-v1-groups--group--meetings--meeting-">Show a meeting</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="meetings-POSTapi-v1-groups--group--meetings--meeting--attendance">
+                                <a href="#meetings-POSTapi-v1-groups--group--meetings--meeting--attendance">Mark attendance</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="meetings-POSTapi-v1-groups--group--meetings--meeting--close">
+                                <a href="#meetings-POSTapi-v1-groups--group--meetings--meeting--close">Close a meeting</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="meetings-POSTapi-v1-groups--group--meetings--meeting--cancel">
+                                <a href="#meetings-POSTapi-v1-groups--group--meetings--meeting--cancel">Cancel a meeting</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="meetings-PUTapi-v1-groups--group--meetings--meeting--minutes">
+                                <a href="#meetings-PUTapi-v1-groups--group--meetings--meeting--minutes">Save the minutes</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="meetings-POSTapi-v1-groups--group--meetings--meeting--minutes-review">
+                                <a href="#meetings-POSTapi-v1-groups--group--meetings--meeting--minutes-review">Review the minutes</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="meetings-POSTapi-v1-groups--group--meetings--meeting--minutes-publish">
+                                <a href="#meetings-POSTapi-v1-groups--group--meetings--meeting--minutes-publish">Publish the minutes</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-merry-go-round" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="merry-go-round">
                     <a href="#merry-go-round">Merry-go-round</a>
@@ -3433,8 +3467,8 @@ fetch(url, {
         {
             &quot;id&quot;: &quot;01JE6Q4M2Z0000000000000902&quot;,
             &quot;status&quot;: &quot;rejected&quot;,
-            &quot;code&quot;: &quot;unsupported_type&quot;,
-            &quot;message&quot;: &quot;\&quot;attendance.marked\&quot; can&#039;t be synced yet.&quot;
+            &quot;code&quot;: &quot;invalid_payload&quot;,
+            &quot;message&quot;: &quot;The meeting id field is required.&quot;
         }
     ]
 }</code>
@@ -3619,7 +3653,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Members, contribution schedules and contributions that changed after <code>cursor</code>, each once with its current state, plus tombstones for deleted ones. Keep calling with <code>next_cursor</code> while <code>has_more</code> is true. Leave <code>cursor</code> out for a first, full copy. Ordinary members get only their own contributions; the same rules as the other endpoints apply to every field. A cursor older than the pruned log (90 days of tombstones) is a 410 <code>sync_reset_required</code>: drop the local copy and pull from the start.</p>
+<p>Members, contribution schedules, contributions and meetings that changed after <code>cursor</code>, each once with its current state, plus tombstones for deleted ones. Keep calling with <code>next_cursor</code> while <code>has_more</code> is true. Leave <code>cursor</code> out for a first, full copy. Ordinary members get only their own contributions; the same rules as the other endpoints apply to every field. A cursor older than the pruned log (90 days of tombstones) is a 410 <code>sync_reset_required</code>: drop the local copy and pull from the start.</p>
 
 <span id="example-requests-GETapi-v1-groups--group--sync-pull">
 <blockquote>Example request:</blockquote>
@@ -6324,6 +6358,1757 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Why, for the record (deciding officials only). Must not be greater than 255 characters.</p>
         </div>
         </form>
+
+                <h1 id="meetings">Meetings</h1>
+
+    
+
+                                <h2 id="meetings-GETapi-v1-groups--group--meetings">List meetings</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Each with the attendance counts, your own mark and, once published, the minutes. Officials also get every member's mark and the minutes at any stage.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--meetings">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings?when=upcoming&amp;per_page=25" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings"
+);
+
+const params = {
+    "when": "upcoming",
+    "per_page": "25",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--meetings">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000125&quot;,
+            &quot;title&quot;: &quot;May meeting&quot;,
+            &quot;scheduled_at&quot;: &quot;2026-05-03T11:00:00+00:00&quot;,
+            &quot;location&quot;: null,
+            &quot;agenda&quot;: null,
+            &quot;status&quot;: &quot;scheduled&quot;,
+            &quot;closed_at&quot;: null,
+            &quot;cancel_reason&quot;: null,
+            &quot;counts&quot;: {
+                &quot;present&quot;: 0,
+                &quot;late&quot;: 0,
+                &quot;absent&quot;: 0,
+                &quot;apology&quot;: 0
+            },
+            &quot;my_attendance&quot;: null,
+            &quot;minutes&quot;: null
+        },
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000108&quot;,
+            &quot;title&quot;: &quot;April meeting&quot;,
+            &quot;scheduled_at&quot;: &quot;2026-04-05T11:00:00+00:00&quot;,
+            &quot;location&quot;: &quot;Neema&#039;s home, Kisumu&quot;,
+            &quot;agenda&quot;: &quot;1. Contributions\n2. Loans\n3. AOB&quot;,
+            &quot;status&quot;: &quot;held&quot;,
+            &quot;closed_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+            &quot;cancel_reason&quot;: null,
+            &quot;counts&quot;: {
+                &quot;present&quot;: 1,
+                &quot;late&quot;: 1,
+                &quot;absent&quot;: 2,
+                &quot;apology&quot;: 0
+            },
+            &quot;my_attendance&quot;: &quot;absent&quot;,
+            &quot;minutes&quot;: {
+                &quot;status&quot;: &quot;published&quot;,
+                &quot;body&quot;: &quot;Present: 2 of 3, one late.\nContributions for March were received.&quot;,
+                &quot;resolutions&quot;: [
+                    &quot;Raise the monthly contribution to KES 1,500 from June.&quot;
+                ],
+                &quot;published_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+            }
+        }
+    ],
+    &quot;links&quot;: {
+        &quot;first&quot;: null,
+        &quot;last&quot;: null,
+        &quot;prev&quot;: null,
+        &quot;next&quot;: null
+    },
+    &quot;meta&quot;: {
+        &quot;path&quot;: &quot;http://localhost/api/v1/groups/01je6q4m2z0000000000000001/meetings&quot;,
+        &quot;per_page&quot;: 25,
+        &quot;next_cursor&quot;: null,
+        &quot;prev_cursor&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--meetings" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--meetings"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--meetings"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--meetings" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--meetings">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--meetings" data-method="GET"
+      data-path="api/v1/groups/{group}/meetings"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--meetings', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/meetings</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--meetings"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--meetings"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--meetings"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--meetings"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>when</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="when"                data-endpoint="GETapi-v1-groups--group--meetings"
+               value="upcoming"
+               data-component="query">
+    <br>
+<p><code>upcoming</code> (scheduled, soonest first) or <code>past</code> (newest first). Leave it out for all, newest first. Example: <code>upcoming</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>upcoming</code></li> <li><code>past</code></li></ul>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-groups--group--meetings"
+               value="25"
+               data-component="query">
+    <br>
+<p>Page size. Default 25. Must be between 1 and 100. Example: <code>25</code></p>
+            </div>
+                </form>
+
+                    <h2 id="meetings-POSTapi-v1-groups--group--meetings">Schedule a meeting</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only. A meeting already held can be entered afterwards, to mark its attendance.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--meetings">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"title\": \"December meeting\",
+    \"scheduled_at\": \"2026-04-25T14:00:00+03:00\",
+    \"location\": \"Chairperson\'s home, Kisumu\",
+    \"agenda\": \"1. Contributions\\n2. Loans\\n3. AOB\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "title": "December meeting",
+    "scheduled_at": "2026-04-25T14:00:00+03:00",
+    "location": "Chairperson's home, Kisumu",
+    "agenda": "1. Contributions\n2. Loans\n3. AOB"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--meetings">
+            <blockquote>
+            <p>Example response (201):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000108&quot;,
+        &quot;title&quot;: &quot;April meeting&quot;,
+        &quot;scheduled_at&quot;: &quot;2026-04-05T11:00:00+00:00&quot;,
+        &quot;location&quot;: &quot;Neema&#039;s home, Kisumu&quot;,
+        &quot;agenda&quot;: &quot;1. Contributions\n2. Loans\n3. AOB&quot;,
+        &quot;status&quot;: &quot;scheduled&quot;,
+        &quot;closed_at&quot;: null,
+        &quot;cancel_reason&quot;: null,
+        &quot;counts&quot;: {
+            &quot;present&quot;: 0,
+            &quot;late&quot;: 0,
+            &quot;absent&quot;: 0,
+            &quot;apology&quot;: 0
+        },
+        &quot;my_attendance&quot;: null,
+        &quot;attendance&quot;: [],
+        &quot;minutes&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--meetings" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--meetings"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--meetings"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--meetings" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--meetings">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--meetings" data-method="POST"
+      data-path="api/v1/groups/{group}/meetings"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--meetings', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/meetings</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--meetings"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--meetings"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--meetings"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--meetings"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="title"                data-endpoint="POSTapi-v1-groups--group--meetings"
+               value="December meeting"
+               data-component="body">
+    <br>
+<p>What the meeting is. Must not be greater than 120 characters. Example: <code>December meeting</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>scheduled_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="scheduled_at"                data-endpoint="POSTapi-v1-groups--group--meetings"
+               value="2026-04-25T14:00:00+03:00"
+               data-component="body">
+    <br>
+<p>When it starts, ISO 8601 with an offset. Must be a valid date. Example: <code>2026-04-25T14:00:00+03:00</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>location</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="location"                data-endpoint="POSTapi-v1-groups--group--meetings"
+               value="Chairperson's home, Kisumu"
+               data-component="body">
+    <br>
+<p>Where. Must not be greater than 120 characters. Example: <code>Chairperson's home, Kisumu</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>agenda</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="agenda"                data-endpoint="POSTapi-v1-groups--group--meetings"
+               value="1. Contributions
+2. Loans
+3. AOB"
+               data-component="body">
+    <br>
+<p>The agenda, as text. Must not be greater than 5000 characters. Example: <code>1. Contributions 2. Loans 3. AOB</code></p>
+        </div>
+        </form>
+
+                    <h2 id="meetings-GETapi-v1-groups--group--meetings--meeting-">Show a meeting</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-groups--group--meetings--meeting-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--meetings--meeting-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000108&quot;,
+        &quot;title&quot;: &quot;April meeting&quot;,
+        &quot;scheduled_at&quot;: &quot;2026-04-05T11:00:00+00:00&quot;,
+        &quot;location&quot;: &quot;Neema&#039;s home, Kisumu&quot;,
+        &quot;agenda&quot;: &quot;1. Contributions\n2. Loans\n3. AOB&quot;,
+        &quot;status&quot;: &quot;held&quot;,
+        &quot;closed_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;cancel_reason&quot;: null,
+        &quot;counts&quot;: {
+            &quot;present&quot;: 1,
+            &quot;late&quot;: 1,
+            &quot;absent&quot;: 2,
+            &quot;apology&quot;: 0
+        },
+        &quot;my_attendance&quot;: &quot;absent&quot;,
+        &quot;minutes&quot;: {
+            &quot;status&quot;: &quot;published&quot;,
+            &quot;body&quot;: &quot;Present: 2 of 3, one late.\nContributions for March were received.&quot;,
+            &quot;resolutions&quot;: [
+                &quot;Raise the monthly contribution to KES 1,500 from June.&quot;
+            ],
+            &quot;published_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+        }
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--meetings--meeting-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--meetings--meeting-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--meetings--meeting-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--meetings--meeting-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--meetings--meeting-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--meetings--meeting-" data-method="GET"
+      data-path="api/v1/groups/{group}/meetings/{meeting}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--meetings--meeting-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/meetings/{meeting}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--meetings--meeting-"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--meetings--meeting-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--meetings--meeting-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--meetings--meeting-"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>meeting</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="meeting"                data-endpoint="GETapi-v1-groups--group--meetings--meeting-"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The meeting. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="meetings-POSTapi-v1-groups--group--meetings--meeting--attendance">Mark attendance</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only, until the meeting is closed. All the marks are saved together or none are. The app can also send them offline as <code>attendance.marked</code> mutations.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--meetings--meeting--attendance">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/attendance" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"marks\": [
+        {
+            \"member_id\": \"01je6q4m2z0000000000000002\",
+            \"status\": \"late\",
+            \"arrived_at\": \"2026-04-25T14:40:00+03:00\"
+        }
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/attendance"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "marks": [
+        {
+            "member_id": "01je6q4m2z0000000000000002",
+            "status": "late",
+            "arrived_at": "2026-04-25T14:40:00+03:00"
+        }
+    ]
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--meetings--meeting--attendance">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000108&quot;,
+        &quot;title&quot;: &quot;April meeting&quot;,
+        &quot;scheduled_at&quot;: &quot;2026-04-05T11:00:00+00:00&quot;,
+        &quot;location&quot;: &quot;Neema&#039;s home, Kisumu&quot;,
+        &quot;agenda&quot;: &quot;1. Contributions\n2. Loans\n3. AOB&quot;,
+        &quot;status&quot;: &quot;scheduled&quot;,
+        &quot;closed_at&quot;: null,
+        &quot;cancel_reason&quot;: null,
+        &quot;counts&quot;: {
+            &quot;present&quot;: 1,
+            &quot;late&quot;: 1,
+            &quot;absent&quot;: 0,
+            &quot;apology&quot;: 0
+        },
+        &quot;my_attendance&quot;: &quot;late&quot;,
+        &quot;attendance&quot;: [
+            {
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                    &quot;member_no&quot;: &quot;0001&quot;,
+                    &quot;name&quot;: &quot;Neema Mfano&quot;
+                },
+                &quot;status&quot;: &quot;present&quot;,
+                &quot;arrived_at&quot;: &quot;2026-04-05T10:55:00+00:00&quot;,
+                &quot;note&quot;: null
+            },
+            {
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000055&quot;,
+                    &quot;member_no&quot;: &quot;0009&quot;,
+                    &quot;name&quot;: &quot;Jabali Mfano&quot;
+                },
+                &quot;status&quot;: &quot;late&quot;,
+                &quot;arrived_at&quot;: &quot;2026-04-05T11:40:00+00:00&quot;,
+                &quot;note&quot;: null
+            }
+        ],
+        &quot;minutes&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--meetings--meeting--attendance" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--meetings--meeting--attendance"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--meetings--meeting--attendance"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--meetings--meeting--attendance" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--meetings--meeting--attendance">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--meetings--meeting--attendance" data-method="POST"
+      data-path="api/v1/groups/{group}/meetings/{meeting}/attendance"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--meetings--meeting--attendance', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/meetings/{meeting}/attendance</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--meetings--meeting--attendance"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--attendance"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--attendance"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--attendance"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>meeting</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="meeting"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--attendance"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The meeting. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>marks</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>One mark per member. Marking a member again replaces their mark. Must have at least 1 items. Must not have more than 500 items.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>member_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="marks.0.member_id"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--attendance"
+               value="01je6q4m2z0000000000000002"
+               data-component="body">
+    <br>
+<p>A membership ID. Must be 26 characters. Example: <code>01je6q4m2z0000000000000002</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="marks.0.status"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--attendance"
+               value="late"
+               data-component="body">
+    <br>
+<p><code>present</code>, <code>late</code>, <code>absent</code> or <code>apology</code>. Example: <code>late</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>present</code></li> <li><code>late</code></li> <li><code>absent</code></li> <li><code>apology</code></li></ul>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>arrived_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="marks.0.arrived_at"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--attendance"
+               value="2026-04-25T14:40:00+03:00"
+               data-component="body">
+    <br>
+<p>For present or late: when they arrived. Must be a valid date. Example: <code>2026-04-25T14:40:00+03:00</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>note</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="marks.0.note"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--attendance"
+               value=""
+               data-component="body">
+    <br>
+<p>Optional, such as the reason for an apology. Must not be greater than 255 characters.</p>
+                    </div>
+                                    </details>
+        </div>
+        </form>
+
+                    <h2 id="meetings-POSTapi-v1-groups--group--meetings--meeting--close">Close a meeting</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only, once it has started. Members with no mark become absent, the group's absence and late-arrival fine rules are charged (apologies never are), and attendance becomes final. <code>meta</code> says how many were marked absent and fined.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--meetings--meeting--close">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/close" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/close"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--meetings--meeting--close">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000108&quot;,
+        &quot;title&quot;: &quot;April meeting&quot;,
+        &quot;scheduled_at&quot;: &quot;2026-04-05T11:00:00+00:00&quot;,
+        &quot;location&quot;: &quot;Neema&#039;s home, Kisumu&quot;,
+        &quot;agenda&quot;: &quot;1. Contributions\n2. Loans\n3. AOB&quot;,
+        &quot;status&quot;: &quot;held&quot;,
+        &quot;closed_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;cancel_reason&quot;: null,
+        &quot;counts&quot;: {
+            &quot;present&quot;: 1,
+            &quot;late&quot;: 1,
+            &quot;absent&quot;: 2,
+            &quot;apology&quot;: 0
+        },
+        &quot;my_attendance&quot;: &quot;late&quot;,
+        &quot;attendance&quot;: [
+            {
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                    &quot;member_no&quot;: &quot;0001&quot;,
+                    &quot;name&quot;: &quot;Neema Mfano&quot;
+                },
+                &quot;status&quot;: &quot;present&quot;,
+                &quot;arrived_at&quot;: &quot;2026-04-05T10:55:00+00:00&quot;,
+                &quot;note&quot;: null
+            },
+            {
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+                    &quot;member_no&quot;: &quot;0002&quot;,
+                    &quot;name&quot;: &quot;Baraka Mfano&quot;
+                },
+                &quot;status&quot;: &quot;absent&quot;,
+                &quot;arrived_at&quot;: null,
+                &quot;note&quot;: null
+            },
+            {
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000039&quot;,
+                    &quot;member_no&quot;: &quot;0004&quot;,
+                    &quot;name&quot;: &quot;Zawadi Mfano&quot;
+                },
+                &quot;status&quot;: &quot;absent&quot;,
+                &quot;arrived_at&quot;: null,
+                &quot;note&quot;: null
+            },
+            {
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000055&quot;,
+                    &quot;member_no&quot;: &quot;0009&quot;,
+                    &quot;name&quot;: &quot;Jabali Mfano&quot;
+                },
+                &quot;status&quot;: &quot;late&quot;,
+                &quot;arrived_at&quot;: &quot;2026-04-05T11:40:00+00:00&quot;,
+                &quot;note&quot;: null
+            }
+        ],
+        &quot;minutes&quot;: null
+    },
+    &quot;meta&quot;: {
+        &quot;marked_absent&quot;: 2,
+        &quot;fines&quot;: 2
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--meetings--meeting--close" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--meetings--meeting--close"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--meetings--meeting--close"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--meetings--meeting--close" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--meetings--meeting--close">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--meetings--meeting--close" data-method="POST"
+      data-path="api/v1/groups/{group}/meetings/{meeting}/close"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--meetings--meeting--close', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/meetings/{meeting}/close</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--meetings--meeting--close"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--close"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--close"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--close"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>meeting</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="meeting"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--close"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The meeting. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="meetings-POSTapi-v1-groups--group--meetings--meeting--cancel">Cancel a meeting</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only, before it is closed. Nobody is fined for it.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--meetings--meeting--cancel">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/cancel" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"reason\": \"Postponed to next week: the hall is booked.\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/cancel"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "reason": "Postponed to next week: the hall is booked."
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--meetings--meeting--cancel">
+</span>
+<span id="execution-results-POSTapi-v1-groups--group--meetings--meeting--cancel" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--meetings--meeting--cancel"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--meetings--meeting--cancel"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--meetings--meeting--cancel" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--meetings--meeting--cancel">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--meetings--meeting--cancel" data-method="POST"
+      data-path="api/v1/groups/{group}/meetings/{meeting}/cancel"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--meetings--meeting--cancel', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/meetings/{meeting}/cancel</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--meetings--meeting--cancel"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--cancel"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--cancel"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--cancel"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>meeting</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="meeting"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--cancel"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The meeting. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>reason</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="reason"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--cancel"
+               value="Postponed to next week: the hall is booked."
+               data-component="body">
+    <br>
+<p>Why, for the members. Example: <code>Postponed to next week: the hall is booked.</code></p>
+        </div>
+        </form>
+
+                    <h2 id="meetings-PUTapi-v1-groups--group--meetings--meeting--minutes">Save the minutes</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only. Saving makes them a draft again, until the secretary reviews and publishes them; published minutes can't change. The app can also send drafts offline as <code>minutes.draft_saved</code> mutations.</p>
+
+<span id="example-requests-PUTapi-v1-groups--group--meetings--meeting--minutes">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/minutes" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"body\": \"Present: 12 of 15.\\nContributions for April were received.\",
+    \"resolutions\": [
+        \"No-example\"
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/minutes"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "body": "Present: 12 of 15.\nContributions for April were received.",
+    "resolutions": [
+        "No-example"
+    ]
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-groups--group--meetings--meeting--minutes">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000108&quot;,
+        &quot;title&quot;: &quot;April meeting&quot;,
+        &quot;scheduled_at&quot;: &quot;2026-04-05T11:00:00+00:00&quot;,
+        &quot;location&quot;: &quot;Neema&#039;s home, Kisumu&quot;,
+        &quot;agenda&quot;: &quot;1. Contributions\n2. Loans\n3. AOB&quot;,
+        &quot;status&quot;: &quot;held&quot;,
+        &quot;closed_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;,
+        &quot;cancel_reason&quot;: null,
+        &quot;counts&quot;: {
+            &quot;present&quot;: 1,
+            &quot;late&quot;: 1,
+            &quot;absent&quot;: 2,
+            &quot;apology&quot;: 0
+        },
+        &quot;my_attendance&quot;: &quot;late&quot;,
+        &quot;attendance&quot;: [
+            {
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000016&quot;,
+                    &quot;member_no&quot;: &quot;0001&quot;,
+                    &quot;name&quot;: &quot;Neema Mfano&quot;
+                },
+                &quot;status&quot;: &quot;present&quot;,
+                &quot;arrived_at&quot;: &quot;2026-04-05T10:55:00+00:00&quot;,
+                &quot;note&quot;: null
+            },
+            {
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+                    &quot;member_no&quot;: &quot;0002&quot;,
+                    &quot;name&quot;: &quot;Baraka Mfano&quot;
+                },
+                &quot;status&quot;: &quot;absent&quot;,
+                &quot;arrived_at&quot;: null,
+                &quot;note&quot;: null
+            },
+            {
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000039&quot;,
+                    &quot;member_no&quot;: &quot;0004&quot;,
+                    &quot;name&quot;: &quot;Zawadi Mfano&quot;
+                },
+                &quot;status&quot;: &quot;absent&quot;,
+                &quot;arrived_at&quot;: null,
+                &quot;note&quot;: null
+            },
+            {
+                &quot;member&quot;: {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000055&quot;,
+                    &quot;member_no&quot;: &quot;0009&quot;,
+                    &quot;name&quot;: &quot;Jabali Mfano&quot;
+                },
+                &quot;status&quot;: &quot;late&quot;,
+                &quot;arrived_at&quot;: &quot;2026-04-05T11:40:00+00:00&quot;,
+                &quot;note&quot;: null
+            }
+        ],
+        &quot;minutes&quot;: {
+            &quot;status&quot;: &quot;draft&quot;,
+            &quot;body&quot;: &quot;Present: 2 of 3, one late.\nContributions for March were received.&quot;,
+            &quot;resolutions&quot;: [
+                &quot;Raise the monthly contribution to KES 1,500 from June.&quot;
+            ],
+            &quot;published_at&quot;: null
+        }
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PUTapi-v1-groups--group--meetings--meeting--minutes" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-groups--group--meetings--meeting--minutes"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-groups--group--meetings--meeting--minutes"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-groups--group--meetings--meeting--minutes" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-groups--group--meetings--meeting--minutes">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-groups--group--meetings--meeting--minutes" data-method="PUT"
+      data-path="api/v1/groups/{group}/meetings/{meeting}/minutes"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-groups--group--meetings--meeting--minutes', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/groups/{group}/meetings/{meeting}/minutes</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="PUTapi-v1-groups--group--meetings--meeting--minutes"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-groups--group--meetings--meeting--minutes"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-groups--group--meetings--meeting--minutes"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="PUTapi-v1-groups--group--meetings--meeting--minutes"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>meeting</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="meeting"                data-endpoint="PUTapi-v1-groups--group--meetings--meeting--minutes"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The meeting. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>body</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="body"                data-endpoint="PUTapi-v1-groups--group--meetings--meeting--minutes"
+               value="Present: 12 of 15.
+Contributions for April were received."
+               data-component="body">
+    <br>
+<p>The minutes, as text. Must not be greater than 65000 characters. Example: <code>Present: 12 of 15. Contributions for April were received.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>resolutions</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="resolutions[0]"                data-endpoint="PUTapi-v1-groups--group--meetings--meeting--minutes"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="resolutions[1]"                data-endpoint="PUTapi-v1-groups--group--meetings--meeting--minutes"
+               data-component="body">
+    <br>
+<p>One resolution. Must not be greater than 1000 characters.</p>
+        </div>
+        </form>
+
+                    <h2 id="meetings-POSTapi-v1-groups--group--meetings--meeting--minutes-review">Review the minutes</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The secretary or the chairperson marks the draft reviewed.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--meetings--meeting--minutes-review">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/minutes/review" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/minutes/review"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--meetings--meeting--minutes-review">
+</span>
+<span id="execution-results-POSTapi-v1-groups--group--meetings--meeting--minutes-review" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--meetings--meeting--minutes-review"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--meetings--meeting--minutes-review"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--meetings--meeting--minutes-review" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--meetings--meeting--minutes-review">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--meetings--meeting--minutes-review" data-method="POST"
+      data-path="api/v1/groups/{group}/meetings/{meeting}/minutes/review"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--meetings--meeting--minutes-review', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/meetings/{meeting}/minutes/review</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--meetings--meeting--minutes-review"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--minutes-review"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--minutes-review"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--minutes-review"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>meeting</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="meeting"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--minutes-review"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The meeting. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="meetings-POSTapi-v1-groups--group--meetings--meeting--minutes-publish">Publish the minutes</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The secretary or the chairperson publishes reviewed minutes; every member can then read them.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--meetings--meeting--minutes-publish">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/minutes/publish" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/meetings/58C6f7nnFCJ9M6rjyc6rTKMzn6/minutes/publish"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--meetings--meeting--minutes-publish">
+</span>
+<span id="execution-results-POSTapi-v1-groups--group--meetings--meeting--minutes-publish" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--meetings--meeting--minutes-publish"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--meetings--meeting--minutes-publish"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--meetings--meeting--minutes-publish" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--meetings--meeting--minutes-publish">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--meetings--meeting--minutes-publish" data-method="POST"
+      data-path="api/v1/groups/{group}/meetings/{meeting}/minutes/publish"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--meetings--meeting--minutes-publish', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/meetings/{meeting}/minutes/publish</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--meetings--meeting--minutes-publish"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--minutes-publish"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--minutes-publish"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--minutes-publish"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>meeting</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="meeting"                data-endpoint="POSTapi-v1-groups--group--meetings--meeting--minutes-publish"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The meeting. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                    </form>
 
                 <h1 id="merry-go-round">Merry-go-round</h1>
 

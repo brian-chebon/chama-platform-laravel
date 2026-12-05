@@ -167,7 +167,13 @@ Section references (§) point to `docs/SPEC.md`.
   - Africa's Talking SMS (sandbox), FCM (HTTP v1), and mail via Mailpit locally / SES in production;
   - user preferences, and EN/SW templates.
 - [ ] Reverb: private channels and events (§15). Echo in React. Live meeting mode (§9).
-- [ ] Meetings and attendance (absence fines included). Text minutes (§9).
+- [x] Meetings and attendance (absence fines included). Text minutes (§9).
+  - 2026-12-05: `app/Domain/Meetings`: scheduling, attendance (last mark wins), closing (unmarked members become
+    absent; absence and late-arrival rules charge fines per rule, member and meeting; apologies never), cancelling,
+    and minutes with resolutions (draft → reviewed → published by the secretary or chair). API v1 `meetings`, the
+    sync types `attendance.marked` and `minutes.draft_saved`, `meeting` in sync pull, and web pages
+    (`groups/meetings`, `groups/meeting`). The demo has three held meetings and next month's in every group. The live
+    meeting board waits for Reverb; the Kiswahili strings need Brian's review.
 - [ ] k6 load test #1: record the baseline in `docs/perf.md` (§24).
 
 ## Phase 3: web, admin, billing

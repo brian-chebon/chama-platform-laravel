@@ -6,6 +6,7 @@ import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
 import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
 import { index as loans } from '@/routes/groups/loans';
+import { index as meetings } from '@/routes/groups/meetings';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
 import { index as reconciliation } from '@/routes/groups/reconciliation';
@@ -18,6 +19,7 @@ export type GroupSection =
     | 'contributions'
     | 'loans'
     | 'merry-go-round'
+    | 'meetings'
     | 'reconciliation';
 
 function groupBreadcrumbs(
@@ -42,6 +44,8 @@ function groupBreadcrumbs(
                 home,
                 { title: t('Merry-go-round'), href: merryGoRound(group.id) },
             ];
+        case 'meetings':
+            return [home, { title: t('Meetings'), href: meetings(group.id) }];
         case 'reconciliation':
             return [
                 home,

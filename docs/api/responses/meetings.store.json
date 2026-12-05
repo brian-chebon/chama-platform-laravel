@@ -1,0 +1,21 @@
+{
+    "data": {
+        "id": "01je6q4m2z0000000000000108",
+        "title": "April meeting",
+        "scheduled_at": "2026-04-05T11:00:00+00:00",
+        "location": "Neema's home, Kisumu",
+        "agenda": "1. Contributions\n2. Loans\n3. AOB",
+        "status": "scheduled",
+        "closed_at": null,
+        "cancel_reason": null,
+        "counts": {
+            "present": 0,
+            "late": 0,
+            "absent": 0,
+            "apology": 0
+        },
+        "my_attendance": null,
+        "attendance": [],
+        "minutes": null
+    }
+}

@@ -17,6 +17,7 @@ use App\Domain\Ledger\Data\LineData;
 use App\Domain\Ledger\Enums\AccountCode;
 use App\Domain\Ledger\Enums\EntryType;
 use App\Domain\Ledger\LedgerService;
+use App\Domain\Meetings\Models\Meeting;
 use App\Domain\Shared\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -25,8 +26,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * Charges a fine and posts it (SPEC §4): debit the member's fines receivable, credit fines income.
  *
- * An official charges one by hand with a reason; the scheduler charges one under a rule for a period. The second kind
- * is unique per rule, member and period, so two runs at once can't charge it twice.
+ * An official charges one by hand with a reason; the scheduler charges one under a rule for a period, and closing a
+ * meeting under a rule for that meeting. Those are unique per rule, member and period or meeting, so two runs at once
+ * can't charge them twice.
  */
 final readonly class ChargeFine
 {
@@ -43,16 +45,18 @@ final readonly class ChargeFine
         ?Membership $chargedBy = null,
         ?FineRule $rule = null,
         ?ContributionPeriod $period = null,
+        ?Meeting $meeting = null,
     ): Fine {
         $reason = trim($reason);
         $this->check($member, $amount, $reason, $chargedOn);
 
         try {
-            return DB::transaction(function () use ($member, $amount, $reason, $chargedOn, $chargedBy, $rule, $period): Fine {
+            return DB::transaction(function () use ($member, $amount, $reason, $chargedOn, $chargedBy, $rule, $period, $meeting): Fine {
                 $fine = Fine::query()->create([
                     'member_id' => $member->getKey(),
                     'rule_id' => $rule?->getKey(),
                     'period_id' => $period?->getKey(),
+                    'meeting_id' => $meeting?->getKey(),
                     'reason' => $reason,
                     'amount_minor' => $amount,
                     'status' => FineStatus::Outstanding,
@@ -79,10 +83,12 @@ final readonly class ChargeFine
                 return $fine;
             });
         } catch (UniqueConstraintViolationException $e) {
-            // Another run charged this rule, member and period first.
-            return ($rule instanceof FineRule && $period instanceof ContributionPeriod)
-                ? Fine::query()->where('rule_id', $rule->getKey())->where('member_id', $member->getKey())->where('period_id', $period->getKey())->firstOrFail()
-                : throw $e;
+            // Another run charged this rule, member and period (or meeting) first.
+            return match (true) {
+                $rule instanceof FineRule && $period instanceof ContributionPeriod => Fine::query()->where('rule_id', $rule->getKey())->where('member_id', $member->getKey())->where('period_id', $period->getKey())->firstOrFail(),
+                $rule instanceof FineRule && $meeting instanceof Meeting => Fine::query()->where('rule_id', $rule->getKey())->where('member_id', $member->getKey())->where('meeting_id', $meeting->getKey())->firstOrFail(),
+                default => throw $e,
+            };
         }
     }
 

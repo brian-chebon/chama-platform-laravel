@@ -8,6 +8,9 @@ use App\Domain\Contributions\Actions\RecordContribution;
 use App\Domain\Contributions\Enums\Frequency;
 use App\Domain\Contributions\Enums\PaymentMethod;
 use App\Domain\Contributions\Models\ContributionSchedule;
+use App\Domain\Fines\Actions\CreateFineRule;
+use App\Domain\Fines\Enums\FineRuleType;
+use App\Domain\Fines\Models\FineRule;
 use App\Domain\Groups\Enums\MembershipRole;
 use App\Domain\Groups\Models\Group;
 use App\Domain\Groups\Models\Membership;
@@ -217,6 +220,34 @@ it('matches every documented example response', function (): void {
     });
     resolve(CurrentGroup::class)->forget();
     documentedExample('merry-go-round', $this->getJson("/api/v1/groups/{$group->id}/merry-go-round")->assertOk());
+
+    // Meetings (SPEC §9), last so the ids above don't move: the April meeting is marked and closed under an absence
+    // rule, and its minutes are published by the chair.
+    resolve(CurrentGroup::class)->run($group, fn (): FineRule => resolve(CreateFineRule::class)->handle('Missed meeting', FineRuleType::Absence, Money::parse('200'), startsOn: CarbonImmutable::parse('2026-01-01')));
+    resolve(CurrentGroup::class)->forget();
+    $meetings = "/api/v1/groups/{$group->id}/meetings";
+    $as($treasurer, 'Galaxy A14');
+    $april = $this->postJson($meetings, [
+        'title' => 'April meeting', 'scheduled_at' => '2026-04-05T14:00:00+03:00', 'location' => "Neema's home, Kisumu",
+        'agenda' => "1. Contributions\n2. Loans\n3. AOB",
+    ])->assertCreated();
+    documentedExample('meetings.store', $april);
+    $april = $april->json('data.id');
+    documentedExample('meetings.attendance', $this->postJson("{$meetings}/{$april}/attendance", ['marks' => [
+        ['member_id' => $chair->id, 'status' => 'present', 'arrived_at' => '2026-04-05T13:55:00+03:00'],
+        ['member_id' => $treasurer->id, 'status' => 'late', 'arrived_at' => '2026-04-05T14:40:00+03:00'],
+    ]])->assertOk());
+    documentedExample('meetings.close', $this->postJson("{$meetings}/{$april}/close")->assertOk());
+    documentedExample('meetings.minutes', $this->putJson("{$meetings}/{$april}/minutes", [
+        'body' => "Present: 2 of 3, one late.\nContributions for March were received.", 'resolutions' => ['Raise the monthly contribution to KES 1,500 from June.'],
+    ])->assertOk());
+    $as($chair, 'Pixel 8');
+    $this->postJson("{$meetings}/{$april}/minutes/review")->assertOk();
+    $this->postJson("{$meetings}/{$april}/minutes/publish")->assertOk();
+    $this->postJson($meetings, ['title' => 'May meeting', 'scheduled_at' => '2026-05-03T14:00:00+03:00'])->assertCreated();
+    $as($member, 'Pixel 7');
+    documentedExample('meetings.show', $this->getJson("{$meetings}/{$april}")->assertOk());
+    documentedExample('meetings.index', $this->getJson($meetings)->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);
 });

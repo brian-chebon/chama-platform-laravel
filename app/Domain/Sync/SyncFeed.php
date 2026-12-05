@@ -75,6 +75,7 @@ final readonly class SyncFeed
     private const array WITH = [
         'member' => ['user'],
         'contribution' => ['schedule', 'member.user'],
+        'meeting' => ['minutes', 'attendance.member.user'],
     ];
 
     /**

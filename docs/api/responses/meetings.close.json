@@ -1,0 +1,66 @@
+{
+    "data": {
+        "id": "01je6q4m2z0000000000000108",
+        "title": "April meeting",
+        "scheduled_at": "2026-04-05T11:00:00+00:00",
+        "location": "Neema's home, Kisumu",
+        "agenda": "1. Contributions\n2. Loans\n3. AOB",
+        "status": "held",
+        "closed_at": "2026-04-10T06:00:00+00:00",
+        "cancel_reason": null,
+        "counts": {
+            "present": 1,
+            "late": 1,
+            "absent": 2,
+            "apology": 0
+        },
+        "my_attendance": "late",
+        "attendance": [
+            {
+                "member": {
+                    "id": "01je6q4m2z0000000000000016",
+                    "member_no": "0001",
+                    "name": "Neema Mfano"
+                },
+                "status": "present",
+                "arrived_at": "2026-04-05T10:55:00+00:00",
+                "note": null
+            },
+            {
+                "member": {
+                    "id": "01je6q4m2z0000000000000017",
+                    "member_no": "0002",
+                    "name": "Baraka Mfano"
+                },
+                "status": "absent",
+                "arrived_at": null,
+                "note": null
+            },
+            {
+                "member": {
+                    "id": "01je6q4m2z0000000000000039",
+                    "member_no": "0004",
+                    "name": "Zawadi Mfano"
+                },
+                "status": "absent",
+                "arrived_at": null,
+                "note": null
+            },
+            {
+                "member": {
+                    "id": "01je6q4m2z0000000000000055",
+                    "member_no": "0009",
+                    "name": "Jabali Mfano"
+                },
+                "status": "late",
+                "arrived_at": "2026-04-05T11:40:00+00:00",
+                "note": null
+            }
+        ],
+        "minutes": null
+    },
+    "meta": {
+        "marked_absent": 2,
+        "fines": 2
+    }
+}

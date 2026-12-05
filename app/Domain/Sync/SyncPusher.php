@@ -6,8 +6,10 @@ namespace App\Domain\Sync;
 
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Sync\Exceptions\RejectedMutation;
+use App\Domain\Sync\Handlers\MarkAttendanceOffline;
 use App\Domain\Sync\Handlers\MutationHandler;
 use App\Domain\Sync\Handlers\RecordCashContribution;
+use App\Domain\Sync\Handlers\SaveMinutesDraftOffline;
 use App\Domain\Sync\Models\SyncMutation;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -27,15 +29,15 @@ use Illuminate\Support\Facades\DB;
 final readonly class SyncPusher
 {
     /**
-     * Types the platform accepts offline. A type listed here with no handler is accepted by the contract but not built
-     * yet, so it is rejected as `unsupported_type` rather than `unknown_type`.
+     * Types the platform accepts offline, each with its handler. (`unsupported_type` stays a reserved code, for a type
+     * the contract names before its handler is built.)
      *
-     * @var array<string, class-string<MutationHandler>|null>
+     * @var array<string, class-string<MutationHandler>>
      */
     public const array TYPES = [
         'contribution.cash_recorded' => RecordCashContribution::class,
-        'attendance.marked' => null,
-        'minutes.draft_saved' => null,
+        'attendance.marked' => MarkAttendanceOffline::class,
+        'minutes.draft_saved' => SaveMinutesDraftOffline::class,
     ];
 
     /**
@@ -109,9 +111,7 @@ final readonly class SyncPusher
             throw new RejectedMutation('unknown_type', "The server doesn't know the mutation type \"{$type}\".");
         }
 
-        $handler = self::TYPES[$type] ?? throw new RejectedMutation('unsupported_type', "\"{$type}\" can't be synced yet.");
-
-        return resolve($handler);
+        return resolve(self::TYPES[$type]);
     }
 
     /**

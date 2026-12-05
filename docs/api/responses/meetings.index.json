@@ -1,0 +1,59 @@
+{
+    "data": [
+        {
+            "id": "01je6q4m2z0000000000000125",
+            "title": "May meeting",
+            "scheduled_at": "2026-05-03T11:00:00+00:00",
+            "location": null,
+            "agenda": null,
+            "status": "scheduled",
+            "closed_at": null,
+            "cancel_reason": null,
+            "counts": {
+                "present": 0,
+                "late": 0,
+                "absent": 0,
+                "apology": 0
+            },
+            "my_attendance": null,
+            "minutes": null
+        },
+        {
+            "id": "01je6q4m2z0000000000000108",
+            "title": "April meeting",
+            "scheduled_at": "2026-04-05T11:00:00+00:00",
+            "location": "Neema's home, Kisumu",
+            "agenda": "1. Contributions\n2. Loans\n3. AOB",
+            "status": "held",
+            "closed_at": "2026-04-10T06:00:00+00:00",
+            "cancel_reason": null,
+            "counts": {
+                "present": 1,
+                "late": 1,
+                "absent": 2,
+                "apology": 0
+            },
+            "my_attendance": "absent",
+            "minutes": {
+                "status": "published",
+                "body": "Present: 2 of 3, one late.\nContributions for March were received.",
+                "resolutions": [
+                    "Raise the monthly contribution to KES 1,500 from June."
+                ],
+                "published_at": "2026-04-10T06:00:00+00:00"
+            }
+        }
+    ],
+    "links": {
+        "first": null,
+        "last": null,
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "path": "http://localhost/api/v1/groups/01je6q4m2z0000000000000001/meetings",
+        "per_page": 25,
+        "next_cursor": null,
+        "prev_cursor": null
+    }
+}

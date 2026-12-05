@@ -19,6 +19,13 @@ use App\Http\Controllers\Api\V1\Loans\LoanQuoteController;
 use App\Http\Controllers\Api\V1\Loans\LoanRecommendationController;
 use App\Http\Controllers\Api\V1\Loans\LoanSubmissionController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\Meetings\MeetingAttendanceController;
+use App\Http\Controllers\Api\V1\Meetings\MeetingCancellationController;
+use App\Http\Controllers\Api\V1\Meetings\MeetingClosureController;
+use App\Http\Controllers\Api\V1\Meetings\MeetingController;
+use App\Http\Controllers\Api\V1\Meetings\MeetingMinutesController;
+use App\Http\Controllers\Api\V1\Meetings\MinutesPublicationController;
+use App\Http\Controllers\Api\V1\Meetings\MinutesReviewController;
 use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\MemberStatementController;
 use App\Http\Controllers\Api\V1\MerryGoRound\MerryGoRoundController;
@@ -82,6 +89,17 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
 
         // Merry-go-round (SPEC §8), read only in the app.
         Route::get('merry-go-round', MerryGoRoundController::class)->name('merry-go-round');
+
+        // Meetings, attendance and minutes (SPEC §9).
+        Route::get('meetings', [MeetingController::class, 'index'])->name('meetings.index');
+        Route::post('meetings', [MeetingController::class, 'store'])->name('meetings.store');
+        Route::get('meetings/{meeting}', [MeetingController::class, 'show'])->whereUlid('meeting')->name('meetings.show');
+        Route::post('meetings/{meeting}/attendance', [MeetingAttendanceController::class, 'store'])->whereUlid('meeting')->name('meetings.attendance');
+        Route::post('meetings/{meeting}/close', MeetingClosureController::class)->whereUlid('meeting')->name('meetings.close');
+        Route::post('meetings/{meeting}/cancel', MeetingCancellationController::class)->whereUlid('meeting')->name('meetings.cancel');
+        Route::put('meetings/{meeting}/minutes', [MeetingMinutesController::class, 'update'])->whereUlid('meeting')->name('meetings.minutes');
+        Route::post('meetings/{meeting}/minutes/review', MinutesReviewController::class)->whereUlid('meeting')->name('meetings.minutes.review');
+        Route::post('meetings/{meeting}/minutes/publish', MinutesPublicationController::class)->whereUlid('meeting')->name('meetings.minutes.publish');
 
         // M-Pesa Express (SPEC §10).
         Route::post('payments/stk', StkPushController::class)->middleware('throttle:stk')->name('payments.stk');

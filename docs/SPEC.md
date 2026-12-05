@@ -244,9 +244,18 @@ twice: against the calculator, and on the installments of a loan actually disbur
 ## 9. Meetings and documents
 
 - **Meetings:** schedule, agenda and attendance (present/late/absent/apology). Absence fines come from §6.
+  - Any active official schedules a meeting (also one already held, to record it), marks attendance and closes it.
+    Marking again replaces the mark. A mark with an arrival time must be present or late, and only members who
+    belonged to the group on the meeting day can be marked.
+  - Closing (once the meeting has started) marks every unmarked member absent, charges the group's active absence
+    rules to the absent and late-arrival rules to the late, dated the meeting day (one fine per rule, member and
+    meeting; an apology is never fined), and makes attendance final. A cancelled meeting fines nobody.
+  - The app marks attendance and saves minute drafts offline (§14); `meeting` is a synced model.
 - **Live mode:** the treasurer records cash and everyone sees it live (§15).
 - **Minutes:** typed text, or a voice note that becomes a transcript (§21) and then an AI summary (§20).
-  - The secretary reviews before publishing; status is draft → reviewed → published.
+  - The secretary reviews before publishing; status is draft → reviewed → published. Any official writes the draft;
+    the secretary or the chairperson reviews and publishes. Editing reviewed minutes makes them a draft again, and
+    published minutes are final. Members see minutes only once published.
   - Resolutions are recorded with them.
 - **Documents:** constitution, by-laws and others, versioned. Text is extracted at upload for the AI (§20). Files go to
   local storage in dev and S3 in production.
@@ -466,7 +475,9 @@ contract but not built yet). A malformed batch (bad shape, a non-ULID id, more t
 **Mutation types allowed offline:**
 - `contribution.cash_recorded`: `{ member_id, schedule_id, amount_minor, received_on (Y-m-d) }`, treasurer only. The
   ledger entry carries `sync:{key}` as its idempotency key, a second guard against counting a payment twice.
-- `attendance.marked` and `minutes.draft_saved`: answer `unsupported_type` until meetings exist (Phase 3).
+- `attendance.marked`: `{ meeting_id, member_id, status, arrived_at?, note? }`, any official, until the meeting is
+  closed.
+- `minutes.draft_saved`: `{ meeting_id, body, resolutions? }`, any official, until the minutes are published.
 
 Anything that needs two officials (loans, payouts, waivers, allocations) is online-only.
 
@@ -476,7 +487,8 @@ Anything that needs two officials (loans, payouts, waivers, allocations) is onli
 
 **Pull.** `GET /api/v1/groups/{group}/sync/pull?cursor=&limit=` returns
 `{ changes: [{ model, id, data }], tombstones: [{ model, id, deleted_at }], next_cursor, has_more }`.
-- **Models:** `member`, `contribution_schedule` and `contribution`. `data` is the same JSON as the matching API
+- **Models:** `member`, `contribution_schedule`, `contribution` and `meeting` (with its attendance counts, the reader's
+  own mark, every mark for officials, and the minutes when the reader may see them). `data` is the same JSON as the matching API
   resource, with the same visibility rules: ordinary members get only their own contributions, and phone numbers only
   where they may see them. Balances aren't synced; the app caches `GET groups/{g}`.
 - **Change log:** every create, update and delete of those models appends a row to `sync_changes` with the group's next

@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
+    CalendarDays,
     HandCoins,
     House,
     Landmark,
@@ -28,6 +29,7 @@ import { dashboard } from '@/routes';
 import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
 import { index as loans } from '@/routes/groups/loans';
+import { index as meetings } from '@/routes/groups/meetings';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
 import { index as reconciliation } from '@/routes/groups/reconciliation';
@@ -67,6 +69,11 @@ export function AppSidebar() {
                   title: t('Merry-go-round'),
                   href: merryGoRound(currentGroup.id),
                   icon: RefreshCw,
+              },
+              {
+                  title: t('Meetings'),
+                  href: meetings(currentGroup.id),
+                  icon: CalendarDays,
               },
               // Reconciliation is the officials' work (SPEC §10).
               ...(currentGroup.is_official

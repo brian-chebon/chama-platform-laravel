@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Contributions\Models\Contribution;
+use App\Domain\Fines\Models\Fine;
 use App\Domain\Groups\Enums\MembershipRole;
 use App\Domain\Groups\Models\Group;
 use App\Domain\Groups\Models\Membership;
@@ -11,6 +12,12 @@ use App\Domain\Ledger\LedgerVerifier;
 use App\Domain\Loans\Enums\LoanStatus;
 use App\Domain\Loans\Models\Loan;
 use App\Domain\Loans\Models\LoanRepayment;
+use App\Domain\Meetings\Enums\AttendanceStatus;
+use App\Domain\Meetings\Enums\MeetingStatus;
+use App\Domain\Meetings\Enums\MinutesStatus;
+use App\Domain\Meetings\Models\Meeting;
+use App\Domain\Meetings\Models\MeetingAttendance;
+use App\Domain\Meetings\Models\MeetingMinutes;
 use App\Domain\Payments\Enums\ReconciliationIssueType;
 use App\Domain\Payments\Models\ReconciliationIssue;
 use App\Domain\Payments\Models\ReconciliationRun;
@@ -102,6 +109,19 @@ it('leaves two M-Pesa payments for the sandbox officials to allocate, already re
             ->toBe(['unallocated_receipt', 'unallocated_receipt'])
             ->and($run->suspense_ledger_minor->minor)->toBe(150_000)
             ->and($run->suspenseDifference()->isZero())->toBeTrue()
+            ->and(resolve(LedgerVerifier::class)->drift())->toBe([]);
+    });
+});
+
+it('seeds three held meetings with published minutes and next month\'s, fining who stayed away', function (): void {
+    $this->seed(DemoSeeder::class);
+
+    resolve(CurrentGroup::class)->run(Group::query()->where('name', 'Umoja Women Group')->sole(), function (): void {
+        $statuses = Meeting::query()->oldest('scheduled_at')->pluck('status')->map(fn (MeetingStatus $s): string => $s->value)->all();
+
+        expect($statuses)->toBe(['held', 'held', 'held', 'scheduled'])
+            ->and(MeetingMinutes::query()->where('status', MinutesStatus::Published)->count())->toBe(3)
+            ->and(Fine::query()->whereNotNull('meeting_id')->count())->toBe(MeetingAttendance::query()->where('status', AttendanceStatus::Absent)->count())
             ->and(resolve(LedgerVerifier::class)->drift())->toBe([]);
     });
 });
