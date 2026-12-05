@@ -29,6 +29,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // A browser's session ends when the password's hash changes: on a new password, and on "Sign out other
+        // browsers" (SPEC §24).
+        $middleware->authenticateSessions();
+
         // Set the current group before route-model binding, so {member}, {loan} and other tenant models in the same
         // route resolve inside that group (and another group's record is a 404).
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ResolveCurrentGroup::class);

@@ -20,8 +20,9 @@ The project is in development and only the `main` branch is supported. No deploy
   double-entry, and checked for balance.
 - **Audit log:** each change an official asks for, on the web or in the app, is recorded with who, when, which record
   and the outcome, never what was typed (`app/Domain/Audit`).
-- **Your data:** each person can see the phones signed in to their account and sign one out, and download everything
-  held about them (Settings → Devices and data).
+- **Your data:** each person can see the phones signed in to their account and sign one out, sign out every other
+  browser (the password's hash is renewed and `AuthenticateSession` ends those sessions; a new password does the same),
+  and download everything held about them (Settings → Devices and data).
 - **Closing an account:** someone in no group is deleted. A member's account is anonymised instead, because the
   group's books must keep what they paid and borrowed: the name becomes "Former member", and the email, phone,
   password, two-factor secrets, passkeys, sign-ins and messages are removed; each membership is marked exited and keeps

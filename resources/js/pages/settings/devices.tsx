@@ -1,7 +1,11 @@
 import { Form, Head } from '@inertiajs/react';
+import BrowserSessionController from '@/actions/App/Http/Controllers/Settings/BrowserSessionController';
 import DeviceController from '@/actions/App/Http/Controllers/Settings/DeviceController';
 import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { useTrans } from '@/hooks/use-trans';
 import { dataExport } from '@/routes';
 import { index as devicesIndex } from '@/routes/devices';
@@ -82,6 +86,45 @@ export default function Devices({ devices }: { devices: Device[] }) {
                             ))}
                         </ul>
                     )}
+                </section>
+
+                <section className="space-y-4">
+                    <Heading
+                        variant="small"
+                        title={t('Other browsers')}
+                        description={t(
+                            'Signed in to the web on a shared or lost computer? Sign out every browser but this one. Your password stays the same.',
+                        )}
+                    />
+                    <Form
+                        {...BrowserSessionController.destroy.form()}
+                        options={{ preserveScroll: true }}
+                        resetOnSuccess
+                        className="flex max-w-md flex-col gap-3"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="browsers-password">
+                                        {t('Password')}
+                                    </Label>
+                                    <PasswordInput
+                                        id="browsers-password"
+                                        name="password"
+                                        autoComplete="current-password"
+                                    />
+                                    <InputError message={errors.password} />
+                                </div>
+                                <Button
+                                    variant="outline"
+                                    disabled={processing}
+                                    className="self-start"
+                                >
+                                    {t('Sign out other browsers')}
+                                </Button>
+                            </>
+                        )}
+                    </Form>
                 </section>
 
                 <section className="space-y-4">

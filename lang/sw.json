@@ -608,5 +608,9 @@
     "You have been invited to a group": "Umealikwa kwenye kikundi",
     "Get the app on the phone the text came to, sign in with that number, and the invitation will be waiting on the home screen. Then open this link again, or answer it there.": "Pakua programu kwenye simu iliyopokea ujumbe, uingie kwa nambari hiyo, na mwaliko utakusubiri kwenye skrini ya mwanzo. Kisha fungua kiungo hiki tena, au ujibu hapo.",
     "Get the app on Google Play": "Pakua programu kwenye Google Play",
-    "That code is wrong or has expired. Ask for a new one.": "Nambari hiyo si sahihi au muda wake umeisha. Omba nyingine."
+    "That code is wrong or has expired. Ask for a new one.": "Nambari hiyo si sahihi au muda wake umeisha. Omba nyingine.",
+    "Other browsers": "Vivinjari vingine",
+    "Signed in to the web on a shared or lost computer? Sign out every browser but this one. Your password stays the same.": "Uliingia kwenye wavuti kwa kompyuta ya pamoja au iliyopotea? Toka kwenye kila kivinjari isipokuwa hiki. Nenosiri lako linabaki lile lile.",
+    "Sign out other browsers": "Toka kwenye vivinjari vingine",
+    "Signed out of every other browser.": "Umetoka kwenye kila kivinjari kingine."
 }

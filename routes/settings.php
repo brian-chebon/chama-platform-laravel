@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\BrowserSessionController;
 use App\Http\Controllers\Settings\DataExportController;
 use App\Http\Controllers\Settings\DeviceController;
 use App\Http\Controllers\Settings\NotificationPreferenceController;
@@ -35,6 +36,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     // Phones signed in with the app, and a copy of everything held about the person (SPEC §24).
     Route::get('settings/devices', [DeviceController::class, 'index'])->name('devices.index');
     Route::delete('settings/devices/{token}', [DeviceController::class, 'destroy'])->whereNumber('token')->name('devices.destroy');
+    Route::delete('settings/browsers', [BrowserSessionController::class, 'destroy'])->middleware('throttle:6,1')->name('browsers.destroy');
     Route::get('settings/data-export', DataExportController::class)->middleware('throttle:5,1')->name('data-export');
 });
 

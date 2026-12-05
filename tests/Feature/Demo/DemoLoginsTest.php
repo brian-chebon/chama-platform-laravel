@@ -28,6 +28,7 @@ describe('in demo mode', function (): void {
         'turning off 2FA' => ['DELETE', 'two-factor.disable'],
         'new recovery codes' => ['POST', 'two-factor.regenerate-recovery-codes'],
         'adding a passkey' => ['POST', 'passkey.store'],
+        'signing out other browsers' => ['DELETE', 'browsers.destroy'],
     ]);
 
     it('refuses password resets for a demo login', function (): void {

@@ -30,6 +30,8 @@ final readonly class ProtectDemoLogins
         'two-factor.regenerate-recovery-codes',
         'passkey.store',
         'passkey.destroy',
+        // Renews the password's hash, which would sign every other visitor out of the shared login.
+        'browsers.destroy',
     ];
 
     /**

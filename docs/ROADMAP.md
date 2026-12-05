@@ -220,6 +220,10 @@ Section references (§) point to `docs/SPEC.md`.
     sign-ins and messages removed; memberships exited, numbers kept) and deletes someone in no group; refused while
     the person owes on a loan or holds an office. Replaces the old "can't be deleted yet" guard. Still to do:
     browser-session management and the ZAP scan.
+  - 2026-12-05: Settings → Devices and data → "Sign out other browsers" (password confirmed; locked for the shared
+    demo logins), with `AuthenticateSession` on the web, so a new password also ends other browsers' sessions. Sessions
+    live in Redis, so they are not listed one by one. `DELETE me` closes the account from the app with a texted code.
+    Still to do: the ZAP scan (needs staging).
 - [ ] Accessibility pass with axe in browser tests (WCAG 2.2 AA on core pages).
 - [ ] Browser tests for login + 2FA, recording a contribution, approving a loan, and the STK flow with the fake gateway.
 
