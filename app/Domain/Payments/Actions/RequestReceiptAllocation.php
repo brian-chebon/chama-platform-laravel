@@ -11,12 +11,14 @@ use App\Domain\Approvals\TwoOfficials;
 use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Payments\Exceptions\ReceiptNotAllocatable;
-use App\Domain\Payments\Models\MpesaC2bReceipt;
+use App\Domain\Payments\HeldInSuspense;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
- * An official (the maker) proposes whose contribution an unallocated payment is: a member and a schedule, with a
- * reason. Nothing moves until a different official approves (SPEC §4 and §10, ADR 0009).
+ * An official (the maker) proposes whose contribution a payment held in 2900 is: a member and a schedule, with a
+ * reason. Nothing moves until a different official approves (SPEC §4 and §10, ADR 0009). The payment is a paybill or
+ * till receipt, or a paid prompt whose member left while it was open.
  */
 final readonly class RequestReceiptAllocation
 {
@@ -26,10 +28,10 @@ final readonly class RequestReceiptAllocation
      * @throws ReceiptNotAllocatable
      * @throws ApprovalRefused
      */
-    public function handle(MpesaC2bReceipt $receipt, Membership $maker, Membership $member, ContributionSchedule $schedule, string $reason): Approval
+    public function handle(HeldInSuspense&Model $payment, Membership $maker, Membership $member, ContributionSchedule $schedule, string $reason): Approval
     {
-        return DB::transaction(function () use ($receipt, $maker, $member, $schedule, $reason): Approval {
-            $locked = MpesaC2bReceipt::query()->lockForUpdate()->whereKey($receipt->getKey())->firstOrFail();
+        return DB::transaction(function () use ($payment, $maker, $member, $schedule, $reason): Approval {
+            $locked = $payment->newQuery()->lockForUpdate()->whereKey($payment->getKey())->firstOrFail();
 
             if (! $locked->isUnallocated()) {
                 throw ReceiptNotAllocatable::notUnallocated();

@@ -13,12 +13,11 @@ use App\Domain\Contributions\Enums\PaymentMethod;
 use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
-use App\Domain\Payments\Enums\C2bReceiptStatus;
-use App\Domain\Payments\Enums\ReconciliationIssueType;
 use App\Domain\Payments\Exceptions\ReceiptNotAllocatable;
-use App\Domain\Payments\Models\MpesaC2bReceipt;
+use App\Domain\Payments\HeldInSuspense;
 use App\Domain\Payments\Models\ReconciliationIssue;
-use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use InvalidArgumentException;
 
 /**
@@ -47,36 +46,40 @@ final readonly class DecideReceiptAllocation
         }
 
         return $this->twoOfficials->decide($approval, $checker, $approve, $note, function (Approval $approval) use ($checker): void {
-            $receipt = MpesaC2bReceipt::query()->lockForUpdate()->whereKey($approval->subject_id)->firstOrFail();
+            $payment = $this->lockedPayment($approval);
 
-            if (! $receipt->isUnallocated()) {
+            if (! $payment->isUnallocated()) {
                 throw ReceiptNotAllocatable::notUnallocated();
             }
 
             $member = Membership::query()->whereKey($approval->details['member_id'] ?? null)->firstOrFail();
             $schedule = ContributionSchedule::query()->whereKey($approval->details['schedule_id'] ?? null)->firstOrFail();
-            $receivedOn = CarbonImmutable::instance($receipt->paid_at)->setTimezone($this->currentGroup->get()->timezone)->startOfDay();
+            $receivedOn = $payment->receivedAt()->setTimezone($this->currentGroup->get()->timezone)->startOfDay();
 
             $contribution = $this->recordContribution->handle(
                 $member,
                 $schedule,
-                $receipt->amount_minor,
+                $payment->heldAmount(),
                 PaymentMethod::Mpesa,
                 $receivedOn,
                 recordedBy: $checker,
-                idempotencyKey: "c2b-allocation:{$receipt->getKey()}",
+                idempotencyKey: $payment->allocationKey(),
                 fromSuspense: true,
             );
 
-            $receipt->forceFill([
-                'status' => C2bReceiptStatus::Allocated,
-                'member_id' => $member->getKey(),
-                'schedule_id' => $schedule->getKey(),
-                'contribution_id' => $contribution->getKey(),
-                'allocated_at' => now(),
-            ])->save();
-
-            ReconciliationIssue::resolve(ReconciliationIssueType::UnallocatedReceipt, $receipt, 'allocated');
+            $payment->markAllocated($member, $schedule, $contribution);
+            ReconciliationIssue::resolve($payment->suspenseIssue(), $payment, 'allocated');
         });
+    }
+
+    private function lockedPayment(Approval $approval): HeldInSuspense&Model
+    {
+        $class = Relation::getMorphedModel($approval->subject_type) ?? $approval->subject_type;
+
+        if (! is_a($class, Model::class, true) || ! is_a($class, HeldInSuspense::class, true)) {
+            throw new InvalidArgumentException("Approval {$approval->getKey()} is not about a payment held in 2900.");
+        }
+
+        return $class::query()->lockForUpdate()->whereKey($approval->subject_id)->firstOrFail();
     }
 }

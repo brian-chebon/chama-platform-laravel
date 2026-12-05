@@ -11,8 +11,11 @@ use App\Domain\Groups\Tenancy\BelongsToGroup;
 use App\Domain\Ledger\Models\JournalEntry;
 use App\Domain\Payments\Enums\C2bReceiptStatus;
 use App\Domain\Payments\Enums\C2bUnmatchedReason;
+use App\Domain\Payments\Enums\ReconciliationIssueType;
+use App\Domain\Payments\HeldInSuspense;
 use App\Domain\Shared\Casts\MoneyCast;
 use App\Domain\Shared\Money;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -52,7 +55,7 @@ use Illuminate\Support\Carbon;
     'trans_id', 'trans_type', 'shortcode', 'bill_ref', 'amount_minor', 'paid_at', 'msisdn_masked', 'payer_first_name',
     'status', 'unmatched_reason', 'member_id', 'schedule_id', 'contribution_id', 'journal_entry_id', 'allocated_at',
 ])]
-class MpesaC2bReceipt extends Model
+class MpesaC2bReceipt extends Model implements HeldInSuspense
 {
     use BelongsToGroup, HasUlids;
 
@@ -105,5 +108,36 @@ class MpesaC2bReceipt extends Model
     public function isUnallocated(): bool
     {
         return $this->status === C2bReceiptStatus::Unallocated;
+    }
+
+    public function heldAmount(): Money
+    {
+        return $this->amount_minor;
+    }
+
+    public function receivedAt(): CarbonImmutable
+    {
+        return CarbonImmutable::instance($this->paid_at);
+    }
+
+    public function suspenseIssue(): ReconciliationIssueType
+    {
+        return ReconciliationIssueType::UnallocatedReceipt;
+    }
+
+    public function allocationKey(): string
+    {
+        return "c2b-allocation:{$this->getKey()}";
+    }
+
+    public function markAllocated(Membership $member, ContributionSchedule $schedule, Contribution $contribution): void
+    {
+        $this->forceFill([
+            'status' => C2bReceiptStatus::Allocated,
+            'member_id' => $member->getKey(),
+            'schedule_id' => $schedule->getKey(),
+            'contribution_id' => $contribution->getKey(),
+            'allocated_at' => now(),
+        ])->save();
     }
 }

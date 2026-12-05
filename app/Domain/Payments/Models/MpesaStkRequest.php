@@ -8,10 +8,13 @@ use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\BelongsToGroup;
+use App\Domain\Payments\Enums\ReconciliationIssueType;
 use App\Domain\Payments\Enums\StkStatus;
+use App\Domain\Payments\HeldInSuspense;
 use App\Domain\Shared\Casts\MoneyCast;
 use App\Domain\Shared\Money;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +43,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $paid_at
  * @property string|null $contribution_id
  * @property string|null $journal_entry_id
+ * @property Carbon|null $allocated_at
  * @property int|null $requested_by
  * @property int $queries
  * @property Carbon|null $settled_at
@@ -52,9 +56,9 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'member_id', 'schedule_id', 'amount_minor', 'phone_masked', 'account_reference', 'status', 'merchant_request_id',
     'checkout_request_id', 'result_code', 'result_desc', 'mpesa_receipt', 'paid_amount_minor', 'paid_at',
-    'contribution_id', 'journal_entry_id', 'requested_by', 'queries', 'settled_at',
+    'contribution_id', 'journal_entry_id', 'allocated_at', 'requested_by', 'queries', 'settled_at',
 ])]
-class MpesaStkRequest extends Model
+class MpesaStkRequest extends Model implements HeldInSuspense
 {
     use BelongsToGroup, HasUlids;
 
@@ -69,6 +73,7 @@ class MpesaStkRequest extends Model
             'status' => StkStatus::class,
             'paid_at' => 'datetime',
             'settled_at' => 'datetime',
+            'allocated_at' => 'datetime',
             'queries' => 'integer',
         ];
     }
@@ -108,5 +113,39 @@ class MpesaStkRequest extends Model
     public function isPending(): bool
     {
         return $this->status === StkStatus::Pending;
+    }
+
+    /**
+     * Paid, but into 2900 rather than as a contribution, and not yet allocated.
+     */
+    public function isUnallocated(): bool
+    {
+        return $this->status === StkStatus::Paid && $this->contribution_id === null && $this->journal_entry_id !== null;
+    }
+
+    public function heldAmount(): Money
+    {
+        return $this->paid_amount_minor ?? $this->amount_minor;
+    }
+
+    public function receivedAt(): CarbonImmutable
+    {
+        return CarbonImmutable::instance($this->paid_at ?? $this->settled_at ?? $this->created_at ?? now());
+    }
+
+    public function suspenseIssue(): ReconciliationIssueType
+    {
+        return ReconciliationIssueType::UnmatchedPrompt;
+    }
+
+    public function allocationKey(): string
+    {
+        return "stk-allocation:{$this->getKey()}";
+    }
+
+    public function markAllocated(Membership $member, ContributionSchedule $schedule, Contribution $contribution): void
+    {
+        // The request keeps its own member and schedule (whom the prompt was for); the contribution says where it went.
+        $this->forceFill(['contribution_id' => $contribution->getKey(), 'allocated_at' => now()])->save();
     }
 }

@@ -12,6 +12,9 @@ enum ApprovalAction: string
 {
     case FineWaiver = 'fine_waiver';
 
+    /** A second official agrees how a reconciliation issue is closed (SPEC §10, ADR 0011). */
+    case IssueResolution = 'issue_resolution';
+
     /** A second official approves a recommended loan (SPEC §7). */
     case LoanApproval = 'loan_approval';
 

@@ -6,6 +6,7 @@ import {
     Landmark,
     LayoutGrid,
     RefreshCw,
+    Scale,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -29,6 +30,7 @@ import { index as contributions } from '@/routes/groups/contributions';
 import { index as loans } from '@/routes/groups/loans';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
+import { index as reconciliation } from '@/routes/groups/reconciliation';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
@@ -66,6 +68,16 @@ export function AppSidebar() {
                   href: merryGoRound(currentGroup.id),
                   icon: RefreshCw,
               },
+              // Reconciliation is the officials' work (SPEC §10).
+              ...(currentGroup.is_official
+                  ? [
+                        {
+                            title: t('Reconciliation'),
+                            href: reconciliation(currentGroup.id),
+                            icon: Scale,
+                        },
+                    ]
+                  : []),
           ]
         : [{ title: t('Dashboard'), href: dashboard(), icon: LayoutGrid }];
 

@@ -14,8 +14,9 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Something about the group's money that an official has to look at (SPEC §10): for now, a payment waiting in 2900.
- * One per kind and subject, so raising it again is harmless.
+ * Something about the group's money that officials have to look at (SPEC §10, ADR 0011): a payment waiting in 2900,
+ * a prompt nobody could settle, a receipt or amount that doesn't add up. One per kind and subject, so raising it again
+ * is harmless; once resolved it stays resolved.
  *
  * @property string $id
  * @property string $group_id
@@ -46,16 +47,26 @@ class ReconciliationIssue extends Model
     }
 
     /**
-     * Closes the open issue of this kind for $subject, if there is one.
+     * Closes the open issue of this kind for $subject, if there is one. Returns how many were closed (0 or 1).
      */
-    public static function resolve(ReconciliationIssueType $type, Model $subject, string $resolution): void
+    public static function resolve(ReconciliationIssueType $type, Model $subject, string $resolution): int
     {
-        self::query()
+        return self::query()
             ->where('type', $type)
             ->where('subject_type', $subject->getMorphClass())
             ->where('subject_id', $subject->getKey())
             ->where('status', ReconciliationIssueStatus::Open)
             ->update(['status' => ReconciliationIssueStatus::Resolved, 'resolution' => $resolution, 'resolved_at' => now()]);
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->status === ReconciliationIssueStatus::Open;
+    }
+
+    public function close(string $resolution): void
+    {
+        $this->forceFill(['status' => ReconciliationIssueStatus::Resolved, 'resolution' => $resolution, 'resolved_at' => now()])->save();
     }
 
     /**

@@ -10,6 +10,8 @@ Artisan::command('inspire', function (): void {
 })->purpose('Display an inspiring quote');
 
 // Times are East Africa Time, where the groups are.
+// M-Pesa against the books, before anything else posts for the day (SPEC §10).
+Schedule::command('payments:reconcile')->dailyAt('02:00')->timezone('Africa/Nairobi')->withoutOverlapping();
 Schedule::command('contributions:generate-periods')->dailyAt('05:30')->timezone('Africa/Nairobi');
 // After the periods exist, so a deadline that ended yesterday is fined this morning (SPEC §6).
 Schedule::command('fines:apply')->dailyAt('06:00')->timezone('Africa/Nairobi');

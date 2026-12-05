@@ -13,9 +13,11 @@ use App\Domain\Ledger\Data\LineData;
 use App\Domain\Ledger\Enums\AccountCode;
 use App\Domain\Ledger\Enums\EntryType;
 use App\Domain\Ledger\LedgerService;
+use App\Domain\Payments\Enums\ReconciliationIssueType;
 use App\Domain\Payments\Enums\StkStatus;
 use App\Domain\Payments\Gateway\StkOutcome;
 use App\Domain\Payments\Models\MpesaStkRequest;
+use App\Domain\Payments\Models\ReconciliationIssue;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -28,7 +30,10 @@ use Illuminate\Support\Facades\DB;
  * - Failed can still become paid: a late callback saying the money arrived wins over a query that gave up.
  * - Paid money is a contribution (Dr 1000, Cr the schedule's account). If that is refused because the member left or
  *   the schedule closed while the prompt was open, the money is still real: it goes to 2900 unallocated receipts
- *   for an official to allocate.
+ *   and a reconciliation issue asks two officials to allocate it.
+ * - A status query reports no receipt. When the callback comes after all, its receipt fills the gap; the money
+ *   doesn't move again.
+ * - An amount other than the one asked for is counted as Safaricom reports it, and flagged for the officials.
  */
 final readonly class SettleStkRequest
 {
@@ -43,7 +48,11 @@ final readonly class SettleStkRequest
         return DB::transaction(function () use ($request, $outcome): MpesaStkRequest {
             $locked = MpesaStkRequest::query()->lockForUpdate()->whereKey($request->getKey())->firstOrFail();
 
-            if ($locked->status === StkStatus::Paid || $outcome->status === StkStatus::Pending) {
+            if ($locked->status === StkStatus::Paid) {
+                return $this->fillMissingReceipt($locked, $outcome);
+            }
+
+            if ($outcome->status === StkStatus::Pending) {
                 return $locked;
             }
 
@@ -71,6 +80,7 @@ final readonly class SettleStkRequest
         $paidAt = $outcome->paidAt ?? CarbonImmutable::now($timezone);
         $receivedOn = $paidAt->setTimezone($timezone)->startOfDay();
         $key = "mpesa-stk:{$request->checkout_request_id}";
+        $unmatched = false;
 
         try {
             $contribution = $this->recordContribution->handle(
@@ -95,6 +105,7 @@ final readonly class SettleStkRequest
                 source: $request,
             ));
             $posted = ['journal_entry_id' => $entry->getKey()];
+            $unmatched = true;
         }
 
         $request->forceFill([
@@ -108,6 +119,27 @@ final readonly class SettleStkRequest
             'paid_at' => $paidAt->setTimezone(config()->string('app.timezone')),
             'settled_at' => now(),
         ])->save();
+
+        if ($unmatched) {
+            ReconciliationIssue::raise(ReconciliationIssueType::UnmatchedPrompt, $request);
+        }
+
+        if (! $amount->equals($request->amount_minor)) {
+            ReconciliationIssue::raise(ReconciliationIssueType::AmountMismatch, $request);
+        }
+
+        return $request;
+    }
+
+    /**
+     * A callback after a status query already settled the prompt: keep its receipt, which the query couldn't give.
+     */
+    private function fillMissingReceipt(MpesaStkRequest $request, StkOutcome $outcome): MpesaStkRequest
+    {
+        if ($request->mpesa_receipt === null && $outcome->status === StkStatus::Paid && $outcome->receipt !== null) {
+            $request->forceFill(['mpesa_receipt' => $outcome->receipt])->save();
+            ReconciliationIssue::resolve(ReconciliationIssueType::MissingReceipt, $request, 'receipt from a late callback');
+        }
 
         return $request;
     }

@@ -324,9 +324,19 @@ twice: against the calculator, and on the installments of a loan actually disbur
     records the contribution out of 2900 (Dr 2900, Cr the schedule's account), dated the day the money arrived, and
     resolves the issue.
   - Only the masked MSISDN and the first name are kept on the receipt.
-- **Reconciliation job:** nightly at 02:00 EAT, and on demand.
-  - Re-query pending STK requests older than 10 minutes.
-  - Flag mismatches and unallocated receipts. Officials resolve them with two approvals.
+- **Reconciliation (ADR 0011):** nightly at 02:00 EAT (`payments:reconcile`), and on demand from the page ("Check
+  now" queues one job per group). Each run is kept with its counts.
+  - Re-query pending STK requests older than 10 minutes (at most 200 per group per run) and settle them from the answer.
+  - Raise issues: `unallocated_receipt` (paybill payment in 2900), `unmatched_prompt` (paid prompt in 2900),
+    `stuck_prompt` (pending after 24 hours), `missing_receipt` (settled by a query), `amount_mismatch`, and
+    `suspense_mismatch` (2900 in the ledger against the unallocated payments; one open at a time).
+  - Close by itself only what the payments themselves settled: a stuck prompt a late callback paid, a receipt a late
+    callback filled in. A callback after a query keeps its receipt; the money doesn't move again.
+  - Officials resolve the rest with two approvals: allocation for money in 2900 (either kind), and `issue_resolution`
+    for the others (paid with the statement's receipt and date, not paid, the missing receipt, or acknowledged with a
+    reason). Receipts are 10 capitals and digits, unique across prompts and paybill payments in every group.
+  - The page `groups/{g}/reconciliation` is for officials only: the last run, open issues with the next step for each
+    official, and the last 20 resolved.
 
 ## 11. Notifications and SMS
 

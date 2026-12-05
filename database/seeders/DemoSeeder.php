@@ -34,6 +34,10 @@ use App\Domain\Loans\Actions\SubmitLoan;
 use App\Domain\Loans\Enums\InterestMethod;
 use App\Domain\Loans\LoanEligibility;
 use App\Domain\Loans\Models\LoanProduct;
+use App\Domain\Payments\Actions\ReconcilePayments;
+use App\Domain\Payments\Actions\RecordC2bReceipt;
+use App\Domain\Payments\Enums\ReconciliationTrigger;
+use App\Domain\Payments\Gateway\C2bPayment;
 use App\Domain\Shared\Money;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -121,6 +125,8 @@ final class DemoSeeder extends Seeder
         private readonly DisburseLoan $disburseLoan,
         private readonly RecordLoanRepayment $recordLoanRepayment,
         private readonly ApplyLoanPenalties $applyLoanPenalties,
+        private readonly RecordC2bReceipt $recordC2bReceipt,
+        private readonly ReconcilePayments $reconcilePayments,
     ) {}
 
     public function run(): void
@@ -168,7 +174,7 @@ final class DemoSeeder extends Seeder
         $member = $this->user('Baraka Mfano', $logins['member'], $passwordHash);
         [$chair, $secretary] = $this->people(2);
 
-        $this->seedGroup(
+        $sandbox = $this->seedGroup(
             'Sandbox Chama',
             GroupType::Chama,
             'en',
@@ -180,6 +186,42 @@ final class DemoSeeder extends Seeder
             habits: [$member->id => 'irregular', $treasurer->id => 'reliable'],
             exits: false,
         );
+
+        $this->seedReconciliation($sandbox);
+    }
+
+    /**
+     * Two M-Pesa payments nobody could match, so the reconciliation page has work for the officials (SPEC §10): a till
+     * payment, which carries no account number, and a paybill payment with a name typed for the account number. Then
+     * the night's check, so the page shows when it last ran.
+     */
+    private function seedReconciliation(Group $group): void
+    {
+        $this->currentGroup->run($group, function (): void {
+            $payments = [
+                ['Buy Goods', 50_000, null, '2547 ***** 318', 'WANJIKU', 3],
+                ['Pay Bill', 100_000, 'BARAKA', '2547 ***** 204', 'BARAKA', 1],
+            ];
+
+            foreach ($payments as [$type, $minor, $account, $phone, $name, $daysAgo]) {
+                $paidAt = $this->now->subDays($daysAgo)->setTime(19, 12);
+                $this->travelTo($paidAt);
+                $this->recordC2bReceipt->handle(new C2bPayment(
+                    // Fictional receipts in M-Pesa's shape: ten capitals and digits, unique across the demo.
+                    transId: 'TL'.$this->random->getBytesFromString('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 8),
+                    transactionType: $type,
+                    amount: Money::ofMinor($minor),
+                    paidAt: $paidAt,
+                    shortcode: '600000',
+                    billRef: $account,
+                    msisdnMasked: $phone,
+                    firstName: $name,
+                ));
+            }
+
+            $this->travelTo($this->today->setTime(2, 0));
+            $this->reconcilePayments->handle(ReconciliationTrigger::Schedule);
+        });
     }
 
     /**
@@ -195,7 +237,7 @@ final class DemoSeeder extends Seeder
         array $schedules,
         array $habits = [],
         bool $exits = true,
-    ): void {
+    ): Group {
         $this->travelTo($this->start->setTime(10, 0));
         $group = $this->createGroup->handle($people[0], $name, $type, $locale);
 
@@ -218,6 +260,8 @@ final class DemoSeeder extends Seeder
                 $this->applyExits($members);
             });
         });
+
+        return $group;
     }
 
     /**

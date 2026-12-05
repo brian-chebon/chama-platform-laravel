@@ -11,6 +11,9 @@ use App\Domain\Ledger\LedgerVerifier;
 use App\Domain\Loans\Enums\LoanStatus;
 use App\Domain\Loans\Models\Loan;
 use App\Domain\Loans\Models\LoanRepayment;
+use App\Domain\Payments\Enums\ReconciliationIssueType;
+use App\Domain\Payments\Models\ReconciliationIssue;
+use App\Domain\Payments\Models\ReconciliationRun;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoSeeder;
@@ -86,5 +89,19 @@ it('seeds loans in each state a visitor should see, with the ledger still balanc
             ->and(LoanRepayment::query()->count())->toBeGreaterThan(3)
             ->and($verifier->trialBalanceMinor())->toBe(0)
             ->and($verifier->drift())->toBe([]);
+    });
+});
+
+it('leaves two M-Pesa payments for the sandbox officials to allocate, already reconciled', function (): void {
+    $this->seed(DemoSeeder::class);
+
+    resolve(CurrentGroup::class)->run(Group::query()->where('name', 'Sandbox Chama')->sole(), function (): void {
+        $run = ReconciliationRun::query()->sole();
+
+        expect(ReconciliationIssue::query()->pluck('type')->map(fn (ReconciliationIssueType $t): string => $t->value)->all())
+            ->toBe(['unallocated_receipt', 'unallocated_receipt'])
+            ->and($run->suspense_ledger_minor->minor)->toBe(150_000)
+            ->and($run->suspenseDifference()->isZero())->toBeTrue()
+            ->and(resolve(LedgerVerifier::class)->drift())->toBe([]);
     });
 });

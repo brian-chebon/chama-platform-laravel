@@ -132,7 +132,13 @@ Section references (§) point to `docs/SPEC.md`.
     contribution at once; anything else waits in 2900 with a reconciliation issue until two officials allocate it.
     The allocation screen comes with the reconciliation-issues screen below, and a first sandbox run must confirm the
     body shapes.
-- [ ] Nightly reconciliation job and a reconciliation-issues screen (§10).
+- [x] Nightly reconciliation job and a reconciliation-issues screen (§10).
+  - 2026-12-05: ADR 0011. `payments:reconcile` at 02:00 EAT and "Check now" (a queued job, unique per group) re-query
+    pending prompts, raise six kinds of issue, close those M-Pesa settled itself, and compare 2900 with the payments
+    waiting there. The officials' page `groups/reconciliation` allocates money in 2900 (paybill payments and prompts
+    paid into 2900) and closes the rest with two officials. A late callback now fills in the receipt a status query
+    couldn't give. The demo's Sandbox Chama has two paybill payments waiting. The Kiswahili strings need Brian's
+    review.
 - [ ] Fines: rules, a daily scheduler, and waivers with two approvals (§6).
   - 2026-12-03: domain layer done: fine rules, fines charged by hand or by `fines:apply` (06:00 EAT, late
     contributions), and waivers through the new two-official `approvals` table (ADR 0009). Paying a fine, absence and

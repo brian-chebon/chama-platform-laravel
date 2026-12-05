@@ -26,12 +26,15 @@ use App\Domain\Messaging\Sms\AfricasTalkingSmsSender;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\LogSmsSender;
 use App\Domain\Messaging\Sms\SmsSender;
+use App\Domain\Payments\Console\ReconcilePaymentsCommand;
 use App\Domain\Payments\Console\RegisterC2bUrlsCommand;
 use App\Domain\Payments\Gateway\DarajaGateway;
 use App\Domain\Payments\Gateway\FakeGateway;
 use App\Domain\Payments\Gateway\PaymentGateway;
 use App\Domain\Payments\Models\MpesaStkRequest;
+use App\Domain\Payments\Models\ReconciliationIssue;
 use App\Domain\Payments\Policies\MpesaStkRequestPolicy;
+use App\Domain\Payments\Policies\ReconciliationIssuePolicy;
 use App\Domain\Sync\Console\PruneSyncLogCommand;
 use App\Domain\Sync\SyncLog;
 use App\Models\PersonalAccessToken;
@@ -77,6 +80,7 @@ class DomainServiceProvider extends ServiceProvider
         Gate::policy(Contribution::class, ContributionPolicy::class);
         Gate::policy(ContributionSchedule::class, ContributionSchedulePolicy::class);
         Gate::policy(MpesaStkRequest::class, MpesaStkRequestPolicy::class);
+        Gate::policy(ReconciliationIssue::class, ReconciliationIssuePolicy::class);
         Gate::policy(LoanProduct::class, LoanProductPolicy::class);
         Gate::policy(Loan::class, LoanPolicy::class);
 
@@ -114,6 +118,7 @@ class DomainServiceProvider extends ServiceProvider
                 ApplyFinesCommand::class,
                 ApplyLoanPenaltiesCommand::class,
                 RegisterC2bUrlsCommand::class,
+                ReconcilePaymentsCommand::class,
                 VerifyLedgerCommand::class,
                 PruneSyncLogCommand::class,
                 SuperAdminCommand::class,

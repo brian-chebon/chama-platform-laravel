@@ -8,6 +8,7 @@ import { index as contributions } from '@/routes/groups/contributions';
 import { index as loans } from '@/routes/groups/loans';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
+import { index as reconciliation } from '@/routes/groups/reconciliation';
 import type { BreadcrumbItem, CurrentGroup } from '@/types';
 
 /** A page inside a group names its section; the layout builds the breadcrumbs from the current group. */
@@ -16,7 +17,8 @@ export type GroupSection =
     | 'members'
     | 'contributions'
     | 'loans'
-    | 'merry-go-round';
+    | 'merry-go-round'
+    | 'reconciliation';
 
 function groupBreadcrumbs(
     group: CurrentGroup,
@@ -39,6 +41,11 @@ function groupBreadcrumbs(
             return [
                 home,
                 { title: t('Merry-go-round'), href: merryGoRound(group.id) },
+            ];
+        case 'reconciliation':
+            return [
+                home,
+                { title: t('Reconciliation'), href: reconciliation(group.id) },
             ];
         default:
             return [home];
