@@ -3,6 +3,7 @@ import {
     Bell,
     BookOpen,
     CalendarDays,
+    ScrollText,
     ChartColumn,
     Gavel,
     HandCoins,
@@ -37,6 +38,7 @@ import { index as loans } from '@/routes/groups/loans';
 import { index as meetings } from '@/routes/groups/meetings';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
+import { index as auditLog } from '@/routes/groups/audit-log';
 import { index as reconciliation } from '@/routes/groups/reconciliation';
 import { index as reports } from '@/routes/groups/reports';
 import type { NavItem } from '@/types';
@@ -108,6 +110,11 @@ export function AppSidebar() {
                             title: t('Reconciliation'),
                             href: reconciliation(currentGroup.id),
                             icon: Scale,
+                        },
+                        {
+                            title: t('Audit log'),
+                            href: auditLog(currentGroup.id),
+                            icon: ScrollText,
                         },
                     ]
                   : []),

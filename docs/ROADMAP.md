@@ -203,6 +203,11 @@ Section references (§) point to `docs/SPEC.md`.
   - CSP and headers, the audit log, session/device management;
   - data export and anonymisation;
   - OWASP ZAP baseline scan of staging in CI.
+  - 2026-12-05: security headers on every response and a nonce-based CSP on pages (Horizon exempt: it needs
+    `unsafe-eval`); the audit log of officials' changes on the web and over the API (who, which record, outcome; never
+    the form) with a page for officials; Settings → Devices and data, to sign out a phone and download a JSON copy of
+    everything held about the person; `SECURITY.md` says what the platform does. Still to do: anonymisation on exit,
+    browser-session management, and the ZAP scan (needs staging).
 - [ ] Accessibility pass with axe in browser tests (WCAG 2.2 AA on core pages).
 - [ ] Browser tests for login + 2FA, recording a contribution, approving a loan, and the STK flow with the fake gateway.
 

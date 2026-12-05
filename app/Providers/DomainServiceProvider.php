@@ -95,6 +95,9 @@ class DomainServiceProvider extends ServiceProvider
         Gate::policy(Loan::class, LoanPolicy::class);
         Gate::policy(Meeting::class, MeetingPolicy::class);
         Gate::policy(Fine::class, FinePolicy::class);
+        // What the officials did is for the officials to see (SPEC §24).
+        Gate::define('view-audit-log', fn (User $user): bool => resolve(CurrentGroup::class)->membership()->user_id === $user->getKey()
+            && resolve(CurrentGroup::class)->membership()->isOfficial());
         // The group's statements and loan portfolio are for its officials (SPEC §19).
         Gate::define('view-reports', fn (User $user): bool => resolve(CurrentGroup::class)->membership()->user_id === $user->getKey()
             && resolve(CurrentGroup::class)->membership()->isOfficial());

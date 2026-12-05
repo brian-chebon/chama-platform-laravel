@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Settings\DataExportController;
+use App\Http\Controllers\Settings\DeviceController;
 use App\Http\Controllers\Settings\NotificationPreferenceController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\ResendEmailLinkController;
@@ -29,6 +31,11 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
     Route::get('settings/notifications', [NotificationPreferenceController::class, 'edit'])->name('notification-preferences.edit');
     Route::put('settings/notifications', [NotificationPreferenceController::class, 'update'])->name('notification-preferences.update');
+
+    // Phones signed in with the app, and a copy of everything held about the person (SPEC §24).
+    Route::get('settings/devices', [DeviceController::class, 'index'])->name('devices.index');
+    Route::delete('settings/devices/{token}', [DeviceController::class, 'destroy'])->whereNumber('token')->name('devices.destroy');
+    Route::get('settings/data-export', DataExportController::class)->middleware('throttle:5,1')->name('data-export');
 });
 
 Route::get('.well-known/passkey-endpoints', fn () => response()->json([

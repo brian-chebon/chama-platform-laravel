@@ -6,3 +6,19 @@ Please don't report security problems in public issues. Use GitHub's private vul
 Include what you found, how to reproduce it and the impact you expect. You'll get a reply within 7 days.
 
 The project is in development and only the `main` branch is supported. No deployment holds real member data yet.
+
+## What the platform does
+
+- **Headers:** every response sends `nosniff`, `X-Frame-Options: DENY`, a referrer policy, a permissions policy and,
+  over HTTPS, HSTS. Pages also send a Content Security Policy: scripts only from this origin or with the request's
+  nonce, no `eval`, no framing, no plugins (`app/Http/Middleware/SecurityHeaders.php`).
+- **Sign-in:** officials must use two-factor authentication on the web; the app signs in with a one-time code by SMS.
+  Sign-in, OTP and the M-Pesa callbacks are rate limited. The callbacks need a secret path and, once
+  `MPESA_CALLBACK_IPS` is set, one of Safaricom's addresses.
+- **Tenancy:** every group's records are scoped to that group in the models themselves; another group's ids answer 404.
+- **Money:** two officials approve loans, waivers, payouts and reconciliation; the ledger is append-only and
+  double-entry, and checked for balance.
+- **Audit log:** each change an official asks for, on the web or in the app, is recorded with who, when, which record
+  and the outcome, never what was typed (`app/Domain/Audit`).
+- **Your data:** each person can see the phones signed in to their account and sign one out, and download everything
+  held about them (Settings → Devices and data).

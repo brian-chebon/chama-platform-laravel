@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\ConfirmEmailController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\GroupController;
+use App\Http\Controllers\Web\Groups\Audit\AuditLogController;
 use App\Http\Controllers\Web\Groups\ContributionController;
 use App\Http\Controllers\Web\Groups\ContributionScheduleController;
 use App\Http\Controllers\Web\Groups\Fines\FineController;
@@ -91,6 +92,7 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::delete('merry-go-round/slots/{slot}', [MgrPayoutController::class, 'destroy'])->whereUlid('slot')->name('merry-go-round.slots.destroy');
         Route::post('merry-go-round/swaps', [MgrSwapController::class, 'store'])->name('merry-go-round.swaps.store');
         Route::put('merry-go-round/swaps/{swap}', [MgrSwapController::class, 'update'])->whereUlid('swap')->name('merry-go-round.swaps.update');
+        Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/{report}.csv', ReportExportController::class)->whereIn('report', ['trial-balance', 'income-statement', 'balance-sheet'])->name('reports.export');
         Route::get('fines', [FineController::class, 'index'])->name('fines.index');

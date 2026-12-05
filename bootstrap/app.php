@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Domain\Audit\Http\Middleware\RecordOfficialActions;
 use App\Domain\Groups\Http\Middleware\ResolveCurrentGroup;
 use App\Http\Api\ProblemDetails;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ProtectDemoLogins;
 use App\Http\Middleware\RequireTwoFactorForOfficials;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -35,13 +37,18 @@ return Application::configure(basePath: dirname(__DIR__))
             'officials.2fa' => RequireTwoFactorForOfficials::class,
         ]);
 
+        // On every response, the API's included (SPEC §24).
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->web(append: [
             SetLocale::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             ProtectDemoLogins::class,
+            RecordOfficialActions::class,
         ]);
+        $middleware->api(append: [RecordOfficialActions::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
