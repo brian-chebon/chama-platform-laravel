@@ -1,0 +1,70 @@
+{
+    "data": {
+        "from": "2026-01-01",
+        "to": "2026-04-10",
+        "income": [
+            {
+                "code": "4000",
+                "name": "Interest income",
+                "amount": {
+                    "minor": 8350,
+                    "currency": "KES",
+                    "formatted": "KES 83.50"
+                }
+            },
+            {
+                "code": "4100",
+                "name": "Fines income",
+                "amount": {
+                    "minor": 90000,
+                    "currency": "KES",
+                    "formatted": "KES 900.00"
+                }
+            },
+            {
+                "code": "4200",
+                "name": "Fees income",
+                "amount": {
+                    "minor": 5000,
+                    "currency": "KES",
+                    "formatted": "KES 50.00"
+                }
+            }
+        ],
+        "expenses": [
+            {
+                "code": "5000",
+                "name": "M-Pesa and bank charges",
+                "amount": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "5100",
+                "name": "Operating expenses",
+                "amount": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            }
+        ],
+        "total_income": {
+            "minor": 103350,
+            "currency": "KES",
+            "formatted": "KES 1,033.50"
+        },
+        "total_expenses": {
+            "minor": 0,
+            "currency": "KES",
+            "formatted": "KES 0.00"
+        },
+        "surplus": {
+            "minor": 103350,
+            "currency": "KES",
+            "formatted": "KES 1,033.50"
+        }
+    }
+}

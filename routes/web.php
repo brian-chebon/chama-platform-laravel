@@ -34,6 +34,8 @@ use App\Http\Controllers\Web\Groups\Reconciliation\IssueAllocationController;
 use App\Http\Controllers\Web\Groups\Reconciliation\IssueResolutionController;
 use App\Http\Controllers\Web\Groups\Reconciliation\ReconciliationController;
 use App\Http\Controllers\Web\Groups\Reconciliation\ReconciliationRunController;
+use App\Http\Controllers\Web\Groups\Reports\ReportController;
+use App\Http\Controllers\Web\Groups\Reports\ReportExportController;
 use App\Http\Controllers\Web\LocaleController;
 use App\Http\Controllers\Web\MemberStatementPdfController;
 use App\Http\Controllers\Web\NotificationController;
@@ -89,6 +91,8 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::delete('merry-go-round/slots/{slot}', [MgrPayoutController::class, 'destroy'])->whereUlid('slot')->name('merry-go-round.slots.destroy');
         Route::post('merry-go-round/swaps', [MgrSwapController::class, 'store'])->name('merry-go-round.swaps.store');
         Route::put('merry-go-round/swaps/{swap}', [MgrSwapController::class, 'update'])->whereUlid('swap')->name('merry-go-round.swaps.update');
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/{report}.csv', ReportExportController::class)->whereIn('report', ['trial-balance', 'income-statement', 'balance-sheet'])->name('reports.export');
         Route::get('fines', [FineController::class, 'index'])->name('fines.index');
         Route::post('fines', [FineController::class, 'store'])->name('fines.store');
         Route::post('fines/{fine}/payments', [FinePaymentController::class, 'store'])->whereUlid('fine')->name('fines.payments.store');

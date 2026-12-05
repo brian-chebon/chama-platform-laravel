@@ -46,6 +46,9 @@ tags:
   -
     name: Payments
     description: ''
+  -
+    name: Reports
+    description: ''
 components:
   securitySchemes:
     default:
@@ -8798,6 +8801,1132 @@ paths:
         name: payment
         description: 'The payment ID from Pay by M-Pesa.'
         example: 01je6q4m2z0000000000000030
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/reports/trial-balance':
+    get:
+      summary: 'Trial balance'
+      operationId: trialBalance
+      description: "Officials only. Each account's net debit or credit at the end of `as_of`; the two totals are equal."
+      parameters:
+        -
+          in: query
+          name: as_of
+          description: 'Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>.'
+          example: '2026-04-10'
+          required: false
+          schema:
+            type: string
+            description: 'Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>.'
+            example: '2026-04-10'
+        -
+          in: query
+          name: from
+          description: "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format <code>Y-m-d</code>."
+          example: '2026-01-01'
+          required: false
+          schema:
+            type: string
+            description: "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format <code>Y-m-d</code>."
+            example: '2026-01-01'
+        -
+          in: query
+          name: to
+          description: 'Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>.'
+          example: '2026-04-10'
+          required: false
+          schema:
+            type: string
+            description: 'Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>.'
+            example: '2026-04-10'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    as_of: '2026-04-10'
+                    rows:
+                      -
+                        code: '1000'
+                        name: 'M-Pesa paybill/till'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 71600
+                          currency: KES
+                          formatted: 'KES 716.00'
+                      -
+                        code: '1010'
+                        name: 'Cash with treasurer'
+                        debit:
+                          minor: 470000
+                          currency: KES
+                          formatted: 'KES 4,700.00'
+                        credit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '1100'
+                        name: 'Loans receivable'
+                        debit:
+                          minor: 334950
+                          currency: KES
+                          formatted: 'KES 3,349.50'
+                        credit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '1200'
+                        name: 'Fines receivable'
+                        debit:
+                          minor: 70000
+                          currency: KES
+                          formatted: 'KES 700.00'
+                        credit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '2000'
+                        name: 'Member savings'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 700000
+                          currency: KES
+                          formatted: 'KES 7,000.00'
+                      -
+                        code: '2100'
+                        name: 'Merry-go-round pot'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '2200'
+                        name: 'Welfare fund'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '2900'
+                        name: 'Unallocated receipts (suspense)'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '3000'
+                        name: 'Retained earnings'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '4000'
+                        name: 'Interest income'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 8350
+                          currency: KES
+                          formatted: 'KES 83.50'
+                      -
+                        code: '4100'
+                        name: 'Fines income'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 90000
+                          currency: KES
+                          formatted: 'KES 900.00'
+                      -
+                        code: '4200'
+                        name: 'Fees income'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 5000
+                          currency: KES
+                          formatted: 'KES 50.00'
+                      -
+                        code: '5000'
+                        name: 'M-Pesa and bank charges'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '5100'
+                        name: 'Operating expenses'
+                        debit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        credit:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                    debit:
+                      minor: 874950
+                      currency: KES
+                      formatted: 'KES 8,749.50'
+                    credit:
+                      minor: 874950
+                      currency: KES
+                      formatted: 'KES 8,749.50'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      as_of:
+                        type: string
+                        example: '2026-04-10'
+                      rows:
+                        type: array
+                        example:
+                          -
+                            code: '1000'
+                            name: 'M-Pesa paybill/till'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 71600
+                              currency: KES
+                              formatted: 'KES 716.00'
+                          -
+                            code: '1010'
+                            name: 'Cash with treasurer'
+                            debit:
+                              minor: 470000
+                              currency: KES
+                              formatted: 'KES 4,700.00'
+                            credit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '1100'
+                            name: 'Loans receivable'
+                            debit:
+                              minor: 334950
+                              currency: KES
+                              formatted: 'KES 3,349.50'
+                            credit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '1200'
+                            name: 'Fines receivable'
+                            debit:
+                              minor: 70000
+                              currency: KES
+                              formatted: 'KES 700.00'
+                            credit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '2000'
+                            name: 'Member savings'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 700000
+                              currency: KES
+                              formatted: 'KES 7,000.00'
+                          -
+                            code: '2100'
+                            name: 'Merry-go-round pot'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '2200'
+                            name: 'Welfare fund'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '2900'
+                            name: 'Unallocated receipts (suspense)'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '3000'
+                            name: 'Retained earnings'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '4000'
+                            name: 'Interest income'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 8350
+                              currency: KES
+                              formatted: 'KES 83.50'
+                          -
+                            code: '4100'
+                            name: 'Fines income'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 90000
+                              currency: KES
+                              formatted: 'KES 900.00'
+                          -
+                            code: '4200'
+                            name: 'Fees income'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 5000
+                              currency: KES
+                              formatted: 'KES 50.00'
+                          -
+                            code: '5000'
+                            name: 'M-Pesa and bank charges'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '5100'
+                            name: 'Operating expenses'
+                            debit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                            credit:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                              example: '1000'
+                            name:
+                              type: string
+                              example: 'M-Pesa paybill/till'
+                            debit:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 0
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 0.00'
+                            credit:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 71600
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 716.00'
+                      debit:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 874950
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 8,749.50'
+                      credit:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 874950
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 8,749.50'
+      tags:
+        - Reports
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/reports/income-statement':
+    get:
+      summary: 'Income statement'
+      operationId: incomeStatement
+      description: 'Officials only. Income less expenses from `from` to `to` (cash basis).'
+      parameters:
+        -
+          in: query
+          name: as_of
+          description: 'Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>.'
+          example: '2026-04-10'
+          required: false
+          schema:
+            type: string
+            description: 'Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>.'
+            example: '2026-04-10'
+        -
+          in: query
+          name: from
+          description: "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format <code>Y-m-d</code>."
+          example: '2026-01-01'
+          required: false
+          schema:
+            type: string
+            description: "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format <code>Y-m-d</code>."
+            example: '2026-01-01'
+        -
+          in: query
+          name: to
+          description: 'Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>.'
+          example: '2026-04-10'
+          required: false
+          schema:
+            type: string
+            description: 'Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>.'
+            example: '2026-04-10'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    from: '2026-01-01'
+                    to: '2026-04-10'
+                    income:
+                      -
+                        code: '4000'
+                        name: 'Interest income'
+                        amount:
+                          minor: 8350
+                          currency: KES
+                          formatted: 'KES 83.50'
+                      -
+                        code: '4100'
+                        name: 'Fines income'
+                        amount:
+                          minor: 90000
+                          currency: KES
+                          formatted: 'KES 900.00'
+                      -
+                        code: '4200'
+                        name: 'Fees income'
+                        amount:
+                          minor: 5000
+                          currency: KES
+                          formatted: 'KES 50.00'
+                    expenses:
+                      -
+                        code: '5000'
+                        name: 'M-Pesa and bank charges'
+                        amount:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '5100'
+                        name: 'Operating expenses'
+                        amount:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                    total_income:
+                      minor: 103350
+                      currency: KES
+                      formatted: 'KES 1,033.50'
+                    total_expenses:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    surplus:
+                      minor: 103350
+                      currency: KES
+                      formatted: 'KES 1,033.50'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      from:
+                        type: string
+                        example: '2026-01-01'
+                      to:
+                        type: string
+                        example: '2026-04-10'
+                      income:
+                        type: array
+                        example:
+                          -
+                            code: '4000'
+                            name: 'Interest income'
+                            amount:
+                              minor: 8350
+                              currency: KES
+                              formatted: 'KES 83.50'
+                          -
+                            code: '4100'
+                            name: 'Fines income'
+                            amount:
+                              minor: 90000
+                              currency: KES
+                              formatted: 'KES 900.00'
+                          -
+                            code: '4200'
+                            name: 'Fees income'
+                            amount:
+                              minor: 5000
+                              currency: KES
+                              formatted: 'KES 50.00'
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                              example: '4000'
+                            name:
+                              type: string
+                              example: 'Interest income'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 8350
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 83.50'
+                      expenses:
+                        type: array
+                        example:
+                          -
+                            code: '5000'
+                            name: 'M-Pesa and bank charges'
+                            amount:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '5100'
+                            name: 'Operating expenses'
+                            amount:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                              example: '5000'
+                            name:
+                              type: string
+                              example: 'M-Pesa and bank charges'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 0
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 0.00'
+                      total_income:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 103350
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 1,033.50'
+                      total_expenses:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      surplus:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 103350
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 1,033.50'
+      tags:
+        - Reports
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/reports/balance-sheet':
+    get:
+      summary: 'Balance sheet'
+      operationId: balanceSheet
+      description: 'Officials only. Assets against liabilities, equity and the surplus to date, at the end of `as_of`; the two sides are equal.'
+      parameters:
+        -
+          in: query
+          name: as_of
+          description: 'Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>.'
+          example: '2026-04-10'
+          required: false
+          schema:
+            type: string
+            description: 'Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>.'
+            example: '2026-04-10'
+        -
+          in: query
+          name: from
+          description: "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format <code>Y-m-d</code>."
+          example: '2026-01-01'
+          required: false
+          schema:
+            type: string
+            description: "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format <code>Y-m-d</code>."
+            example: '2026-01-01'
+        -
+          in: query
+          name: to
+          description: 'Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>.'
+          example: '2026-04-10'
+          required: false
+          schema:
+            type: string
+            description: 'Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>.'
+            example: '2026-04-10'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    as_of: '2026-04-10'
+                    assets:
+                      -
+                        code: '1000'
+                        name: 'M-Pesa paybill/till'
+                        amount:
+                          minor: -71600
+                          currency: KES
+                          formatted: '-KES 716.00'
+                      -
+                        code: '1010'
+                        name: 'Cash with treasurer'
+                        amount:
+                          minor: 470000
+                          currency: KES
+                          formatted: 'KES 4,700.00'
+                      -
+                        code: '1100'
+                        name: 'Loans receivable'
+                        amount:
+                          minor: 334950
+                          currency: KES
+                          formatted: 'KES 3,349.50'
+                      -
+                        code: '1200'
+                        name: 'Fines receivable'
+                        amount:
+                          minor: 70000
+                          currency: KES
+                          formatted: 'KES 700.00'
+                    liabilities:
+                      -
+                        code: '2000'
+                        name: 'Member savings'
+                        amount:
+                          minor: 700000
+                          currency: KES
+                          formatted: 'KES 7,000.00'
+                      -
+                        code: '2100'
+                        name: 'Merry-go-round pot'
+                        amount:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '2200'
+                        name: 'Welfare fund'
+                        amount:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                      -
+                        code: '2900'
+                        name: 'Unallocated receipts (suspense)'
+                        amount:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                    equity:
+                      -
+                        code: '3000'
+                        name: 'Retained earnings'
+                        amount:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                    total_assets:
+                      minor: 803350
+                      currency: KES
+                      formatted: 'KES 8,033.50'
+                    total_liabilities:
+                      minor: 700000
+                      currency: KES
+                      formatted: 'KES 7,000.00'
+                    total_equity:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    surplus_to_date:
+                      minor: 103350
+                      currency: KES
+                      formatted: 'KES 1,033.50'
+                    total_funding:
+                      minor: 803350
+                      currency: KES
+                      formatted: 'KES 8,033.50'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      as_of:
+                        type: string
+                        example: '2026-04-10'
+                      assets:
+                        type: array
+                        example:
+                          -
+                            code: '1000'
+                            name: 'M-Pesa paybill/till'
+                            amount:
+                              minor: -71600
+                              currency: KES
+                              formatted: '-KES 716.00'
+                          -
+                            code: '1010'
+                            name: 'Cash with treasurer'
+                            amount:
+                              minor: 470000
+                              currency: KES
+                              formatted: 'KES 4,700.00'
+                          -
+                            code: '1100'
+                            name: 'Loans receivable'
+                            amount:
+                              minor: 334950
+                              currency: KES
+                              formatted: 'KES 3,349.50'
+                          -
+                            code: '1200'
+                            name: 'Fines receivable'
+                            amount:
+                              minor: 70000
+                              currency: KES
+                              formatted: 'KES 700.00'
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                              example: '1000'
+                            name:
+                              type: string
+                              example: 'M-Pesa paybill/till'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: -71600
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: '-KES 716.00'
+                      liabilities:
+                        type: array
+                        example:
+                          -
+                            code: '2000'
+                            name: 'Member savings'
+                            amount:
+                              minor: 700000
+                              currency: KES
+                              formatted: 'KES 7,000.00'
+                          -
+                            code: '2100'
+                            name: 'Merry-go-round pot'
+                            amount:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '2200'
+                            name: 'Welfare fund'
+                            amount:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                          -
+                            code: '2900'
+                            name: 'Unallocated receipts (suspense)'
+                            amount:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                              example: '2000'
+                            name:
+                              type: string
+                              example: 'Member savings'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 700000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 7,000.00'
+                      equity:
+                        type: array
+                        example:
+                          -
+                            code: '3000'
+                            name: 'Retained earnings'
+                            amount:
+                              minor: 0
+                              currency: KES
+                              formatted: 'KES 0.00'
+                        items:
+                          type: object
+                          properties:
+                            code:
+                              type: string
+                              example: '3000'
+                            name:
+                              type: string
+                              example: 'Retained earnings'
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 0
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 0.00'
+                      total_assets:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 803350
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 8,033.50'
+                      total_liabilities:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 700000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 7,000.00'
+                      total_equity:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      surplus_to_date:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 103350
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 1,033.50'
+                      total_funding:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 803350
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 8,033.50'
+      tags:
+        - Reports
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/reports/loan-portfolio':
+    get:
+      summary: 'Loan portfolio'
+      operationId: loanPortfolio
+      description: 'Officials only. Principal lent out on active and defaulted loans, and PAR30 (`par30_bp`, in basis points): the share of it on loans with an installment more than 30 days overdue at the end of `as_of`.'
+      parameters:
+        -
+          in: query
+          name: as_of
+          description: 'Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>.'
+          example: '2026-04-10'
+          required: false
+          schema:
+            type: string
+            description: 'Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>.'
+            example: '2026-04-10'
+        -
+          in: query
+          name: from
+          description: "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format <code>Y-m-d</code>."
+          example: '2026-01-01'
+          required: false
+          schema:
+            type: string
+            description: "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format <code>Y-m-d</code>."
+            example: '2026-01-01'
+        -
+          in: query
+          name: to
+          description: 'Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>.'
+          example: '2026-04-10'
+          required: false
+          schema:
+            type: string
+            description: 'Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>.'
+            example: '2026-04-10'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    as_of: '2026-04-10'
+                    loans: 1
+                    outstanding:
+                      minor: 334950
+                      currency: KES
+                      formatted: 'KES 3,349.50'
+                    at_risk:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    par30_bp: 0
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      as_of:
+                        type: string
+                        example: '2026-04-10'
+                      loans:
+                        type: integer
+                        example: 1
+                      outstanding:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 334950
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 3,349.50'
+                      at_risk:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      par30_bp:
+                        type: integer
+                        example: 0
+      tags:
+        - Reports
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
         required: true
         schema:
           type: string

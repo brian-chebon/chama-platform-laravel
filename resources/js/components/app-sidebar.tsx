@@ -3,6 +3,7 @@ import {
     Bell,
     BookOpen,
     CalendarDays,
+    ChartColumn,
     Gavel,
     HandCoins,
     House,
@@ -37,6 +38,7 @@ import { index as meetings } from '@/routes/groups/meetings';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
 import { index as reconciliation } from '@/routes/groups/reconciliation';
+import { index as reports } from '@/routes/groups/reports';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
@@ -97,6 +99,11 @@ export function AppSidebar() {
               // Reconciliation is the officials' work (SPEC §10).
               ...(currentGroup.is_official
                   ? [
+                        {
+                            title: t('Reports'),
+                            href: reports(currentGroup.id),
+                            icon: ChartColumn,
+                        },
                         {
                             title: t('Reconciliation'),
                             href: reconciliation(currentGroup.id),

@@ -95,6 +95,9 @@ class DomainServiceProvider extends ServiceProvider
         Gate::policy(Loan::class, LoanPolicy::class);
         Gate::policy(Meeting::class, MeetingPolicy::class);
         Gate::policy(Fine::class, FinePolicy::class);
+        // The group's statements and loan portfolio are for its officials (SPEC §19).
+        Gate::define('view-reports', fn (User $user): bool => resolve(CurrentGroup::class)->membership()->user_id === $user->getKey()
+            && resolve(CurrentGroup::class)->membership()->isOfficial());
 
         // A member's name and phone live on the user, so a change there is a change to every one of their memberships.
         User::updated(function (User $user): void {

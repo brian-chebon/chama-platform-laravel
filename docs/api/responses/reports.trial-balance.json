@@ -1,0 +1,213 @@
+{
+    "data": {
+        "as_of": "2026-04-10",
+        "rows": [
+            {
+                "code": "1000",
+                "name": "M-Pesa paybill/till",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 71600,
+                    "currency": "KES",
+                    "formatted": "KES 716.00"
+                }
+            },
+            {
+                "code": "1010",
+                "name": "Cash with treasurer",
+                "debit": {
+                    "minor": 470000,
+                    "currency": "KES",
+                    "formatted": "KES 4,700.00"
+                },
+                "credit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "1100",
+                "name": "Loans receivable",
+                "debit": {
+                    "minor": 334950,
+                    "currency": "KES",
+                    "formatted": "KES 3,349.50"
+                },
+                "credit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "1200",
+                "name": "Fines receivable",
+                "debit": {
+                    "minor": 70000,
+                    "currency": "KES",
+                    "formatted": "KES 700.00"
+                },
+                "credit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "2000",
+                "name": "Member savings",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 700000,
+                    "currency": "KES",
+                    "formatted": "KES 7,000.00"
+                }
+            },
+            {
+                "code": "2100",
+                "name": "Merry-go-round pot",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "2200",
+                "name": "Welfare fund",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "2900",
+                "name": "Unallocated receipts (suspense)",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "3000",
+                "name": "Retained earnings",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "4000",
+                "name": "Interest income",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 8350,
+                    "currency": "KES",
+                    "formatted": "KES 83.50"
+                }
+            },
+            {
+                "code": "4100",
+                "name": "Fines income",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 90000,
+                    "currency": "KES",
+                    "formatted": "KES 900.00"
+                }
+            },
+            {
+                "code": "4200",
+                "name": "Fees income",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 5000,
+                    "currency": "KES",
+                    "formatted": "KES 50.00"
+                }
+            },
+            {
+                "code": "5000",
+                "name": "M-Pesa and bank charges",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "5100",
+                "name": "Operating expenses",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            }
+        ],
+        "debit": {
+            "minor": 874950,
+            "currency": "KES",
+            "formatted": "KES 8,749.50"
+        },
+        "credit": {
+            "minor": 874950,
+            "currency": "KES",
+            "formatted": "KES 8,749.50"
+        }
+    }
+}

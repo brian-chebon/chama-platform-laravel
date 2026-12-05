@@ -2461,6 +2461,248 @@
                     ]
                 }
             ]
+        },
+        {
+            "name": "Reports",
+            "description": "",
+            "item": [
+                {
+                    "name": "Trial balance",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/reports\/trial-balance",
+                            "query": [
+                                {
+                                    "key": "as_of",
+                                    "value": "2026-04-10",
+                                    "description": "Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format Y-m-d.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "from",
+                                    "value": "2026-01-01",
+                                    "description": "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format Y-m-d.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "to",
+                                    "value": "2026-04-10",
+                                    "description": "Income statement: the last day. Default today. Must be a valid date in the format Y-m-d. Must be a date after or equal to from.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/reports\/trial-balance?as_of=2026-04-10&from=2026-01-01&to=2026-04-10",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Officials only. Each account's net debit or credit at the end of `as_of`; the two totals are equal."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"as_of\": \"2026-04-10\",\n        \"rows\": [\n            {\n                \"code\": \"1000\",\n                \"name\": \"M-Pesa paybill\/till\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 71600,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 716.00\"\n                }\n            },\n            {\n                \"code\": \"1010\",\n                \"name\": \"Cash with treasurer\",\n                \"debit\": {\n                    \"minor\": 470000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 4,700.00\"\n                },\n                \"credit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"1100\",\n                \"name\": \"Loans receivable\",\n                \"debit\": {\n                    \"minor\": 334950,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 3,349.50\"\n                },\n                \"credit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"1200\",\n                \"name\": \"Fines receivable\",\n                \"debit\": {\n                    \"minor\": 70000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 700.00\"\n                },\n                \"credit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"2000\",\n                \"name\": \"Member savings\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 700000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 7,000.00\"\n                }\n            },\n            {\n                \"code\": \"2100\",\n                \"name\": \"Merry-go-round pot\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"2200\",\n                \"name\": \"Welfare fund\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"2900\",\n                \"name\": \"Unallocated receipts (suspense)\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"3000\",\n                \"name\": \"Retained earnings\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"4000\",\n                \"name\": \"Interest income\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 8350,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 83.50\"\n                }\n            },\n            {\n                \"code\": \"4100\",\n                \"name\": \"Fines income\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 90000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 900.00\"\n                }\n            },\n            {\n                \"code\": \"4200\",\n                \"name\": \"Fees income\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 5000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 50.00\"\n                }\n            },\n            {\n                \"code\": \"5000\",\n                \"name\": \"M-Pesa and bank charges\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"5100\",\n                \"name\": \"Operating expenses\",\n                \"debit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                },\n                \"credit\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            }\n        ],\n        \"debit\": {\n            \"minor\": 874950,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 8,749.50\"\n        },\n        \"credit\": {\n            \"minor\": 874950,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 8,749.50\"\n        }\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Income statement",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/reports\/income-statement",
+                            "query": [
+                                {
+                                    "key": "as_of",
+                                    "value": "2026-04-10",
+                                    "description": "Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format Y-m-d.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "from",
+                                    "value": "2026-01-01",
+                                    "description": "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format Y-m-d.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "to",
+                                    "value": "2026-04-10",
+                                    "description": "Income statement: the last day. Default today. Must be a valid date in the format Y-m-d. Must be a date after or equal to from.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/reports\/income-statement?as_of=2026-04-10&from=2026-01-01&to=2026-04-10",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Officials only. Income less expenses from `from` to `to` (cash basis)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"from\": \"2026-01-01\",\n        \"to\": \"2026-04-10\",\n        \"income\": [\n            {\n                \"code\": \"4000\",\n                \"name\": \"Interest income\",\n                \"amount\": {\n                    \"minor\": 8350,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 83.50\"\n                }\n            },\n            {\n                \"code\": \"4100\",\n                \"name\": \"Fines income\",\n                \"amount\": {\n                    \"minor\": 90000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 900.00\"\n                }\n            },\n            {\n                \"code\": \"4200\",\n                \"name\": \"Fees income\",\n                \"amount\": {\n                    \"minor\": 5000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 50.00\"\n                }\n            }\n        ],\n        \"expenses\": [\n            {\n                \"code\": \"5000\",\n                \"name\": \"M-Pesa and bank charges\",\n                \"amount\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"5100\",\n                \"name\": \"Operating expenses\",\n                \"amount\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            }\n        ],\n        \"total_income\": {\n            \"minor\": 103350,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 1,033.50\"\n        },\n        \"total_expenses\": {\n            \"minor\": 0,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 0.00\"\n        },\n        \"surplus\": {\n            \"minor\": 103350,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 1,033.50\"\n        }\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Balance sheet",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/reports\/balance-sheet",
+                            "query": [
+                                {
+                                    "key": "as_of",
+                                    "value": "2026-04-10",
+                                    "description": "Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format Y-m-d.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "from",
+                                    "value": "2026-01-01",
+                                    "description": "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format Y-m-d.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "to",
+                                    "value": "2026-04-10",
+                                    "description": "Income statement: the last day. Default today. Must be a valid date in the format Y-m-d. Must be a date after or equal to from.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/reports\/balance-sheet?as_of=2026-04-10&from=2026-01-01&to=2026-04-10",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Officials only. Assets against liabilities, equity and the surplus to date, at the end of `as_of`; the two sides are equal."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"as_of\": \"2026-04-10\",\n        \"assets\": [\n            {\n                \"code\": \"1000\",\n                \"name\": \"M-Pesa paybill\/till\",\n                \"amount\": {\n                    \"minor\": -71600,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"-KES 716.00\"\n                }\n            },\n            {\n                \"code\": \"1010\",\n                \"name\": \"Cash with treasurer\",\n                \"amount\": {\n                    \"minor\": 470000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 4,700.00\"\n                }\n            },\n            {\n                \"code\": \"1100\",\n                \"name\": \"Loans receivable\",\n                \"amount\": {\n                    \"minor\": 334950,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 3,349.50\"\n                }\n            },\n            {\n                \"code\": \"1200\",\n                \"name\": \"Fines receivable\",\n                \"amount\": {\n                    \"minor\": 70000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 700.00\"\n                }\n            }\n        ],\n        \"liabilities\": [\n            {\n                \"code\": \"2000\",\n                \"name\": \"Member savings\",\n                \"amount\": {\n                    \"minor\": 700000,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 7,000.00\"\n                }\n            },\n            {\n                \"code\": \"2100\",\n                \"name\": \"Merry-go-round pot\",\n                \"amount\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"2200\",\n                \"name\": \"Welfare fund\",\n                \"amount\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            },\n            {\n                \"code\": \"2900\",\n                \"name\": \"Unallocated receipts (suspense)\",\n                \"amount\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            }\n        ],\n        \"equity\": [\n            {\n                \"code\": \"3000\",\n                \"name\": \"Retained earnings\",\n                \"amount\": {\n                    \"minor\": 0,\n                    \"currency\": \"KES\",\n                    \"formatted\": \"KES 0.00\"\n                }\n            }\n        ],\n        \"total_assets\": {\n            \"minor\": 803350,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 8,033.50\"\n        },\n        \"total_liabilities\": {\n            \"minor\": 700000,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 7,000.00\"\n        },\n        \"total_equity\": {\n            \"minor\": 0,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 0.00\"\n        },\n        \"surplus_to_date\": {\n            \"minor\": 103350,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 1,033.50\"\n        },\n        \"total_funding\": {\n            \"minor\": 803350,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 8,033.50\"\n        }\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Loan portfolio",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/reports\/loan-portfolio",
+                            "query": [
+                                {
+                                    "key": "as_of",
+                                    "value": "2026-04-10",
+                                    "description": "Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format Y-m-d.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "from",
+                                    "value": "2026-01-01",
+                                    "description": "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format Y-m-d.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "to",
+                                    "value": "2026-04-10",
+                                    "description": "Income statement: the last day. Default today. Must be a valid date in the format Y-m-d. Must be a date after or equal to from.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/reports\/loan-portfolio?as_of=2026-04-10&from=2026-01-01&to=2026-04-10",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Officials only. Principal lent out on active and defaulted loans, and PAR30 (`par30_bp`, in basis points): the share of it on loans with an installment more than 30 days overdue at the end of `as_of`."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"as_of\": \"2026-04-10\",\n        \"loans\": 1,\n        \"outstanding\": {\n            \"minor\": 334950,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 3,349.50\"\n        },\n        \"at_risk\": {\n            \"minor\": 0,\n            \"currency\": \"KES\",\n            \"formatted\": \"KES 0.00\"\n        },\n        \"par30_bp\": 0\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
         }
     ],
     "auth": {

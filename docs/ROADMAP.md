@@ -192,6 +192,9 @@ Section references (§) point to `docs/SPEC.md`.
     amount, and officials see the requests waiting for them as second official, by kind, linked to where each is
     decided. The app's home uses both.
 - [ ] Reports: trial balance, income statement, balance sheet. Queued Excel/PDF exports (§19).
+  - 2026-12-05: the statements and the loan portfolio with PAR30, read from the journal for any date or period (so
+    reversals net out), for officials: API v1 `reports/*`, the Reports page, and CSV downloads a spreadsheet can add
+    up. Tests check that the trial balance and the balance sheet balance. Still to do: queued Excel/PDF exports.
 - [ ] Imports from Excel/CSV, plus the legacy importer with `--dry-run` (§19).
 - [ ] Filament super-admin (§17).
 - [ ] Pennant flags per group. Cashier (Stripe test mode): plans, Checkout, Customer Portal, webhooks → entitlements

@@ -1,0 +1,17 @@
+{
+    "data": {
+        "as_of": "2026-04-10",
+        "loans": 1,
+        "outstanding": {
+            "minor": 334950,
+            "currency": "KES",
+            "formatted": "KES 3,349.50"
+        },
+        "at_risk": {
+            "minor": 0,
+            "currency": "KES",
+            "formatted": "KES 0.00"
+        },
+        "par30_bp": 0
+    }
+}

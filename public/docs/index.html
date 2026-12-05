@@ -310,6 +310,25 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-reports" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="reports">
+                    <a href="#reports">Reports</a>
+                </li>
+                                    <ul id="tocify-subheader-reports" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="reports-GETapi-v1-groups--group--reports-trial-balance">
+                                <a href="#reports-GETapi-v1-groups--group--reports-trial-balance">Trial balance</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="reports-GETapi-v1-groups--group--reports-income-statement">
+                                <a href="#reports-GETapi-v1-groups--group--reports-income-statement">Income statement</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="reports-GETapi-v1-groups--group--reports-balance-sheet">
+                                <a href="#reports-GETapi-v1-groups--group--reports-balance-sheet">Balance sheet</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="reports-GETapi-v1-groups--group--reports-loan-portfolio">
+                                <a href="#reports-GETapi-v1-groups--group--reports-loan-portfolio">Loan portfolio</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
             </div>
 
     <ul class="toc-footer" id="toc-footer">
@@ -11005,6 +11024,1119 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>The payment ID from Pay by M-Pesa. Example: <code>01je6q4m2z0000000000000030</code></p>
             </div>
                     </form>
+
+                <h1 id="reports">Reports</h1>
+
+    
+
+                                <h2 id="reports-GETapi-v1-groups--group--reports-trial-balance">Trial balance</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only. Each account's net debit or credit at the end of <code>as_of</code>; the two totals are equal.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--reports-trial-balance">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/reports/trial-balance?as_of=2026-04-10&amp;from=2026-01-01&amp;to=2026-04-10" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/reports/trial-balance"
+);
+
+const params = {
+    "as_of": "2026-04-10",
+    "from": "2026-01-01",
+    "to": "2026-04-10",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--reports-trial-balance">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;as_of&quot;: &quot;2026-04-10&quot;,
+        &quot;rows&quot;: [
+            {
+                &quot;code&quot;: &quot;1000&quot;,
+                &quot;name&quot;: &quot;M-Pesa paybill/till&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 71600,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 716.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;1010&quot;,
+                &quot;name&quot;: &quot;Cash with treasurer&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 470000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 4,700.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;1100&quot;,
+                &quot;name&quot;: &quot;Loans receivable&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 334950,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 3,349.50&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;1200&quot;,
+                &quot;name&quot;: &quot;Fines receivable&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 70000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 700.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;2000&quot;,
+                &quot;name&quot;: &quot;Member savings&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 700000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 7,000.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;2100&quot;,
+                &quot;name&quot;: &quot;Merry-go-round pot&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;2200&quot;,
+                &quot;name&quot;: &quot;Welfare fund&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;2900&quot;,
+                &quot;name&quot;: &quot;Unallocated receipts (suspense)&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;3000&quot;,
+                &quot;name&quot;: &quot;Retained earnings&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;4000&quot;,
+                &quot;name&quot;: &quot;Interest income&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 8350,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 83.50&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;4100&quot;,
+                &quot;name&quot;: &quot;Fines income&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 90000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 900.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;4200&quot;,
+                &quot;name&quot;: &quot;Fees income&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 5000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 50.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;5000&quot;,
+                &quot;name&quot;: &quot;M-Pesa and bank charges&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;5100&quot;,
+                &quot;name&quot;: &quot;Operating expenses&quot;,
+                &quot;debit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                },
+                &quot;credit&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            }
+        ],
+        &quot;debit&quot;: {
+            &quot;minor&quot;: 874950,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 8,749.50&quot;
+        },
+        &quot;credit&quot;: {
+            &quot;minor&quot;: 874950,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 8,749.50&quot;
+        }
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--reports-trial-balance" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--reports-trial-balance"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--reports-trial-balance"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--reports-trial-balance" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--reports-trial-balance">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--reports-trial-balance" data-method="GET"
+      data-path="api/v1/groups/{group}/reports/trial-balance"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--reports-trial-balance', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/reports/trial-balance</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--reports-trial-balance"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--reports-trial-balance"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--reports-trial-balance"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--reports-trial-balance"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>as_of</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="as_of"                data-endpoint="GETapi-v1-groups--group--reports-trial-balance"
+               value="2026-04-10"
+               data-component="query">
+    <br>
+<p>Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-04-10</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>from</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="from"                data-endpoint="GETapi-v1-groups--group--reports-trial-balance"
+               value="2026-01-01"
+               data-component="query">
+    <br>
+<p>Income statement: the first day. Default 1 January of <code>to</code>'s year. Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-01-01</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>to</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="to"                data-endpoint="GETapi-v1-groups--group--reports-trial-balance"
+               value="2026-04-10"
+               data-component="query">
+    <br>
+<p>Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>. Example: <code>2026-04-10</code></p>
+            </div>
+                </form>
+
+                    <h2 id="reports-GETapi-v1-groups--group--reports-income-statement">Income statement</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only. Income less expenses from <code>from</code> to <code>to</code> (cash basis).</p>
+
+<span id="example-requests-GETapi-v1-groups--group--reports-income-statement">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/reports/income-statement?as_of=2026-04-10&amp;from=2026-01-01&amp;to=2026-04-10" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/reports/income-statement"
+);
+
+const params = {
+    "as_of": "2026-04-10",
+    "from": "2026-01-01",
+    "to": "2026-04-10",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--reports-income-statement">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;from&quot;: &quot;2026-01-01&quot;,
+        &quot;to&quot;: &quot;2026-04-10&quot;,
+        &quot;income&quot;: [
+            {
+                &quot;code&quot;: &quot;4000&quot;,
+                &quot;name&quot;: &quot;Interest income&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 8350,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 83.50&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;4100&quot;,
+                &quot;name&quot;: &quot;Fines income&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 90000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 900.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;4200&quot;,
+                &quot;name&quot;: &quot;Fees income&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 5000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 50.00&quot;
+                }
+            }
+        ],
+        &quot;expenses&quot;: [
+            {
+                &quot;code&quot;: &quot;5000&quot;,
+                &quot;name&quot;: &quot;M-Pesa and bank charges&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;5100&quot;,
+                &quot;name&quot;: &quot;Operating expenses&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            }
+        ],
+        &quot;total_income&quot;: {
+            &quot;minor&quot;: 103350,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 1,033.50&quot;
+        },
+        &quot;total_expenses&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;surplus&quot;: {
+            &quot;minor&quot;: 103350,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 1,033.50&quot;
+        }
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--reports-income-statement" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--reports-income-statement"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--reports-income-statement"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--reports-income-statement" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--reports-income-statement">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--reports-income-statement" data-method="GET"
+      data-path="api/v1/groups/{group}/reports/income-statement"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--reports-income-statement', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/reports/income-statement</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--reports-income-statement"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--reports-income-statement"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--reports-income-statement"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--reports-income-statement"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>as_of</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="as_of"                data-endpoint="GETapi-v1-groups--group--reports-income-statement"
+               value="2026-04-10"
+               data-component="query">
+    <br>
+<p>Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-04-10</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>from</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="from"                data-endpoint="GETapi-v1-groups--group--reports-income-statement"
+               value="2026-01-01"
+               data-component="query">
+    <br>
+<p>Income statement: the first day. Default 1 January of <code>to</code>'s year. Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-01-01</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>to</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="to"                data-endpoint="GETapi-v1-groups--group--reports-income-statement"
+               value="2026-04-10"
+               data-component="query">
+    <br>
+<p>Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>. Example: <code>2026-04-10</code></p>
+            </div>
+                </form>
+
+                    <h2 id="reports-GETapi-v1-groups--group--reports-balance-sheet">Balance sheet</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only. Assets against liabilities, equity and the surplus to date, at the end of <code>as_of</code>; the two sides are equal.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--reports-balance-sheet">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/reports/balance-sheet?as_of=2026-04-10&amp;from=2026-01-01&amp;to=2026-04-10" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/reports/balance-sheet"
+);
+
+const params = {
+    "as_of": "2026-04-10",
+    "from": "2026-01-01",
+    "to": "2026-04-10",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--reports-balance-sheet">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;as_of&quot;: &quot;2026-04-10&quot;,
+        &quot;assets&quot;: [
+            {
+                &quot;code&quot;: &quot;1000&quot;,
+                &quot;name&quot;: &quot;M-Pesa paybill/till&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: -71600,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;-KES 716.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;1010&quot;,
+                &quot;name&quot;: &quot;Cash with treasurer&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 470000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 4,700.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;1100&quot;,
+                &quot;name&quot;: &quot;Loans receivable&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 334950,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 3,349.50&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;1200&quot;,
+                &quot;name&quot;: &quot;Fines receivable&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 70000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 700.00&quot;
+                }
+            }
+        ],
+        &quot;liabilities&quot;: [
+            {
+                &quot;code&quot;: &quot;2000&quot;,
+                &quot;name&quot;: &quot;Member savings&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 700000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 7,000.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;2100&quot;,
+                &quot;name&quot;: &quot;Merry-go-round pot&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;2200&quot;,
+                &quot;name&quot;: &quot;Welfare fund&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;2900&quot;,
+                &quot;name&quot;: &quot;Unallocated receipts (suspense)&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            }
+        ],
+        &quot;equity&quot;: [
+            {
+                &quot;code&quot;: &quot;3000&quot;,
+                &quot;name&quot;: &quot;Retained earnings&quot;,
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 0,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 0.00&quot;
+                }
+            }
+        ],
+        &quot;total_assets&quot;: {
+            &quot;minor&quot;: 803350,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 8,033.50&quot;
+        },
+        &quot;total_liabilities&quot;: {
+            &quot;minor&quot;: 700000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 7,000.00&quot;
+        },
+        &quot;total_equity&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;surplus_to_date&quot;: {
+            &quot;minor&quot;: 103350,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 1,033.50&quot;
+        },
+        &quot;total_funding&quot;: {
+            &quot;minor&quot;: 803350,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 8,033.50&quot;
+        }
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--reports-balance-sheet" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--reports-balance-sheet"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--reports-balance-sheet"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--reports-balance-sheet" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--reports-balance-sheet">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--reports-balance-sheet" data-method="GET"
+      data-path="api/v1/groups/{group}/reports/balance-sheet"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--reports-balance-sheet', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/reports/balance-sheet</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--reports-balance-sheet"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--reports-balance-sheet"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--reports-balance-sheet"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--reports-balance-sheet"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>as_of</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="as_of"                data-endpoint="GETapi-v1-groups--group--reports-balance-sheet"
+               value="2026-04-10"
+               data-component="query">
+    <br>
+<p>Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-04-10</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>from</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="from"                data-endpoint="GETapi-v1-groups--group--reports-balance-sheet"
+               value="2026-01-01"
+               data-component="query">
+    <br>
+<p>Income statement: the first day. Default 1 January of <code>to</code>'s year. Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-01-01</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>to</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="to"                data-endpoint="GETapi-v1-groups--group--reports-balance-sheet"
+               value="2026-04-10"
+               data-component="query">
+    <br>
+<p>Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>. Example: <code>2026-04-10</code></p>
+            </div>
+                </form>
+
+                    <h2 id="reports-GETapi-v1-groups--group--reports-loan-portfolio">Loan portfolio</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only. Principal lent out on active and defaulted loans, and PAR30 (<code>par30_bp</code>, in basis points): the share of it on loans with an installment more than 30 days overdue at the end of <code>as_of</code>.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--reports-loan-portfolio">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/reports/loan-portfolio?as_of=2026-04-10&amp;from=2026-01-01&amp;to=2026-04-10" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/reports/loan-portfolio"
+);
+
+const params = {
+    "as_of": "2026-04-10",
+    "from": "2026-01-01",
+    "to": "2026-04-10",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--reports-loan-portfolio">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;as_of&quot;: &quot;2026-04-10&quot;,
+        &quot;loans&quot;: 1,
+        &quot;outstanding&quot;: {
+            &quot;minor&quot;: 334950,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 3,349.50&quot;
+        },
+        &quot;at_risk&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;par30_bp&quot;: 0
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--reports-loan-portfolio" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--reports-loan-portfolio"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--reports-loan-portfolio"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--reports-loan-portfolio" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--reports-loan-portfolio">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--reports-loan-portfolio" data-method="GET"
+      data-path="api/v1/groups/{group}/reports/loan-portfolio"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--reports-loan-portfolio', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/reports/loan-portfolio</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--reports-loan-portfolio"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--reports-loan-portfolio"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--reports-loan-portfolio"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--reports-loan-portfolio"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>as_of</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="as_of"                data-endpoint="GETapi-v1-groups--group--reports-loan-portfolio"
+               value="2026-04-10"
+               data-component="query">
+    <br>
+<p>Balances at the end of this day (trial balance, balance sheet, loan portfolio). Default today. Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-04-10</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>from</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="from"                data-endpoint="GETapi-v1-groups--group--reports-loan-portfolio"
+               value="2026-01-01"
+               data-component="query">
+    <br>
+<p>Income statement: the first day. Default 1 January of <code>to</code>'s year. Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-01-01</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>to</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="to"                data-endpoint="GETapi-v1-groups--group--reports-loan-portfolio"
+               value="2026-04-10"
+               data-component="query">
+    <br>
+<p>Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>. Example: <code>2026-04-10</code></p>
+            </div>
+                </form>
 
             
 

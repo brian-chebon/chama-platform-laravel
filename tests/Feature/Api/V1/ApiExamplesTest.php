@@ -272,6 +272,14 @@ it('matches every documented example response', function (): void {
     documentedExample('notifications.index', $this->getJson('/api/v1/me/notifications')->assertOk());
     documentedExample('notification-preferences', $this->getJson('/api/v1/me/notification-preferences')->assertOk());
 
+    // Reports (SPEC §19): the treasurer's view of the group's books after all of the above.
+    $as($treasurer, 'Galaxy A14');
+    $reports = "/api/v1/groups/{$group->id}/reports";
+    documentedExample('reports.trial-balance', $this->getJson("{$reports}/trial-balance?as_of=2026-04-10")->assertOk());
+    documentedExample('reports.income-statement', $this->getJson("{$reports}/income-statement?from=2026-01-01&to=2026-04-10")->assertOk());
+    documentedExample('reports.balance-sheet', $this->getJson("{$reports}/balance-sheet?as_of=2026-04-10")->assertOk());
+    documentedExample('reports.loan-portfolio', $this->getJson("{$reports}/loan-portfolio?as_of=2026-04-10")->assertOk());
+
     expect($chair->role)->toBe(MembershipRole::Chairperson);
 });
 

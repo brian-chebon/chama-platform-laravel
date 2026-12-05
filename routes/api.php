@@ -39,6 +39,10 @@ use App\Http\Controllers\Api\V1\Notifications\NotificationPreferenceController;
 use App\Http\Controllers\Api\V1\Notifications\NotificationReadController;
 use App\Http\Controllers\Api\V1\Payments\PaymentController;
 use App\Http\Controllers\Api\V1\Payments\StkPushController;
+use App\Http\Controllers\Api\V1\Reports\BalanceSheetController;
+use App\Http\Controllers\Api\V1\Reports\IncomeStatementController;
+use App\Http\Controllers\Api\V1\Reports\LoanPortfolioController;
+use App\Http\Controllers\Api\V1\Reports\TrialBalanceController;
 use App\Http\Controllers\Api\V1\Sync\SyncPullController;
 use App\Http\Controllers\Api\V1\Sync\SyncPushController;
 use App\Http\Controllers\Webhooks\C2bConfirmationController;
@@ -100,6 +104,12 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
 
         // Merry-go-round (SPEC §8), read only in the app.
         Route::get('merry-go-round', MerryGoRoundController::class)->name('merry-go-round');
+
+        // Reports for officials (SPEC §19).
+        Route::get('reports/trial-balance', TrialBalanceController::class)->name('reports.trial-balance');
+        Route::get('reports/income-statement', IncomeStatementController::class)->name('reports.income-statement');
+        Route::get('reports/balance-sheet', BalanceSheetController::class)->name('reports.balance-sheet');
+        Route::get('reports/loan-portfolio', LoanPortfolioController::class)->name('reports.loan-portfolio');
 
         // Fines (SPEC §6). Waivers take two officials.
         Route::get('fines', [FineController::class, 'index'])->name('fines.index');

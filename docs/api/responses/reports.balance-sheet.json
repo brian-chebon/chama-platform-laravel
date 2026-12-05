@@ -1,0 +1,117 @@
+{
+    "data": {
+        "as_of": "2026-04-10",
+        "assets": [
+            {
+                "code": "1000",
+                "name": "M-Pesa paybill/till",
+                "amount": {
+                    "minor": -71600,
+                    "currency": "KES",
+                    "formatted": "-KES 716.00"
+                }
+            },
+            {
+                "code": "1010",
+                "name": "Cash with treasurer",
+                "amount": {
+                    "minor": 470000,
+                    "currency": "KES",
+                    "formatted": "KES 4,700.00"
+                }
+            },
+            {
+                "code": "1100",
+                "name": "Loans receivable",
+                "amount": {
+                    "minor": 334950,
+                    "currency": "KES",
+                    "formatted": "KES 3,349.50"
+                }
+            },
+            {
+                "code": "1200",
+                "name": "Fines receivable",
+                "amount": {
+                    "minor": 70000,
+                    "currency": "KES",
+                    "formatted": "KES 700.00"
+                }
+            }
+        ],
+        "liabilities": [
+            {
+                "code": "2000",
+                "name": "Member savings",
+                "amount": {
+                    "minor": 700000,
+                    "currency": "KES",
+                    "formatted": "KES 7,000.00"
+                }
+            },
+            {
+                "code": "2100",
+                "name": "Merry-go-round pot",
+                "amount": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "2200",
+                "name": "Welfare fund",
+                "amount": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            },
+            {
+                "code": "2900",
+                "name": "Unallocated receipts (suspense)",
+                "amount": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            }
+        ],
+        "equity": [
+            {
+                "code": "3000",
+                "name": "Retained earnings",
+                "amount": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
+            }
+        ],
+        "total_assets": {
+            "minor": 803350,
+            "currency": "KES",
+            "formatted": "KES 8,033.50"
+        },
+        "total_liabilities": {
+            "minor": 700000,
+            "currency": "KES",
+            "formatted": "KES 7,000.00"
+        },
+        "total_equity": {
+            "minor": 0,
+            "currency": "KES",
+            "formatted": "KES 0.00"
+        },
+        "surplus_to_date": {
+            "minor": 103350,
+            "currency": "KES",
+            "formatted": "KES 1,033.50"
+        },
+        "total_funding": {
+            "minor": 803350,
+            "currency": "KES",
+            "formatted": "KES 8,033.50"
+        }
+    }
+}
