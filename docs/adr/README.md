@@ -24,3 +24,4 @@ Each record is short:
 | [0009](0009-two-official-approvals.md) | Two-official approvals in one polymorphic table | accepted |
 | [0010](0010-c2b-payments-and-suspense.md) | Paybill payments find their group by shortcode, and anything unclear waits in 2900 | accepted |
 | [0011](0011-reconciliation-issues.md) | Reconciliation raises issues; two officials close them; nothing is settled on a guess | accepted |
+| [0012](0012-legacy-chama-import.md) | Importing the 2022 chama app: members and opening savings only | accepted |

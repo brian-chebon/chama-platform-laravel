@@ -18,6 +18,7 @@ use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Policies\MembershipPolicy;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Identity\Console\SuperAdminCommand;
+use App\Domain\Imports\Console\ImportLegacyChamaCommand;
 use App\Domain\Ledger\Console\VerifyLedgerCommand;
 use App\Domain\Loans\Console\ApplyLoanPenaltiesCommand;
 use App\Domain\Loans\Models\Loan;
@@ -141,6 +142,7 @@ class DomainServiceProvider extends ServiceProvider
                 VerifyLedgerCommand::class,
                 PruneSyncLogCommand::class,
                 SuperAdminCommand::class,
+                ImportLegacyChamaCommand::class,
             ]);
         }
     }

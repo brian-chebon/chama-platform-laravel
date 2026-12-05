@@ -196,6 +196,10 @@ Section references (§) point to `docs/SPEC.md`.
     reversals net out), for officials: API v1 `reports/*`, the Reports page, and CSV downloads a spreadsheet can add
     up. Tests check that the trial balance and the balance sheet balance. Still to do: queued Excel/PDF exports.
 - [ ] Imports from Excel/CSV, plus the legacy importer with `--dry-run` (§19).
+  - 2026-12-05: `import:legacy-chama {connection} {group} --as-of= --dry-run` brings the 2022 app's members and
+    payments in as members `L-<number>` with opening savings, idempotent and checked for balance; loan types and
+    mentors are reported, not imported, and plain-text logins are never read (ADR 0012). Still to do: the Excel/CSV
+    templates.
 - [ ] Filament super-admin (§17).
 - [ ] Pennant flags per group. Cashier (Stripe test mode): plans, Checkout, Customer Portal, webhooks → entitlements
   (§18).
