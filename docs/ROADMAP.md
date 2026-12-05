@@ -173,6 +173,9 @@ Section references (§) point to `docs/SPEC.md`.
 ## Phase 3: web, admin, billing
 
 - [ ] Dashboard v2 (charts, PAR30, arrears, cash position), loan book and approvals inbox.
+  - 2026-12-05: the group home (web and `GET groups/{g}`) shows each contribution's next due date and the member's
+    amount, and officials see the requests waiting for them as second official, by kind, linked to where each is
+    decided. The app's home uses both.
 - [ ] Reports: trial balance, income statement, balance sheet. Queued Excel/PDF exports (§19).
 - [ ] Imports from Excel/CSV, plus the legacy importer with `--dry-run` (§19).
 - [ ] Filament super-admin (§17).

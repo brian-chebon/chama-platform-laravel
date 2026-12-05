@@ -68,6 +68,33 @@ final class GeneratePeriods
     }
 
     /**
+     * The schedule's first due date on or after $onOrAfter, or null when it has none (per meeting, or ended).
+     *
+     * Weekly and monthly dates follow the calendar. Fortnightly ones are counted from the schedule's start, so the
+     * answer is the same whatever day it is asked.
+     */
+    public static function nextDueDate(ContributionSchedule $schedule, CarbonImmutable $onOrAfter): ?CarbonImmutable
+    {
+        if ($schedule->frequency === Frequency::PerMeeting || $schedule->due_day === null) {
+            return null;
+        }
+
+        $start = CarbonImmutable::parse($schedule->starts_on->toDateString(), $onOrAfter->timezone);
+        $from = $start->max($onOrAfter->startOfDay());
+
+        if ($schedule->frequency === Frequency::Biweekly) {
+            $first = $start->addDays(($schedule->due_day - $start->dayOfWeekIso + 7) % 7);
+            $due = $first->addDays(14 * (int) max(0, ceil($first->diffInDays($from, false) / 14)));
+        } else {
+            $due = self::upcomingDueDates($schedule, $from, 1)[0] ?? null;
+        }
+
+        $ends = $schedule->ends_on === null ? null : CarbonImmutable::parse($schedule->ends_on->toDateString(), $onOrAfter->timezone);
+
+        return $due === null || ($ends instanceof CarbonImmutable && $due->gt($ends)) ? null : $due;
+    }
+
+    /**
      * @return iterable<array{CarbonImmutable, CarbonImmutable, string}> start, due date and label of each period
      */
     private static function dueDates(Frequency $frequency, int $dueDay, CarbonImmutable $from, CarbonImmutable $to): iterable

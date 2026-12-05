@@ -341,5 +341,14 @@
     "This prompt never reached Safaricom, so it can only be closed as not paid.": "Ombi hili halikufika Safaricom, kwa hivyo linaweza kufungwa tu kama halikulipwa.",
     "M-Pesa has settled this payment since the request; nothing is left to decide.": "M-Pesa imekamilisha malipo haya tangu ombi; hakuna kilichobaki kuamua.",
     "This Idempotency-Key was already used for a different payment. Send a new key.": "Idempotency-Key hii tayari ilitumika kwa malipo mengine. Tuma ufunguo mpya.",
-    "The Idempotency-Key header must be 8 to 64 letters, digits, dashes or underscores.": "Kichwa cha Idempotency-Key lazima kiwe herufi, tarakimu, vistari au mistari chini 8 hadi 64."
+    "The Idempotency-Key header must be 8 to 64 letters, digits, dashes or underscores.": "Kichwa cha Idempotency-Key lazima kiwe herufi, tarakimu, vistari au mistari chini 8 hadi 64.",
+    "Next due": "Inayofuata kulipwa",
+    ":amount on :date": ":amount tarehe :date",
+    ":count requests wait for you": "Maombi :count yanakusubiri",
+    "Another official asked; a second official decides.": "Kiongozi mwingine aliomba; kiongozi wa pili anaamua.",
+    "Fine waivers": "Kusamehe faini",
+    "Reconciliation issues": "Masuala ya ulinganisho",
+    "Loans to approve": "Mikopo ya kuidhinisha",
+    "Merry-go-round payouts": "Malipo ya mzunguko",
+    "Payments to allocate": "Malipo ya kugawa"
 }

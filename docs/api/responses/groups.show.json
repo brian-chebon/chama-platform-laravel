@@ -76,6 +76,14 @@
                     "minor": 0,
                     "currency": "KES",
                     "formatted": "KES 0.00"
+                },
+                "next_due": {
+                    "on": "2026-05-05",
+                    "amount": {
+                        "minor": 100000,
+                        "currency": "KES",
+                        "formatted": "KES 1,000.00"
+                    }
                 }
             }
         ],
@@ -111,6 +119,10 @@
                 "currency": "KES",
                 "formatted": "KES 0.00"
             }
+        },
+        "approvals_waiting": {
+            "total": 0,
+            "by_action": []
         }
     }
 }

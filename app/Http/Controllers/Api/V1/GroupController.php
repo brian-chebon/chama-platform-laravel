@@ -42,7 +42,7 @@ final class GroupController extends Controller
     /**
      * GET /api/v1/groups/{group}: the home screen summary (app SPEC §3.2). Group totals are for officials only.
      */
-    #[Endpoint('Group home screen', 'The group, your membership, your balances, and where you stand on each contribution schedule. Officials also get the group\'s totals.')]
+    #[Endpoint('Group home screen', 'The group, your membership, your balances, and where you stand on each contribution schedule, with its `next_due` date and your amount (null for per-meeting or ended schedules). Officials also get the group\'s totals and `approvals_waiting`: the requests another official made that they may decide, in all and by kind (`fine_waiver`, `issue_resolution`, `loan_approval`, `mgr_payout`, `receipt_allocation`).')]
     #[ResponseFromFile('docs/api/responses/groups.show.json')]
     #[ResponseFromFile('docs/api/responses/errors.not-found.json', 404, description: 'Not an active member of this group')]
     public function show(CurrentGroup $currentGroup, GroupSummary $summary): JsonResponse
@@ -58,6 +58,9 @@ final class GroupController extends Controller
 
         if ($summary['totals'] !== null) {
             $data['totals'] = $summary['totals'];
+            // by_action is an object even when empty, so a typed client always reads a map.
+            $waiting = $summary['approvals_waiting'] ?? ['total' => 0, 'by_action' => []];
+            $data['approvals_waiting'] = ['total' => $waiting['total'], 'by_action' => (object) $waiting['by_action']];
         }
 
         return response()->json(['data' => $data]);

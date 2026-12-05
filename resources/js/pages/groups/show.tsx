@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,10 @@ import {
 import { useTrans } from '@/hooks/use-trans';
 import { roleLabel } from '@/lib/labels';
 import { moneyTone } from '@/lib/money';
+import { index as loans } from '@/routes/groups/loans';
+import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { pdf } from '@/routes/groups/members/statement';
+import { index as reconciliation } from '@/routes/groups/reconciliation';
 import type { Group, Money, Standing } from '@/types';
 
 type Props = {
@@ -29,9 +32,30 @@ type Props = {
     >;
     my_contributions: (Standing & {
         schedule: { id: string; name: string };
+        next_due: { on: string; amount: Money } | null;
     })[];
     totals: Record<string, Money | number> | null;
+    /** Officials only: requests another official made, waiting for a second (SPEC §1). */
+    approvals_waiting: {
+        total: number;
+        by_action: Record<string, number>;
+    } | null;
 };
+
+/** Where an official decides each kind of request on the web. Fine waivers have no page yet. */
+function approvalLink(action: string, group: string): string | null {
+    switch (action) {
+        case 'loan_approval':
+            return loans(group).url;
+        case 'mgr_payout':
+            return merryGoRound(group).url;
+        case 'receipt_allocation':
+        case 'issue_resolution':
+            return reconciliation(group).url;
+        default:
+            return null;
+    }
+}
 
 const balanceLabels: Record<string, string> = {
     savings: 'My savings',
@@ -64,8 +88,16 @@ export default function GroupHome({
     my_balances,
     my_contributions,
     totals,
+    approvals_waiting,
 }: Props) {
     const t = useTrans();
+    const actionLabels: Record<string, string> = {
+        fine_waiver: t('Fine waivers'),
+        issue_resolution: t('Reconciliation issues'),
+        loan_approval: t('Loans to approve'),
+        mgr_payout: t('Merry-go-round payouts'),
+        receipt_allocation: t('Payments to allocate'),
+    };
 
     return (
         <>
@@ -149,6 +181,9 @@ export default function GroupHome({
                                         <th className="py-2 text-right font-medium">
                                             {t('Arrears')}
                                         </th>
+                                        <th className="py-2 text-right font-medium">
+                                            {t('Next due')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -184,6 +219,15 @@ export default function GroupHome({
                                                     </span>
                                                 )}
                                             </td>
+                                            <td className="py-2 text-right">
+                                                {row.next_due
+                                                    ? t(':amount on :date', {
+                                                          amount: row.next_due
+                                                              .amount.formatted,
+                                                          date: row.next_due.on,
+                                                      })
+                                                    : '—'}
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -191,6 +235,48 @@ export default function GroupHome({
                         )}
                     </CardContent>
                 </Card>
+
+                {approvals_waiting && approvals_waiting.total > 0 && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>
+                                {t(':count requests wait for you', {
+                                    count: approvals_waiting.total,
+                                })}
+                            </CardTitle>
+                            <CardDescription>
+                                {t(
+                                    'Another official asked; a second official decides.',
+                                )}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <ul className="space-y-1 text-sm">
+                                {Object.entries(
+                                    approvals_waiting.by_action,
+                                ).map(([action, count]) => {
+                                    const href = approvalLink(action, group.id);
+                                    const label = `${actionLabels[action] ?? action}: ${count}`;
+
+                                    return (
+                                        <li key={action}>
+                                            {href ? (
+                                                <Link
+                                                    href={href}
+                                                    className="underline underline-offset-4"
+                                                >
+                                                    {label}
+                                                </Link>
+                                            ) : (
+                                                label
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </CardContent>
+                    </Card>
+                )}
 
                 {totals && (
                     <section

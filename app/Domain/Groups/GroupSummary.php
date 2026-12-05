@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Groups;
 
+use App\Domain\Approvals\Enums\ApprovalStatus;
+use App\Domain\Approvals\Models\Approval;
+use App\Domain\Contributions\Actions\GeneratePeriods;
 use App\Domain\Contributions\ContributionArrears;
 use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Groups\Models\Membership;
@@ -15,8 +18,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * The group home screen, for the acting member of the current group: their balances, where they stand on each active
- * contribution schedule and, for officials, the group's totals. The API (GET groups/{g}) and the web home page show
- * the same numbers.
+ * contribution schedule and when the next payment is due, and, for officials, the group's totals and the requests
+ * waiting for them as second official. The API (GET groups/{g}) and the web home page show the same numbers.
  */
 final readonly class GroupSummary
 {
@@ -29,8 +32,9 @@ final readonly class GroupSummary
     /**
      * @return array{
      *     my_balances: array{savings: Money, loans: Money, fines: Money, merry_go_round: Money},
-     *     my_contributions: list<array{schedule: array{id: string, name: string}, member_id: string, expected: Money, paid: Money, arrears: Money, advance: Money}>,
+     *     my_contributions: list<array{schedule: array{id: string, name: string}, member_id: string, expected: Money, paid: Money, arrears: Money, advance: Money, next_due: array{on: string, amount: Money}|null}>,
      *     totals: array<string, Money|int>|null,
+     *     approvals_waiting: array{total: int, by_action: array<string, int>}|null,
      * }
      */
     public function forActingMember(): array
@@ -41,10 +45,12 @@ final readonly class GroupSummary
 
         $contributions = [];
 
-        foreach (ContributionSchedule::query()->where('active', true)->orderBy('name')->get() as $schedule) {
+        foreach (ContributionSchedule::query()->with('overrides')->where('active', true)->orderBy('name')->get() as $schedule) {
+            $next = GeneratePeriods::nextDueDate($schedule, $today);
             $contributions[] = [
                 'schedule' => ['id' => $schedule->id, 'name' => $schedule->name],
                 ...$this->arrears->forMember($schedule, $me, $today)->toArray(),
+                'next_due' => $next instanceof CarbonImmutable ? ['on' => $next->toDateString(), 'amount' => $schedule->amountFor($me)] : null,
             ];
         }
 
@@ -57,7 +63,29 @@ final readonly class GroupSummary
             ],
             'my_contributions' => $contributions,
             'totals' => $me->isOfficial() ? $this->totals() : null,
+            'approvals_waiting' => $me->isOfficial() ? $this->approvalsWaitingFor($me) : null,
         ];
+    }
+
+    /**
+     * Requests another official made that this one may decide (SPEC §1: the maker never checks their own), by kind.
+     *
+     * @return array{total: int, by_action: array<string, int>}
+     */
+    private function approvalsWaitingFor(Membership $me): array
+    {
+        $byAction = Approval::query()
+            ->where('status', ApprovalStatus::Pending)
+            ->where('maker_id', '!=', $me->getKey())
+            ->toBase()
+            ->selectRaw('action, count(*) as waiting')
+            ->groupBy('action')
+            ->orderBy('action')
+            ->pluck('waiting', 'action')
+            ->map(fn (mixed $count): int => (int) $count)
+            ->all();
+
+        return ['total' => array_sum($byAction), 'by_action' => $byAction];
     }
 
     /**

@@ -792,7 +792,7 @@ paths:
     get:
       summary: 'Group home screen'
       operationId: groupHomeScreen
-      description: "The group, your membership, your balances, and where you stand on each contribution schedule. Officials also get the group's totals."
+      description: "The group, your membership, your balances, and where you stand on each contribution schedule, with its `next_due` date and your amount (null for per-meeting or ended schedules). Officials also get the group's totals and `approvals_waiting`: the requests another official made that they may decide, in all and by kind (`fine_waiver`, `issue_resolution`, `loan_approval`, `mgr_payout`, `receipt_allocation`)."
       parameters: []
       responses:
         200:
@@ -866,6 +866,12 @@ paths:
                           minor: 0
                           currency: KES
                           formatted: 'KES 0.00'
+                        next_due:
+                          'on': '2026-05-05'
+                          amount:
+                            minor: 100000
+                            currency: KES
+                            formatted: 'KES 1,000.00'
                     totals:
                       active_members: 2
                       cash_at_hand:
@@ -892,6 +898,9 @@ paths:
                         minor: 0
                         currency: KES
                         formatted: 'KES 0.00'
+                    approvals_waiting:
+                      total: 0
+                      by_action: []
                 properties:
                   data:
                     type: object
@@ -1039,6 +1048,12 @@ paths:
                               minor: 0
                               currency: KES
                               formatted: 'KES 0.00'
+                            next_due:
+                              'on': '2026-05-05'
+                              amount:
+                                minor: 100000
+                                currency: KES
+                                formatted: 'KES 1,000.00'
                         items:
                           type: object
                           properties:
@@ -1102,6 +1117,24 @@ paths:
                                 formatted:
                                   type: string
                                   example: 'KES 0.00'
+                            next_due:
+                              type: object
+                              properties:
+                                'on':
+                                  type: string
+                                  example: '2026-05-05'
+                                amount:
+                                  type: object
+                                  properties:
+                                    minor:
+                                      type: integer
+                                      example: 100000
+                                    currency:
+                                      type: string
+                                      example: KES
+                                    formatted:
+                                      type: string
+                                      example: 'KES 1,000.00'
                       totals:
                         type: object
                         properties:
@@ -1180,6 +1213,15 @@ paths:
                               formatted:
                                 type: string
                                 example: 'KES 0.00'
+                      approvals_waiting:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+                            example: 0
+                          by_action:
+                            type: array
+                            example: []
         404:
           description: 'Not an active member of this group'
           content:

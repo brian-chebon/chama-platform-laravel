@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Domain\Approvals\Enums\ApprovalAction;
+use App\Domain\Approvals\Enums\ApprovalStatus;
+use App\Domain\Approvals\Models\Approval;
 use App\Domain\Contributions\Actions\CreateSchedule;
 use App\Domain\Contributions\Actions\GeneratePeriods;
 use App\Domain\Contributions\Actions\RecordContribution;
@@ -128,17 +131,51 @@ describe('me and groups', function (): void {
             ->assertJsonPath('data.my_contributions.0.schedule.name', 'Monthly savings')
             ->assertJsonPath('data.my_contributions.0.expected.formatted', 'KES 4,000.00')
             ->assertJsonPath('data.my_contributions.0.arrears.formatted', 'KES 1,800.00')
-            ->assertJsonMissingPath('data.totals');
+            ->assertJsonPath('data.my_contributions.0.next_due.on', '2026-05-05')
+            ->assertJsonPath('data.my_contributions.0.next_due.amount.formatted', 'KES 1,000.00')
+            ->assertJsonMissingPath('data.totals')
+            ->assertJsonMissingPath('data.approvals_waiting');
     });
 
     it('adds group totals for officials', function (): void {
         Sanctum::actingAs($this->chair->user);
 
-        $this->getJson(api("groups/{$this->group->id}"))
+        $response = $this->getJson(api("groups/{$this->group->id}"))
             ->assertOk()
             ->assertJsonPath('data.totals.active_members', 3)
             ->assertJsonPath('data.totals.cash_at_hand.formatted', 'KES 6,200.00')
-            ->assertJsonPath('data.totals.savings.formatted', 'KES 6,200.00');
+            ->assertJsonPath('data.totals.savings.formatted', 'KES 6,200.00')
+            ->assertJsonPath('data.approvals_waiting.total', 0);
+
+        // An object even when empty (the documented example shows [] only because it is written from decoded JSON).
+        expect($response->getContent())->toContain('"approvals_waiting":{"total":0,"by_action":{}}');
+    });
+
+    it('counts the requests waiting for this official, not their own', function (): void {
+        $treasurer = ($this->inGroup)(fn (): Membership => Membership::factory()->role(MembershipRole::Treasurer)->create());
+        ($this->inGroup)(function () use ($treasurer): void {
+            $ask = fn (Membership $maker, ApprovalAction $action, ApprovalStatus $status = ApprovalStatus::Pending): Approval => Approval::query()->create([
+                'action' => $action,
+                'subject_type' => $this->schedule->getMorphClass(),
+                'subject_id' => $this->schedule->id,
+                'maker_id' => $maker->id,
+                'reason' => 'Test',
+                'status' => $status,
+            ]);
+            $ask($treasurer, ApprovalAction::LoanApproval);
+            $ask($treasurer, ApprovalAction::ReceiptAllocation);
+            $ask($treasurer, ApprovalAction::FineWaiver, ApprovalStatus::Approved);
+            $ask($this->chair, ApprovalAction::MgrPayout);
+        });
+
+        Sanctum::actingAs($this->chair->user);
+        $this->getJson(api("groups/{$this->group->id}"))
+            ->assertJsonPath('data.approvals_waiting.total', 2)
+            ->assertJsonPath('data.approvals_waiting.by_action', ['loan_approval' => 1, 'receipt_allocation' => 1]);
+
+        Sanctum::actingAs($treasurer->user);
+        $this->getJson(api("groups/{$this->group->id}"))
+            ->assertJsonPath('data.approvals_waiting.by_action', ['mgr_payout' => 1]);
     });
 
     it('answers 404 to someone outside the group', function (): void {
