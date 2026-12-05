@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTrans } from '@/hooks/use-trans';
 import { roleLabel, statusLabel } from '@/lib/labels';
+import { importMethod as membersImport } from '@/routes/groups/members';
 import { pdf } from '@/routes/groups/members/statement';
 import type { Member } from '@/types';
 
@@ -247,6 +248,12 @@ export default function Members({
                                 </>
                             )}
                         </Form>
+                        <Link
+                            href={membersImport.url(currentGroup.id)}
+                            className="block text-sm underline underline-offset-4"
+                        >
+                            {t('Import many from a spreadsheet')}
+                        </Link>
                     </aside>
                 )}
             </div>

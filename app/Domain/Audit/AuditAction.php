@@ -16,6 +16,7 @@ final class AuditAction
 
     private const array LABELS = [
         'contributions.store' => 'Recorded a contribution',
+        'members.import.store' => 'Imported members from a spreadsheet',
         'fine-rules.store' => 'Added a fine rule',
         'fine-rules.update' => 'Changed a fine rule',
         'fines.payments.store' => 'Recorded a fine payment',

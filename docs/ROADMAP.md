@@ -204,6 +204,12 @@ Section references (§) point to `docs/SPEC.md`.
     payments in as members `L-<number>` with opening savings, idempotent and checked for balance; loan types and
     mentors are reported, not imported, and plain-text logins are never read (ADR 0012). Still to do: the Excel/CSV
     templates.
+  - 2026-12-05: Members → "Import many from a spreadsheet" (officials): a CSV with `name`, `phone` and optional
+    `opening_savings`, up to 200 rows, from a downloadable template. The whole file is checked first (names, Kenyan
+    numbers in any form, repeats, people already in the group, amounts as written: "1,500", "KES 2000.50"); one bad
+    line and nothing is imported, with every problem listed by line. Then everyone is invited in one transaction
+    (texts go after the commit) and the treasurer, only, brings in opening savings on a chosen day. Still to do: Excel
+    files, and contributions history.
 - [ ] Filament super-admin (§17).
 - [ ] Pennant flags per group. Cashier (Stripe test mode): plans, Checkout, Customer Portal, webhooks → entitlements
   (§18).

@@ -29,6 +29,8 @@ use App\Http\Controllers\Web\Groups\Meetings\MeetingMinutesController;
 use App\Http\Controllers\Web\Groups\Meetings\MinutesPublicationController;
 use App\Http\Controllers\Web\Groups\Meetings\MinutesReviewController;
 use App\Http\Controllers\Web\Groups\MemberController;
+use App\Http\Controllers\Web\Groups\MemberImportController;
+use App\Http\Controllers\Web\Groups\MemberImportTemplateController;
 use App\Http\Controllers\Web\Groups\MerryGoRound\MerryGoRoundController;
 use App\Http\Controllers\Web\Groups\MerryGoRound\MgrPayoutController;
 use App\Http\Controllers\Web\Groups\MerryGoRound\MgrSwapController;
@@ -74,6 +76,9 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::get('/', GroupHomeController::class)->name('show');
         Route::get('members', [MemberController::class, 'index'])->name('members.index');
         Route::post('members', [MemberController::class, 'store'])->middleware('throttle:invites')->name('members.store');
+        Route::get('members/import', [MemberImportController::class, 'show'])->name('members.import');
+        Route::get('members/import/template.csv', MemberImportTemplateController::class)->name('members.import.template');
+        Route::post('members/import', [MemberImportController::class, 'store'])->middleware('throttle:6,1')->name('members.import.store');
         Route::get('members/{member}/statement.pdf', MemberStatementPdfController::class)->name('members.statement.pdf');
         Route::get('contributions', [ContributionController::class, 'index'])->name('contributions.index');
         Route::post('contributions', [ContributionController::class, 'store'])->name('contributions.store');
