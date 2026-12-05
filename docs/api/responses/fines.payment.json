@@ -1,0 +1,42 @@
+{
+    "data": {
+        "id": "01je6q4m2z0000000000000126",
+        "member": {
+            "id": "01je6q4m2z0000000000000017",
+            "member_no": "0002",
+            "name": "Baraka Mfano"
+        },
+        "reason": "Left the meeting early without permission",
+        "amount": {
+            "minor": 50000,
+            "currency": "KES",
+            "formatted": "KES 500.00"
+        },
+        "paid": {
+            "minor": 20000,
+            "currency": "KES",
+            "formatted": "KES 200.00"
+        },
+        "remaining": {
+            "minor": 30000,
+            "currency": "KES",
+            "formatted": "KES 300.00"
+        },
+        "status": "outstanding",
+        "charged_on": "2026-04-10",
+        "rule": null,
+        "meeting_id": null,
+        "payments": [
+            {
+                "amount": {
+                    "minor": 20000,
+                    "currency": "KES",
+                    "formatted": "KES 200.00"
+                },
+                "method": "cash",
+                "received_on": "2026-04-10"
+            }
+        ],
+        "waiver": null
+    }
+}

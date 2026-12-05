@@ -151,7 +151,14 @@ generated postings: every entry balances, and the trial balance is always zero.
   - Absence and late-arrival rules can be set up now; they are applied from attendance when meetings exist (§9).
   - Officials charge custom fines by hand, with a reason.
 - **Waivers:** an official asks to waive an outstanding fine with a reason, and a different official approves or
-  rejects it (ADR 0009). Approval reverses the charge in the ledger and marks the fine waived.
+  rejects it (ADR 0009). Approval reverses the charge in the ledger and marks the fine waived. A fine with any payment
+  can't be waived, since the reversal would undo money already received.
+- **Payments:** the treasurer records cash or M-Pesa against a fine, in parts if need be (Dr cash or 1000, Cr the
+  member's fines receivable); the fine is paid when nothing is left, and more than is owed is refused. The web form
+  sends a key, so a double submit records the payment once.
+- **Screens:** `GET/POST fines`, `POST fines/{f}/payments`, `POST/PUT fines/{f}/waiver`, `GET/POST fine-rules`,
+  `PUT fine-rules/{r}`, and the web page `groups/fines`. Members see their own fines; officials everyone's; every
+  member reads the rules, which the chairperson or the treasurer sets.
 - **Reminders:** SMS and push, never between 21:00 and 07:00 EAT.
 
 ## 7. Loans

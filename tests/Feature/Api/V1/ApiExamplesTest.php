@@ -249,6 +249,16 @@ it('matches every documented example response', function (): void {
     documentedExample('meetings.show', $this->getJson("{$meetings}/{$april}")->assertOk());
     documentedExample('meetings.index', $this->getJson($meetings)->assertOk());
 
+    // Fines (SPEC §6), after the meetings that charged two absences: the treasurer charges one by hand and takes part
+    // of it in cash.
+    $as($treasurer, 'Galaxy A14');
+    $fines = "/api/v1/groups/{$group->id}/fines";
+    $charged = $this->postJson($fines, ['member_id' => $member->id, 'amount_minor' => 50_000, 'reason' => 'Left the meeting early without permission'])->assertCreated();
+    documentedExample('fines.store', $charged);
+    documentedExample('fines.payment', $this->postJson("{$fines}/{$charged->json('data.id')}/payments", ['amount_minor' => 20_000, 'method' => 'cash', 'received_on' => '2026-04-10'])->assertCreated());
+    documentedExample('fines.index', $this->getJson($fines)->assertOk());
+    documentedExample('fine-rules.index', $this->getJson("/api/v1/groups/{$group->id}/fine-rules")->assertOk());
+
     expect($chair->role)->toBe(MembershipRole::Chairperson);
 });
 

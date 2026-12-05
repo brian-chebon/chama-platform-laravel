@@ -34,6 +34,11 @@ final readonly class RequestFineWaiver
                 throw InvalidFine::notOutstanding();
             }
 
+            // Waiving reverses the whole charge, which would undo money already received.
+            if ($locked->paid_minor->isPositive()) {
+                throw InvalidFine::partlyPaid();
+            }
+
             return $this->twoOfficials->request($locked, ApprovalAction::FineWaiver, $maker, $reason);
         });
     }

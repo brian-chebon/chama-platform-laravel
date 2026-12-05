@@ -1,0 +1,124 @@
+{
+    "data": [
+        {
+            "id": "01je6q4m2z0000000000000126",
+            "member": {
+                "id": "01je6q4m2z0000000000000017",
+                "member_no": "0002",
+                "name": "Baraka Mfano"
+            },
+            "reason": "Left the meeting early without permission",
+            "amount": {
+                "minor": 50000,
+                "currency": "KES",
+                "formatted": "KES 500.00"
+            },
+            "paid": {
+                "minor": 20000,
+                "currency": "KES",
+                "formatted": "KES 200.00"
+            },
+            "remaining": {
+                "minor": 30000,
+                "currency": "KES",
+                "formatted": "KES 300.00"
+            },
+            "status": "outstanding",
+            "charged_on": "2026-04-10",
+            "rule": null,
+            "meeting_id": null,
+            "payments": [
+                {
+                    "amount": {
+                        "minor": 20000,
+                        "currency": "KES",
+                        "formatted": "KES 200.00"
+                    },
+                    "method": "cash",
+                    "received_on": "2026-04-10"
+                }
+            ],
+            "waiver": null
+        },
+        {
+            "id": "01je6q4m2z0000000000000119",
+            "member": {
+                "id": "01je6q4m2z0000000000000039",
+                "member_no": "0004",
+                "name": "Zawadi Mfano"
+            },
+            "reason": "Absent from April meeting (2026-04-05)",
+            "amount": {
+                "minor": 20000,
+                "currency": "KES",
+                "formatted": "KES 200.00"
+            },
+            "paid": {
+                "minor": 0,
+                "currency": "KES",
+                "formatted": "KES 0.00"
+            },
+            "remaining": {
+                "minor": 20000,
+                "currency": "KES",
+                "formatted": "KES 200.00"
+            },
+            "status": "outstanding",
+            "charged_on": "2026-04-05",
+            "rule": {
+                "id": "01je6q4m2z0000000000000107",
+                "name": "Missed meeting",
+                "type": "absence"
+            },
+            "meeting_id": "01je6q4m2z0000000000000108",
+            "payments": [],
+            "waiver": null
+        },
+        {
+            "id": "01je6q4m2z0000000000000113",
+            "member": {
+                "id": "01je6q4m2z0000000000000017",
+                "member_no": "0002",
+                "name": "Baraka Mfano"
+            },
+            "reason": "Absent from April meeting (2026-04-05)",
+            "amount": {
+                "minor": 20000,
+                "currency": "KES",
+                "formatted": "KES 200.00"
+            },
+            "paid": {
+                "minor": 0,
+                "currency": "KES",
+                "formatted": "KES 0.00"
+            },
+            "remaining": {
+                "minor": 20000,
+                "currency": "KES",
+                "formatted": "KES 200.00"
+            },
+            "status": "outstanding",
+            "charged_on": "2026-04-05",
+            "rule": {
+                "id": "01je6q4m2z0000000000000107",
+                "name": "Missed meeting",
+                "type": "absence"
+            },
+            "meeting_id": "01je6q4m2z0000000000000108",
+            "payments": [],
+            "waiver": null
+        }
+    ],
+    "links": {
+        "first": null,
+        "last": null,
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "path": "http://localhost/api/v1/groups/01je6q4m2z0000000000000001/fines",
+        "per_page": 25,
+        "next_cursor": null,
+        "prev_cursor": null
+    }
+}

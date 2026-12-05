@@ -5,6 +5,7 @@ import { useTrans } from '@/hooks/use-trans';
 import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
 import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
+import { index as fines } from '@/routes/groups/fines';
 import { index as loans } from '@/routes/groups/loans';
 import { index as meetings } from '@/routes/groups/meetings';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
@@ -17,6 +18,7 @@ export type GroupSection =
     | 'home'
     | 'members'
     | 'contributions'
+    | 'fines'
     | 'loans'
     | 'merry-go-round'
     | 'meetings'
@@ -44,6 +46,8 @@ function groupBreadcrumbs(
                 home,
                 { title: t('Merry-go-round'), href: merryGoRound(group.id) },
             ];
+        case 'fines':
+            return [home, { title: t('Fines'), href: fines(group.id) }];
         case 'meetings':
             return [home, { title: t('Meetings'), href: meetings(group.id) }];
         case 'reconciliation':

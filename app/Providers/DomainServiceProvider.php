@@ -11,6 +11,8 @@ use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Contributions\Policies\ContributionPolicy;
 use App\Domain\Contributions\Policies\ContributionSchedulePolicy;
 use App\Domain\Fines\Console\ApplyFinesCommand;
+use App\Domain\Fines\Models\Fine;
+use App\Domain\Fines\Policies\FinePolicy;
 use App\Domain\Groups\Http\Middleware\ResolveCurrentGroup;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Policies\MembershipPolicy;
@@ -86,6 +88,7 @@ class DomainServiceProvider extends ServiceProvider
         Gate::policy(LoanProduct::class, LoanProductPolicy::class);
         Gate::policy(Loan::class, LoanPolicy::class);
         Gate::policy(Meeting::class, MeetingPolicy::class);
+        Gate::policy(Fine::class, FinePolicy::class);
 
         // A member's name and phone live on the user, so a change there is a change to every one of their memberships.
         User::updated(function (User $user): void {

@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
@@ -31,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $meeting_id
  * @property string $reason
  * @property Money $amount_minor
+ * @property Money $paid_minor
  * @property FineStatus $status
  * @property Carbon $charged_on
  * @property string|null $journal_entry_id
@@ -45,7 +47,7 @@ use Illuminate\Support\Carbon;
  * @property-read JournalEntry|null $journalEntry
  */
 #[Fillable([
-    'group_id', 'member_id', 'rule_id', 'period_id', 'meeting_id', 'reason', 'amount_minor', 'status', 'charged_on', 'journal_entry_id',
+    'group_id', 'member_id', 'rule_id', 'period_id', 'meeting_id', 'reason', 'amount_minor', 'paid_minor', 'status', 'charged_on', 'journal_entry_id',
     'charged_by', 'waiver_entry_id', 'waived_at',
 ])]
 class Fine extends Model
@@ -59,6 +61,7 @@ class Fine extends Model
     {
         return [
             'amount_minor' => MoneyCast::class,
+            'paid_minor' => MoneyCast::class,
             'status' => FineStatus::class,
             'charged_on' => 'date',
             'waived_at' => 'datetime',
@@ -108,5 +111,19 @@ class Fine extends Model
     public function isOutstanding(): bool
     {
         return $this->status === FineStatus::Outstanding;
+    }
+
+    /** What is still owed. */
+    public function remaining(): Money
+    {
+        return $this->amount_minor->minus($this->paid_minor);
+    }
+
+    /**
+     * @return HasMany<FinePayment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(FinePayment::class);
     }
 }

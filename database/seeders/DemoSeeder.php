@@ -14,7 +14,9 @@ use App\Domain\Contributions\Enums\PaymentMethod;
 use App\Domain\Contributions\Models\ContributionPeriod;
 use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Fines\Actions\CreateFineRule;
+use App\Domain\Fines\Actions\PayFine;
 use App\Domain\Fines\Enums\FineRuleType;
+use App\Domain\Fines\Models\Fine;
 use App\Domain\Groups\Actions\CreateGroup;
 use App\Domain\Groups\Actions\MemberNumbers;
 use App\Domain\Groups\Enums\GroupType;
@@ -143,6 +145,7 @@ final class DemoSeeder extends Seeder
         private readonly SaveMinutes $saveMinutes,
         private readonly ReviewMinutes $reviewMinutes,
         private readonly PublishMinutes $publishMinutes,
+        private readonly PayFine $payFine,
     ) {}
 
     public function run(): void
@@ -222,6 +225,7 @@ final class DemoSeeder extends Seeder
         }
 
         $secretary = $byRole->get(MembershipRole::Secretary->value) ?? $chair;
+        $treasurer = $byRole->get(MembershipRole::Treasurer->value);
         $this->travelTo($this->today->subMonthsNoOverflow(4)->setTime(9, 0));
         $this->createFineRule->handle('Missed meeting', FineRuleType::Absence, Money::ofMinor(20_000), startsOn: $this->today->subMonthsNoOverflow(4));
         $agenda = "1. Contributions and arrears\n2. Loans\n3. Merry-go-round\n4. Any other business";
@@ -246,7 +250,16 @@ final class DemoSeeder extends Seeder
                 }
             }
 
-            $this->closeMeeting->handle($meeting, $secretary);
+            $closed = $this->closeMeeting->handle($meeting, $secretary);
+
+            // The older meetings' fines are paid to the treasurer a week later; last month's are still owed.
+            if ($monthsAgo > 1 && $treasurer instanceof Membership && $closed['fines'] > 0) {
+                $this->travelTo($at->addWeek());
+
+                foreach (Fine::query()->where('meeting_id', $meeting->getKey())->get() as $fine) {
+                    $this->payFine->handle($fine, $fine->remaining(), PaymentMethod::Cash, $at->addWeek(), $treasurer);
+                }
+            }
             $this->saveMinutes->handle($meeting, $secretary, "The chairperson opened the meeting at 2 pm.\nThe treasurer read the month's contributions and loan repayments.\nMembers in arrears were reminded to pay before the next meeting.", ['Members in arrears pay by the 20th.']);
             $this->reviewMinutes->handle($meeting, $chair);
             $this->publishMinutes->handle($meeting, $chair);

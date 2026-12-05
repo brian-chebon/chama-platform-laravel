@@ -7,6 +7,10 @@ use App\Http\Controllers\Api\V1\Auth\RequestOtpController;
 use App\Http\Controllers\Api\V1\Auth\VerifyOtpController;
 use App\Http\Controllers\Api\V1\ContributionController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\Fines\FineController;
+use App\Http\Controllers\Api\V1\Fines\FinePaymentController;
+use App\Http\Controllers\Api\V1\Fines\FineRuleController;
+use App\Http\Controllers\Api\V1\Fines\FineWaiverController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\Invites\AcceptInviteController;
 use App\Http\Controllers\Api\V1\Invites\DeclineInviteController;
@@ -89,6 +93,16 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
 
         // Merry-go-round (SPEC §8), read only in the app.
         Route::get('merry-go-round', MerryGoRoundController::class)->name('merry-go-round');
+
+        // Fines (SPEC §6). Waivers take two officials.
+        Route::get('fines', [FineController::class, 'index'])->name('fines.index');
+        Route::post('fines', [FineController::class, 'store'])->name('fines.store');
+        Route::post('fines/{fine}/payments', [FinePaymentController::class, 'store'])->whereUlid('fine')->name('fines.payments.store');
+        Route::post('fines/{fine}/waiver', [FineWaiverController::class, 'store'])->whereUlid('fine')->name('fines.waiver.store');
+        Route::put('fines/{fine}/waiver', [FineWaiverController::class, 'update'])->whereUlid('fine')->name('fines.waiver.update');
+        Route::get('fine-rules', [FineRuleController::class, 'index'])->name('fine-rules.index');
+        Route::post('fine-rules', [FineRuleController::class, 'store'])->name('fine-rules.store');
+        Route::put('fine-rules/{rule}', [FineRuleController::class, 'update'])->whereUlid('rule')->name('fine-rules.update');
 
         // Meetings, attendance and minutes (SPEC §9).
         Route::get('meetings', [MeetingController::class, 'index'])->name('meetings.index');

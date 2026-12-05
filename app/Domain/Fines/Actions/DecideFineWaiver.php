@@ -44,6 +44,10 @@ final readonly class DecideFineWaiver
                 throw InvalidFine::notOutstanding();
             }
 
+            if ($fine->paid_minor->isPositive()) {
+                throw InvalidFine::partlyPaid();
+            }
+
             /** @var JournalEntry $charge */
             $charge = $fine->journalEntry()->firstOrFail();
             $reversal = $this->ledger->reverse($charge, "fine waived: {$approval->reason}", $checker->user_id);

@@ -141,10 +141,14 @@ Section references (§) point to `docs/SPEC.md`.
     paid into 2900) and closes the rest with two officials. A late callback now fills in the receipt a status query
     couldn't give. The demo's Sandbox Chama has two paybill payments waiting. The Kiswahili strings need Brian's
     review.
-- [ ] Fines: rules, a daily scheduler, and waivers with two approvals (§6).
+- [x] Fines: rules, a daily scheduler, and waivers with two approvals (§6).
   - 2026-12-03: domain layer done: fine rules, fines charged by hand or by `fines:apply` (06:00 EAT, late
     contributions), and waivers through the new two-official `approvals` table (ADR 0009). Paying a fine, absence and
     late-arrival fines (with meetings), and the web and API screens are still to do.
+  - 2026-12-05: meetings charge absence and late-arrival fines when closed. Fines are paid to the treasurer in parts
+    (`PayFine`; a partly paid fine can't be waived), and the API (`fines`, `fine-rules`) and the web page
+    `groups/fines` cover charging, paying, waiving by two officials and the rules. The demo's older meeting fines are
+    paid.
 - [ ] Loans (§7):
   - products, eligibility, application, guarantors, two-official approval and disbursement;
   - flat and reducing schedules, repayment allocation and the penalty job;

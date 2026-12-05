@@ -29,6 +29,9 @@ tags:
     name: 'Offline sync'
     description: ''
   -
+    name: Fines
+    description: ''
+  -
     name: Loans
     description: ''
   -
@@ -2485,6 +2488,981 @@ paths:
         name: group
         description: "The group's ID (a ULID)."
         example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/fines':
+    get:
+      summary: 'List fines'
+      operationId: listFines
+      description: "Newest first. Members see their own; officials see everyone's, can filter by member, and see a waiver waiting for a second official under `waiver`."
+      parameters:
+        -
+          in: query
+          name: status
+          description: '`outstanding`, `paid` or `waived`.'
+          example: outstanding
+          required: false
+          schema:
+            type: string
+            description: '`outstanding`, `paid` or `waived`.'
+            example: outstanding
+            enum:
+              - outstanding
+              - paid
+              - waived
+        -
+          in: query
+          name: member
+          description: "Officials only: one member's fines (a membership ID). Must be 26 characters."
+          example: null
+          required: false
+          schema:
+            type: string
+            description: "Officials only: one member's fines (a membership ID). Must be 26 characters."
+            example: null
+        -
+          in: query
+          name: per_page
+          description: 'Page size. Default 25. Must be between 1 and 100.'
+          example: 25
+          required: false
+          schema:
+            type: integer
+            description: 'Page size. Default 25. Must be between 1 and 100.'
+            example: 25
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000126
+                      member:
+                        id: 01je6q4m2z0000000000000017
+                        member_no: '0002'
+                        name: 'Baraka Mfano'
+                      reason: 'Left the meeting early without permission'
+                      amount:
+                        minor: 50000
+                        currency: KES
+                        formatted: 'KES 500.00'
+                      paid:
+                        minor: 20000
+                        currency: KES
+                        formatted: 'KES 200.00'
+                      remaining:
+                        minor: 30000
+                        currency: KES
+                        formatted: 'KES 300.00'
+                      status: outstanding
+                      charged_on: '2026-04-10'
+                      rule: null
+                      meeting_id: null
+                      payments:
+                        -
+                          amount:
+                            minor: 20000
+                            currency: KES
+                            formatted: 'KES 200.00'
+                          method: cash
+                          received_on: '2026-04-10'
+                      waiver: null
+                    -
+                      id: 01je6q4m2z0000000000000119
+                      member:
+                        id: 01je6q4m2z0000000000000039
+                        member_no: '0004'
+                        name: 'Zawadi Mfano'
+                      reason: 'Absent from April meeting (2026-04-05)'
+                      amount:
+                        minor: 20000
+                        currency: KES
+                        formatted: 'KES 200.00'
+                      paid:
+                        minor: 0
+                        currency: KES
+                        formatted: 'KES 0.00'
+                      remaining:
+                        minor: 20000
+                        currency: KES
+                        formatted: 'KES 200.00'
+                      status: outstanding
+                      charged_on: '2026-04-05'
+                      rule:
+                        id: 01je6q4m2z0000000000000107
+                        name: 'Missed meeting'
+                        type: absence
+                      meeting_id: 01je6q4m2z0000000000000108
+                      payments: []
+                      waiver: null
+                    -
+                      id: 01je6q4m2z0000000000000113
+                      member:
+                        id: 01je6q4m2z0000000000000017
+                        member_no: '0002'
+                        name: 'Baraka Mfano'
+                      reason: 'Absent from April meeting (2026-04-05)'
+                      amount:
+                        minor: 20000
+                        currency: KES
+                        formatted: 'KES 200.00'
+                      paid:
+                        minor: 0
+                        currency: KES
+                        formatted: 'KES 0.00'
+                      remaining:
+                        minor: 20000
+                        currency: KES
+                        formatted: 'KES 200.00'
+                      status: outstanding
+                      charged_on: '2026-04-05'
+                      rule:
+                        id: 01je6q4m2z0000000000000107
+                        name: 'Missed meeting'
+                        type: absence
+                      meeting_id: 01je6q4m2z0000000000000108
+                      payments: []
+                      waiver: null
+                  links:
+                    first: null
+                    last: null
+                    prev: null
+                    next: null
+                  meta:
+                    path: 'http://localhost/api/v1/groups/01je6q4m2z0000000000000001/fines'
+                    per_page: 25
+                    next_cursor: null
+                    prev_cursor: null
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000126
+                        member:
+                          id: 01je6q4m2z0000000000000017
+                          member_no: '0002'
+                          name: 'Baraka Mfano'
+                        reason: 'Left the meeting early without permission'
+                        amount:
+                          minor: 50000
+                          currency: KES
+                          formatted: 'KES 500.00'
+                        paid:
+                          minor: 20000
+                          currency: KES
+                          formatted: 'KES 200.00'
+                        remaining:
+                          minor: 30000
+                          currency: KES
+                          formatted: 'KES 300.00'
+                        status: outstanding
+                        charged_on: '2026-04-10'
+                        rule: null
+                        meeting_id: null
+                        payments:
+                          -
+                            amount:
+                              minor: 20000
+                              currency: KES
+                              formatted: 'KES 200.00'
+                            method: cash
+                            received_on: '2026-04-10'
+                        waiver: null
+                      -
+                        id: 01je6q4m2z0000000000000119
+                        member:
+                          id: 01je6q4m2z0000000000000039
+                          member_no: '0004'
+                          name: 'Zawadi Mfano'
+                        reason: 'Absent from April meeting (2026-04-05)'
+                        amount:
+                          minor: 20000
+                          currency: KES
+                          formatted: 'KES 200.00'
+                        paid:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        remaining:
+                          minor: 20000
+                          currency: KES
+                          formatted: 'KES 200.00'
+                        status: outstanding
+                        charged_on: '2026-04-05'
+                        rule:
+                          id: 01je6q4m2z0000000000000107
+                          name: 'Missed meeting'
+                          type: absence
+                        meeting_id: 01je6q4m2z0000000000000108
+                        payments: []
+                        waiver: null
+                      -
+                        id: 01je6q4m2z0000000000000113
+                        member:
+                          id: 01je6q4m2z0000000000000017
+                          member_no: '0002'
+                          name: 'Baraka Mfano'
+                        reason: 'Absent from April meeting (2026-04-05)'
+                        amount:
+                          minor: 20000
+                          currency: KES
+                          formatted: 'KES 200.00'
+                        paid:
+                          minor: 0
+                          currency: KES
+                          formatted: 'KES 0.00'
+                        remaining:
+                          minor: 20000
+                          currency: KES
+                          formatted: 'KES 200.00'
+                        status: outstanding
+                        charged_on: '2026-04-05'
+                        rule:
+                          id: 01je6q4m2z0000000000000107
+                          name: 'Missed meeting'
+                          type: absence
+                        meeting_id: 01je6q4m2z0000000000000108
+                        payments: []
+                        waiver: null
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000126
+                        member:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000017
+                            member_no:
+                              type: string
+                              example: '0002'
+                            name:
+                              type: string
+                              example: 'Baraka Mfano'
+                        reason:
+                          type: string
+                          example: 'Left the meeting early without permission'
+                        amount:
+                          type: object
+                          properties:
+                            minor:
+                              type: integer
+                              example: 50000
+                            currency:
+                              type: string
+                              example: KES
+                            formatted:
+                              type: string
+                              example: 'KES 500.00'
+                        paid:
+                          type: object
+                          properties:
+                            minor:
+                              type: integer
+                              example: 20000
+                            currency:
+                              type: string
+                              example: KES
+                            formatted:
+                              type: string
+                              example: 'KES 200.00'
+                        remaining:
+                          type: object
+                          properties:
+                            minor:
+                              type: integer
+                              example: 30000
+                            currency:
+                              type: string
+                              example: KES
+                            formatted:
+                              type: string
+                              example: 'KES 300.00'
+                        status:
+                          type: string
+                          example: outstanding
+                        charged_on:
+                          type: string
+                          example: '2026-04-10'
+                        rule:
+                          type: string
+                          example: null
+                          nullable: true
+                        meeting_id:
+                          type: string
+                          example: null
+                          nullable: true
+                        payments:
+                          type: array
+                          example:
+                            -
+                              amount:
+                                minor: 20000
+                                currency: KES
+                                formatted: 'KES 200.00'
+                              method: cash
+                              received_on: '2026-04-10'
+                          items:
+                            type: object
+                            properties:
+                              amount:
+                                type: object
+                                properties:
+                                  minor:
+                                    type: integer
+                                    example: 20000
+                                  currency:
+                                    type: string
+                                    example: KES
+                                  formatted:
+                                    type: string
+                                    example: 'KES 200.00'
+                              method:
+                                type: string
+                                example: cash
+                              received_on:
+                                type: string
+                                example: '2026-04-10'
+                        waiver:
+                          type: string
+                          example: null
+                          nullable: true
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                        example: null
+                        nullable: true
+                      last:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev:
+                        type: string
+                        example: null
+                        nullable: true
+                      next:
+                        type: string
+                        example: null
+                        nullable: true
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type: string
+                        example: 'http://localhost/api/v1/groups/01je6q4m2z0000000000000001/fines'
+                      per_page:
+                        type: integer
+                        example: 25
+                      next_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+      tags:
+        - Fines
+    post:
+      summary: 'Charge a fine'
+      operationId: chargeAFine
+      description: 'Officials only: a custom fine, with what it is for. Rule-based fines are charged by the scheduler and by closing meetings.'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000126
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    reason: 'Left the meeting early without permission'
+                    amount:
+                      minor: 50000
+                      currency: KES
+                      formatted: 'KES 500.00'
+                    paid:
+                      minor: 0
+                      currency: KES
+                      formatted: 'KES 0.00'
+                    remaining:
+                      minor: 50000
+                      currency: KES
+                      formatted: 'KES 500.00'
+                    status: outstanding
+                    charged_on: '2026-04-10'
+                    rule: null
+                    meeting_id: null
+                    payments: []
+                    waiver: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000126
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      reason:
+                        type: string
+                        example: 'Left the meeting early without permission'
+                      amount:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 50000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 500.00'
+                      paid:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 0
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 0.00'
+                      remaining:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 50000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 500.00'
+                      status:
+                        type: string
+                        example: outstanding
+                      charged_on:
+                        type: string
+                        example: '2026-04-10'
+                      rule:
+                        type: string
+                        example: null
+                        nullable: true
+                      meeting_id:
+                        type: string
+                        example: null
+                        nullable: true
+                      payments:
+                        type: array
+                        example: []
+                      waiver:
+                        type: string
+                        example: null
+                        nullable: true
+      tags:
+        - Fines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                member_id:
+                  type: string
+                  description: 'A membership ID.'
+                  example: 01je6q4m2z0000000000000002
+                amount_minor:
+                  type: integer
+                  description: 'Integer cents.'
+                  example: 50000
+                reason:
+                  type: string
+                  description: 'What it is for, for the member.'
+                  example: 'Left the meeting early without permission'
+                charged_on:
+                  type: string
+                  description: 'Y-m-d, today or earlier. Defaults to today.'
+                  example: null
+              required:
+                - member_id
+                - amount_minor
+                - reason
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/fines/{fine}/payments':
+    post:
+      summary: 'Record a fine payment'
+      operationId: recordAFinePayment
+      description: 'The treasurer only. Part payments are fine; the fine is `paid` when nothing is left. More than is owed is a 422 `domain_rule`.'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000126
+                    member:
+                      id: 01je6q4m2z0000000000000017
+                      member_no: '0002'
+                      name: 'Baraka Mfano'
+                    reason: 'Left the meeting early without permission'
+                    amount:
+                      minor: 50000
+                      currency: KES
+                      formatted: 'KES 500.00'
+                    paid:
+                      minor: 20000
+                      currency: KES
+                      formatted: 'KES 200.00'
+                    remaining:
+                      minor: 30000
+                      currency: KES
+                      formatted: 'KES 300.00'
+                    status: outstanding
+                    charged_on: '2026-04-10'
+                    rule: null
+                    meeting_id: null
+                    payments:
+                      -
+                        amount:
+                          minor: 20000
+                          currency: KES
+                          formatted: 'KES 200.00'
+                        method: cash
+                        received_on: '2026-04-10'
+                    waiver: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000126
+                      member:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            example: 01je6q4m2z0000000000000017
+                          member_no:
+                            type: string
+                            example: '0002'
+                          name:
+                            type: string
+                            example: 'Baraka Mfano'
+                      reason:
+                        type: string
+                        example: 'Left the meeting early without permission'
+                      amount:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 50000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 500.00'
+                      paid:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 20000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 200.00'
+                      remaining:
+                        type: object
+                        properties:
+                          minor:
+                            type: integer
+                            example: 30000
+                          currency:
+                            type: string
+                            example: KES
+                          formatted:
+                            type: string
+                            example: 'KES 300.00'
+                      status:
+                        type: string
+                        example: outstanding
+                      charged_on:
+                        type: string
+                        example: '2026-04-10'
+                      rule:
+                        type: string
+                        example: null
+                        nullable: true
+                      meeting_id:
+                        type: string
+                        example: null
+                        nullable: true
+                      payments:
+                        type: array
+                        example:
+                          -
+                            amount:
+                              minor: 20000
+                              currency: KES
+                              formatted: 'KES 200.00'
+                            method: cash
+                            received_on: '2026-04-10'
+                        items:
+                          type: object
+                          properties:
+                            amount:
+                              type: object
+                              properties:
+                                minor:
+                                  type: integer
+                                  example: 20000
+                                currency:
+                                  type: string
+                                  example: KES
+                                formatted:
+                                  type: string
+                                  example: 'KES 200.00'
+                            method:
+                              type: string
+                              example: cash
+                            received_on:
+                              type: string
+                              example: '2026-04-10'
+                      waiver:
+                        type: string
+                        example: null
+                        nullable: true
+      tags:
+        - Fines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount_minor:
+                  type: integer
+                  description: 'Integer cents, at most what is still owed.'
+                  example: 10000
+                method:
+                  type: string
+                  description: '`cash` or `mpesa`.'
+                  example: cash
+                received_on:
+                  type: string
+                  description: 'Y-m-d, today or earlier.'
+                  example: '2026-04-10'
+              required:
+                - amount_minor
+                - method
+                - received_on
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: fine
+        description: 'The fine.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/fines/{fine}/waiver':
+    post:
+      summary: 'Ask to waive a fine'
+      operationId: askToWaiveAFine
+      description: 'Officials only, for a fine nothing has been paid on. A different official decides.'
+      parameters: []
+      responses: {}
+      tags:
+        - Fines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  description: 'Why, for the deciding official.'
+                  example: 'She was in hospital; the chair confirmed.'
+              required:
+                - reason
+    put:
+      summary: 'Decide a waiver'
+      operationId: decideAWaiver
+      description: 'A different official from the one who asked. Approving reverses the charge in the ledger.'
+      parameters: []
+      responses: {}
+      tags:
+        - Fines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                approve:
+                  type: boolean
+                  description: 'Approve or reject.'
+                  example: true
+                note:
+                  type: string
+                  description: Optional.
+                  example: null
+              required:
+                - approve
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: fine
+        description: 'The fine.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/fine-rules':
+    get:
+      summary: 'List fine rules'
+      operationId: listFineRules
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000107
+                      name: 'Missed meeting'
+                      type: absence
+                      amount:
+                        minor: 20000
+                        currency: KES
+                        formatted: 'KES 200.00'
+                      rate_bp: null
+                      schedule: null
+                      grace_days: 0
+                      starts_on: '2026-01-01'
+                      active: true
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000107
+                        name: 'Missed meeting'
+                        type: absence
+                        amount:
+                          minor: 20000
+                          currency: KES
+                          formatted: 'KES 200.00'
+                        rate_bp: null
+                        schedule: null
+                        grace_days: 0
+                        starts_on: '2026-01-01'
+                        active: true
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000107
+                        name:
+                          type: string
+                          example: 'Missed meeting'
+                        type:
+                          type: string
+                          example: absence
+                        amount:
+                          type: object
+                          properties:
+                            minor:
+                              type: integer
+                              example: 20000
+                            currency:
+                              type: string
+                              example: KES
+                            formatted:
+                              type: string
+                              example: 'KES 200.00'
+                        rate_bp:
+                          type: string
+                          example: null
+                          nullable: true
+                        schedule:
+                          type: string
+                          example: null
+                          nullable: true
+                        grace_days:
+                          type: integer
+                          example: 0
+                        starts_on:
+                          type: string
+                          example: '2026-01-01'
+                        active:
+                          type: boolean
+                          example: true
+      tags:
+        - Fines
+    post:
+      summary: 'Add a fine rule'
+      operationId: addAFineRule
+      description: 'The chairperson or the treasurer. A rule is a fixed `amount_minor`, or for late contributions a `rate_bp` of what the period expected; late contributions name their schedule. It fines only deadlines from `starts_on` (default today).'
+      parameters: []
+      responses: {}
+      tags:
+        - Fines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Shown with each fine.'
+                  example: 'Late savings'
+                type:
+                  type: string
+                  description: '`late_contribution`, `absence`, `late_arrival` or `custom`.'
+                  example: late_contribution
+                amount_minor:
+                  type: integer
+                  description: 'A fixed amount, in cents.'
+                  example: 10000
+                rate_bp:
+                  type: integer
+                  description: 'Late contributions only: basis points of the amount due.'
+                  example: null
+                schedule_id:
+                  type: string
+                  description: 'Late contributions only.'
+                  example: 01je6q4m2z0000000000000018
+                grace_days:
+                  type: integer
+                  description: 'Days after the due date before the fine (0 to 60).'
+                  example: 3
+              required:
+                - name
+                - type
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/fine-rules/{rule}':
+    put:
+      summary: 'Change a fine rule'
+      operationId: changeAFineRule
+      description: 'The chairperson or the treasurer: rename, change the amount, rate or grace days, or switch it off and on. Its type and schedule stay.'
+      parameters: []
+      responses: {}
+      tags:
+        - Fines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                active:
+                  type: boolean
+                  description: "Off stops new fines; on again doesn't fine the days it was off."
+                  example: false
+              required:
+                - active
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: rule
+        description: ''
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
         required: true
         schema:
           type: string

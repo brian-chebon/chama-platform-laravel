@@ -59,6 +59,7 @@ final readonly class ChargeFine
                     'meeting_id' => $meeting?->getKey(),
                     'reason' => $reason,
                     'amount_minor' => $amount,
+                    'paid_minor' => Money::zero(),
                     'status' => FineStatus::Outstanding,
                     'charged_on' => $chargedOn->toDateString(),
                     'charged_by' => $chargedBy?->getKey(),

@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     CalendarDays,
+    Gavel,
     HandCoins,
     House,
     Landmark,
@@ -28,6 +29,7 @@ import { useTrans } from '@/hooks/use-trans';
 import { dashboard } from '@/routes';
 import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
+import { index as fines } from '@/routes/groups/fines';
 import { index as loans } from '@/routes/groups/loans';
 import { index as meetings } from '@/routes/groups/meetings';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
@@ -59,6 +61,11 @@ export function AppSidebar() {
                   title: t('Contributions'),
                   href: contributions(currentGroup.id),
                   icon: HandCoins,
+              },
+              {
+                  title: t('Fines'),
+                  href: fines(currentGroup.id),
+                  icon: Gavel,
               },
               {
                   title: t('Loans'),

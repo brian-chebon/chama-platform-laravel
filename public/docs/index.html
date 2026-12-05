@@ -166,6 +166,37 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-fines" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="fines">
+                    <a href="#fines">Fines</a>
+                </li>
+                                    <ul id="tocify-subheader-fines" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="fines-GETapi-v1-groups--group--fines">
+                                <a href="#fines-GETapi-v1-groups--group--fines">List fines</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="fines-POSTapi-v1-groups--group--fines">
+                                <a href="#fines-POSTapi-v1-groups--group--fines">Charge a fine</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="fines-POSTapi-v1-groups--group--fines--fine--payments">
+                                <a href="#fines-POSTapi-v1-groups--group--fines--fine--payments">Record a fine payment</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="fines-POSTapi-v1-groups--group--fines--fine--waiver">
+                                <a href="#fines-POSTapi-v1-groups--group--fines--fine--waiver">Ask to waive a fine</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="fines-PUTapi-v1-groups--group--fines--fine--waiver">
+                                <a href="#fines-PUTapi-v1-groups--group--fines--fine--waiver">Decide a waiver</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="fines-GETapi-v1-groups--group--fine-rules">
+                                <a href="#fines-GETapi-v1-groups--group--fine-rules">List fine rules</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="fines-POSTapi-v1-groups--group--fine-rules">
+                                <a href="#fines-POSTapi-v1-groups--group--fine-rules">Add a fine rule</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="fines-PUTapi-v1-groups--group--fine-rules--rule-">
+                                <a href="#fines-PUTapi-v1-groups--group--fine-rules--rule-">Change a fine rule</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-loans" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="loans">
                     <a href="#loans">Loans</a>
@@ -3838,6 +3869,1615 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Log entries to read, 1 to 500. Default 200. Must be between 1 and 500. Example: <code>200</code></p>
             </div>
                 </form>
+
+                <h1 id="fines">Fines</h1>
+
+    
+
+                                <h2 id="fines-GETapi-v1-groups--group--fines">List fines</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Newest first. Members see their own; officials see everyone's, can filter by member, and see a waiver waiting for a second official under <code>waiver</code>.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--fines">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fines?status=outstanding&amp;per_page=25" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fines"
+);
+
+const params = {
+    "status": "outstanding",
+    "per_page": "25",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--fines">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000126&quot;,
+            &quot;member&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+                &quot;member_no&quot;: &quot;0002&quot;,
+                &quot;name&quot;: &quot;Baraka Mfano&quot;
+            },
+            &quot;reason&quot;: &quot;Left the meeting early without permission&quot;,
+            &quot;amount&quot;: {
+                &quot;minor&quot;: 50000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 500.00&quot;
+            },
+            &quot;paid&quot;: {
+                &quot;minor&quot;: 20000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 200.00&quot;
+            },
+            &quot;remaining&quot;: {
+                &quot;minor&quot;: 30000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 300.00&quot;
+            },
+            &quot;status&quot;: &quot;outstanding&quot;,
+            &quot;charged_on&quot;: &quot;2026-04-10&quot;,
+            &quot;rule&quot;: null,
+            &quot;meeting_id&quot;: null,
+            &quot;payments&quot;: [
+                {
+                    &quot;amount&quot;: {
+                        &quot;minor&quot;: 20000,
+                        &quot;currency&quot;: &quot;KES&quot;,
+                        &quot;formatted&quot;: &quot;KES 200.00&quot;
+                    },
+                    &quot;method&quot;: &quot;cash&quot;,
+                    &quot;received_on&quot;: &quot;2026-04-10&quot;
+                }
+            ],
+            &quot;waiver&quot;: null
+        },
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000119&quot;,
+            &quot;member&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000039&quot;,
+                &quot;member_no&quot;: &quot;0004&quot;,
+                &quot;name&quot;: &quot;Zawadi Mfano&quot;
+            },
+            &quot;reason&quot;: &quot;Absent from April meeting (2026-04-05)&quot;,
+            &quot;amount&quot;: {
+                &quot;minor&quot;: 20000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 200.00&quot;
+            },
+            &quot;paid&quot;: {
+                &quot;minor&quot;: 0,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 0.00&quot;
+            },
+            &quot;remaining&quot;: {
+                &quot;minor&quot;: 20000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 200.00&quot;
+            },
+            &quot;status&quot;: &quot;outstanding&quot;,
+            &quot;charged_on&quot;: &quot;2026-04-05&quot;,
+            &quot;rule&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000107&quot;,
+                &quot;name&quot;: &quot;Missed meeting&quot;,
+                &quot;type&quot;: &quot;absence&quot;
+            },
+            &quot;meeting_id&quot;: &quot;01je6q4m2z0000000000000108&quot;,
+            &quot;payments&quot;: [],
+            &quot;waiver&quot;: null
+        },
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000113&quot;,
+            &quot;member&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+                &quot;member_no&quot;: &quot;0002&quot;,
+                &quot;name&quot;: &quot;Baraka Mfano&quot;
+            },
+            &quot;reason&quot;: &quot;Absent from April meeting (2026-04-05)&quot;,
+            &quot;amount&quot;: {
+                &quot;minor&quot;: 20000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 200.00&quot;
+            },
+            &quot;paid&quot;: {
+                &quot;minor&quot;: 0,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 0.00&quot;
+            },
+            &quot;remaining&quot;: {
+                &quot;minor&quot;: 20000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 200.00&quot;
+            },
+            &quot;status&quot;: &quot;outstanding&quot;,
+            &quot;charged_on&quot;: &quot;2026-04-05&quot;,
+            &quot;rule&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000107&quot;,
+                &quot;name&quot;: &quot;Missed meeting&quot;,
+                &quot;type&quot;: &quot;absence&quot;
+            },
+            &quot;meeting_id&quot;: &quot;01je6q4m2z0000000000000108&quot;,
+            &quot;payments&quot;: [],
+            &quot;waiver&quot;: null
+        }
+    ],
+    &quot;links&quot;: {
+        &quot;first&quot;: null,
+        &quot;last&quot;: null,
+        &quot;prev&quot;: null,
+        &quot;next&quot;: null
+    },
+    &quot;meta&quot;: {
+        &quot;path&quot;: &quot;http://localhost/api/v1/groups/01je6q4m2z0000000000000001/fines&quot;,
+        &quot;per_page&quot;: 25,
+        &quot;next_cursor&quot;: null,
+        &quot;prev_cursor&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--fines" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--fines"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--fines"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--fines" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--fines">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--fines" data-method="GET"
+      data-path="api/v1/groups/{group}/fines"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--fines', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/fines</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--fines"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--fines"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--fines"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--fines"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-v1-groups--group--fines"
+               value="outstanding"
+               data-component="query">
+    <br>
+<p><code>outstanding</code>, <code>paid</code> or <code>waived</code>. Example: <code>outstanding</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>outstanding</code></li> <li><code>paid</code></li> <li><code>waived</code></li></ul>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>member</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="member"                data-endpoint="GETapi-v1-groups--group--fines"
+               value=""
+               data-component="query">
+    <br>
+<p>Officials only: one member's fines (a membership ID). Must be 26 characters.</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-groups--group--fines"
+               value="25"
+               data-component="query">
+    <br>
+<p>Page size. Default 25. Must be between 1 and 100. Example: <code>25</code></p>
+            </div>
+                </form>
+
+                    <h2 id="fines-POSTapi-v1-groups--group--fines">Charge a fine</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only: a custom fine, with what it is for. Rule-based fines are charged by the scheduler and by closing meetings.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--fines">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fines" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"member_id\": \"01je6q4m2z0000000000000002\",
+    \"amount_minor\": 50000,
+    \"reason\": \"Left the meeting early without permission\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fines"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "member_id": "01je6q4m2z0000000000000002",
+    "amount_minor": 50000,
+    "reason": "Left the meeting early without permission"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--fines">
+            <blockquote>
+            <p>Example response (201):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000126&quot;,
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;reason&quot;: &quot;Left the meeting early without permission&quot;,
+        &quot;amount&quot;: {
+            &quot;minor&quot;: 50000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 500.00&quot;
+        },
+        &quot;paid&quot;: {
+            &quot;minor&quot;: 0,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 0.00&quot;
+        },
+        &quot;remaining&quot;: {
+            &quot;minor&quot;: 50000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 500.00&quot;
+        },
+        &quot;status&quot;: &quot;outstanding&quot;,
+        &quot;charged_on&quot;: &quot;2026-04-10&quot;,
+        &quot;rule&quot;: null,
+        &quot;meeting_id&quot;: null,
+        &quot;payments&quot;: [],
+        &quot;waiver&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--fines" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--fines"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--fines"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--fines" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--fines">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--fines" data-method="POST"
+      data-path="api/v1/groups/{group}/fines"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--fines', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/fines</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--fines"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--fines"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--fines"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--fines"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>member_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="member_id"                data-endpoint="POSTapi-v1-groups--group--fines"
+               value="01je6q4m2z0000000000000002"
+               data-component="body">
+    <br>
+<p>A membership ID. Example: <code>01je6q4m2z0000000000000002</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>amount_minor</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="amount_minor"                data-endpoint="POSTapi-v1-groups--group--fines"
+               value="50000"
+               data-component="body">
+    <br>
+<p>Integer cents. Example: <code>50000</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>reason</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="reason"                data-endpoint="POSTapi-v1-groups--group--fines"
+               value="Left the meeting early without permission"
+               data-component="body">
+    <br>
+<p>What it is for, for the member. Example: <code>Left the meeting early without permission</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>charged_on</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="charged_on"                data-endpoint="POSTapi-v1-groups--group--fines"
+               value=""
+               data-component="body">
+    <br>
+<p>Y-m-d, today or earlier. Defaults to today.</p>
+        </div>
+        </form>
+
+                    <h2 id="fines-POSTapi-v1-groups--group--fines--fine--payments">Record a fine payment</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The treasurer only. Part payments are fine; the fine is <code>paid</code> when nothing is left. More than is owed is a 422 <code>domain_rule</code>.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--fines--fine--payments">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fines/58C6f7nnFCJ9M6rjyc6rTKMzn6/payments" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"amount_minor\": 10000,
+    \"method\": \"cash\",
+    \"received_on\": \"2026-04-10\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fines/58C6f7nnFCJ9M6rjyc6rTKMzn6/payments"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "amount_minor": 10000,
+    "method": "cash",
+    "received_on": "2026-04-10"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--fines--fine--payments">
+            <blockquote>
+            <p>Example response (201):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000126&quot;,
+        &quot;member&quot;: {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000017&quot;,
+            &quot;member_no&quot;: &quot;0002&quot;,
+            &quot;name&quot;: &quot;Baraka Mfano&quot;
+        },
+        &quot;reason&quot;: &quot;Left the meeting early without permission&quot;,
+        &quot;amount&quot;: {
+            &quot;minor&quot;: 50000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 500.00&quot;
+        },
+        &quot;paid&quot;: {
+            &quot;minor&quot;: 20000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 200.00&quot;
+        },
+        &quot;remaining&quot;: {
+            &quot;minor&quot;: 30000,
+            &quot;currency&quot;: &quot;KES&quot;,
+            &quot;formatted&quot;: &quot;KES 300.00&quot;
+        },
+        &quot;status&quot;: &quot;outstanding&quot;,
+        &quot;charged_on&quot;: &quot;2026-04-10&quot;,
+        &quot;rule&quot;: null,
+        &quot;meeting_id&quot;: null,
+        &quot;payments&quot;: [
+            {
+                &quot;amount&quot;: {
+                    &quot;minor&quot;: 20000,
+                    &quot;currency&quot;: &quot;KES&quot;,
+                    &quot;formatted&quot;: &quot;KES 200.00&quot;
+                },
+                &quot;method&quot;: &quot;cash&quot;,
+                &quot;received_on&quot;: &quot;2026-04-10&quot;
+            }
+        ],
+        &quot;waiver&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--fines--fine--payments" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--fines--fine--payments"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--fines--fine--payments"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--fines--fine--payments" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--fines--fine--payments">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--fines--fine--payments" data-method="POST"
+      data-path="api/v1/groups/{group}/fines/{fine}/payments"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--fines--fine--payments', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/fines/{fine}/payments</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--fines--fine--payments"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--fines--fine--payments"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--fines--fine--payments"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--fines--fine--payments"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>fine</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="fine"                data-endpoint="POSTapi-v1-groups--group--fines--fine--payments"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The fine. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>amount_minor</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="amount_minor"                data-endpoint="POSTapi-v1-groups--group--fines--fine--payments"
+               value="10000"
+               data-component="body">
+    <br>
+<p>Integer cents, at most what is still owed. Example: <code>10000</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>method</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="method"                data-endpoint="POSTapi-v1-groups--group--fines--fine--payments"
+               value="cash"
+               data-component="body">
+    <br>
+<p><code>cash</code> or <code>mpesa</code>. Example: <code>cash</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>received_on</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="received_on"                data-endpoint="POSTapi-v1-groups--group--fines--fine--payments"
+               value="2026-04-10"
+               data-component="body">
+    <br>
+<p>Y-m-d, today or earlier. Example: <code>2026-04-10</code></p>
+        </div>
+        </form>
+
+                    <h2 id="fines-POSTapi-v1-groups--group--fines--fine--waiver">Ask to waive a fine</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Officials only, for a fine nothing has been paid on. A different official decides.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--fines--fine--waiver">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fines/58C6f7nnFCJ9M6rjyc6rTKMzn6/waiver" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"reason\": \"She was in hospital; the chair confirmed.\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fines/58C6f7nnFCJ9M6rjyc6rTKMzn6/waiver"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "reason": "She was in hospital; the chair confirmed."
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--fines--fine--waiver">
+</span>
+<span id="execution-results-POSTapi-v1-groups--group--fines--fine--waiver" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--fines--fine--waiver"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--fines--fine--waiver"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--fines--fine--waiver" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--fines--fine--waiver">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--fines--fine--waiver" data-method="POST"
+      data-path="api/v1/groups/{group}/fines/{fine}/waiver"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--fines--fine--waiver', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/fines/{fine}/waiver</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--fines--fine--waiver"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--fines--fine--waiver"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--fines--fine--waiver"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--fines--fine--waiver"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>fine</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="fine"                data-endpoint="POSTapi-v1-groups--group--fines--fine--waiver"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The fine. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>reason</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="reason"                data-endpoint="POSTapi-v1-groups--group--fines--fine--waiver"
+               value="She was in hospital; the chair confirmed."
+               data-component="body">
+    <br>
+<p>Why, for the deciding official. Example: <code>She was in hospital; the chair confirmed.</code></p>
+        </div>
+        </form>
+
+                    <h2 id="fines-PUTapi-v1-groups--group--fines--fine--waiver">Decide a waiver</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>A different official from the one who asked. Approving reverses the charge in the ledger.</p>
+
+<span id="example-requests-PUTapi-v1-groups--group--fines--fine--waiver">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fines/58C6f7nnFCJ9M6rjyc6rTKMzn6/waiver" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"approve\": true
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fines/58C6f7nnFCJ9M6rjyc6rTKMzn6/waiver"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "approve": true
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-groups--group--fines--fine--waiver">
+</span>
+<span id="execution-results-PUTapi-v1-groups--group--fines--fine--waiver" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-groups--group--fines--fine--waiver"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-groups--group--fines--fine--waiver"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-groups--group--fines--fine--waiver" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-groups--group--fines--fine--waiver">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-groups--group--fines--fine--waiver" data-method="PUT"
+      data-path="api/v1/groups/{group}/fines/{fine}/waiver"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-groups--group--fines--fine--waiver', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/groups/{group}/fines/{fine}/waiver</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="PUTapi-v1-groups--group--fines--fine--waiver"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-groups--group--fines--fine--waiver"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-groups--group--fines--fine--waiver"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="PUTapi-v1-groups--group--fines--fine--waiver"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>fine</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="fine"                data-endpoint="PUTapi-v1-groups--group--fines--fine--waiver"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>The fine. Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>approve</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-v1-groups--group--fines--fine--waiver" style="display: none">
+            <input type="radio" name="approve"
+                   value="true"
+                   data-endpoint="PUTapi-v1-groups--group--fines--fine--waiver"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-groups--group--fines--fine--waiver" style="display: none">
+            <input type="radio" name="approve"
+                   value="false"
+                   data-endpoint="PUTapi-v1-groups--group--fines--fine--waiver"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Approve or reject. Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>note</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="note"                data-endpoint="PUTapi-v1-groups--group--fines--fine--waiver"
+               value=""
+               data-component="body">
+    <br>
+<p>Optional.</p>
+        </div>
+        </form>
+
+                    <h2 id="fines-GETapi-v1-groups--group--fine-rules">List fine rules</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-groups--group--fine-rules">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fine-rules" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fine-rules"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--fine-rules">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000107&quot;,
+            &quot;name&quot;: &quot;Missed meeting&quot;,
+            &quot;type&quot;: &quot;absence&quot;,
+            &quot;amount&quot;: {
+                &quot;minor&quot;: 20000,
+                &quot;currency&quot;: &quot;KES&quot;,
+                &quot;formatted&quot;: &quot;KES 200.00&quot;
+            },
+            &quot;rate_bp&quot;: null,
+            &quot;schedule&quot;: null,
+            &quot;grace_days&quot;: 0,
+            &quot;starts_on&quot;: &quot;2026-01-01&quot;,
+            &quot;active&quot;: true
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--fine-rules" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--fine-rules"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--fine-rules"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--fine-rules" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--fine-rules">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--fine-rules" data-method="GET"
+      data-path="api/v1/groups/{group}/fine-rules"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--fine-rules', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/fine-rules</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--fine-rules"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--fine-rules"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--fine-rules"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--fine-rules"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="fines-POSTapi-v1-groups--group--fine-rules">Add a fine rule</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The chairperson or the treasurer. A rule is a fixed <code>amount_minor</code>, or for late contributions a <code>rate_bp</code> of what the period expected; late contributions name their schedule. It fines only deadlines from <code>starts_on</code> (default today).</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--fine-rules">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fine-rules" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"Late savings\",
+    \"type\": \"late_contribution\",
+    \"amount_minor\": 10000,
+    \"schedule_id\": \"01je6q4m2z0000000000000018\",
+    \"grace_days\": 3
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fine-rules"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "Late savings",
+    "type": "late_contribution",
+    "amount_minor": 10000,
+    "schedule_id": "01je6q4m2z0000000000000018",
+    "grace_days": 3
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--fine-rules">
+</span>
+<span id="execution-results-POSTapi-v1-groups--group--fine-rules" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--fine-rules"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--fine-rules"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--fine-rules" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--fine-rules">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--fine-rules" data-method="POST"
+      data-path="api/v1/groups/{group}/fine-rules"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--fine-rules', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/fine-rules</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--fine-rules"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--fine-rules"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--fine-rules"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--fine-rules"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="POSTapi-v1-groups--group--fine-rules"
+               value="Late savings"
+               data-component="body">
+    <br>
+<p>Shown with each fine. Example: <code>Late savings</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="type"                data-endpoint="POSTapi-v1-groups--group--fine-rules"
+               value="late_contribution"
+               data-component="body">
+    <br>
+<p><code>late_contribution</code>, <code>absence</code>, <code>late_arrival</code> or <code>custom</code>. Example: <code>late_contribution</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>amount_minor</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="amount_minor"                data-endpoint="POSTapi-v1-groups--group--fine-rules"
+               value="10000"
+               data-component="body">
+    <br>
+<p>A fixed amount, in cents. Example: <code>10000</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>rate_bp</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="rate_bp"                data-endpoint="POSTapi-v1-groups--group--fine-rules"
+               value=""
+               data-component="body">
+    <br>
+<p>Late contributions only: basis points of the amount due.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>schedule_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="schedule_id"                data-endpoint="POSTapi-v1-groups--group--fine-rules"
+               value="01je6q4m2z0000000000000018"
+               data-component="body">
+    <br>
+<p>Late contributions only. Example: <code>01je6q4m2z0000000000000018</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>grace_days</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="grace_days"                data-endpoint="POSTapi-v1-groups--group--fine-rules"
+               value="3"
+               data-component="body">
+    <br>
+<p>Days after the due date before the fine (0 to 60). Example: <code>3</code></p>
+        </div>
+        </form>
+
+                    <h2 id="fines-PUTapi-v1-groups--group--fine-rules--rule-">Change a fine rule</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The chairperson or the treasurer: rename, change the amount, rate or grace days, or switch it off and on. Its type and schedule stay.</p>
+
+<span id="example-requests-PUTapi-v1-groups--group--fine-rules--rule-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fine-rules/58C6f7nnFCJ9M6rjyc6rTKMzn6" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"active\": false
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/fine-rules/58C6f7nnFCJ9M6rjyc6rTKMzn6"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "active": false
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-groups--group--fine-rules--rule-">
+</span>
+<span id="execution-results-PUTapi-v1-groups--group--fine-rules--rule-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-groups--group--fine-rules--rule-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-groups--group--fine-rules--rule-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-groups--group--fine-rules--rule-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-groups--group--fine-rules--rule-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-groups--group--fine-rules--rule-" data-method="PUT"
+      data-path="api/v1/groups/{group}/fine-rules/{rule}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-groups--group--fine-rules--rule-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/groups/{group}/fine-rules/{rule}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="PUTapi-v1-groups--group--fine-rules--rule-"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-groups--group--fine-rules--rule-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-groups--group--fine-rules--rule-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="PUTapi-v1-groups--group--fine-rules--rule-"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>rule</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="rule"                data-endpoint="PUTapi-v1-groups--group--fine-rules--rule-"
+               value="58C6f7nnFCJ9M6rjyc6rTKMzn6"
+               data-component="url">
+    <br>
+<p>Example: <code>58C6f7nnFCJ9M6rjyc6rTKMzn6</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>active</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-v1-groups--group--fine-rules--rule-" style="display: none">
+            <input type="radio" name="active"
+                   value="true"
+                   data-endpoint="PUTapi-v1-groups--group--fine-rules--rule-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-groups--group--fine-rules--rule-" style="display: none">
+            <input type="radio" name="active"
+                   value="false"
+                   data-endpoint="PUTapi-v1-groups--group--fine-rules--rule-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Off stops new fines; on again doesn't fine the days it was off. Example: <code>false</code></p>
+        </div>
+        </form>
 
                 <h1 id="loans">Loans</h1>
 
