@@ -22,3 +22,7 @@ The project is in development and only the `main` branch is supported. No deploy
   and the outcome, never what was typed (`app/Domain/Audit`).
 - **Your data:** each person can see the phones signed in to their account and sign one out, and download everything
   held about them (Settings → Devices and data).
+- **Closing an account:** someone in no group is deleted. A member's account is anonymised instead, because the
+  group's books must keep what they paid and borrowed: the name becomes "Former member", and the email, phone,
+  password, two-factor secrets, passkeys, sign-ins and messages are removed; each membership is marked exited and keeps
+  its number. Not while the person owes on a loan or holds an office.

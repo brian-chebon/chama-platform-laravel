@@ -593,5 +593,16 @@
     "Your data": "Data yako",
     "Download everything this service holds about you: your profile, and in each group your records, loans, fines and attendance.": "Pakua kila kitu huduma hii inachohifadhi kukuhusu: wasifu wako, na katika kila kikundi rekodi zako, mikopo, faini na mahudhurio.",
     "Download my data": "Pakua data yangu",
-    "Signed out of that phone.": "Umetoka kwenye simu hiyo."
+    "Signed out of that phone.": "Umetoka kwenye simu hiyo.",
+    "Close account": "Funga akaunti",
+    "Take your name, phone, email and sign-ins off the platform.": "Ondoa jina lako, simu, barua pepe na njia za kuingia kwenye jukwaa.",
+    "Warning": "Tahadhari",
+    "This cannot be undone. Your groups keep what you paid and borrowed, as the law and their books require, under your member number and \"Former member\".": "Hili haliwezi kutenduliwa. Vikundi vyako vitabaki na rekodi za ulicholipa na kukopa, kama sheria na vitabu vyao vinavyotaka, chini ya nambari yako ya uanachama na \"Mwanachama wa zamani\".",
+    "Close your account?": "Ufunge akaunti yako?",
+    "You will be signed out everywhere and leave every group. If you might want a copy of your records, download it first from Devices and data. Enter your password to confirm.": "Utatolewa kila mahali na kuondoka katika kila kikundi. Ukihitaji nakala ya rekodi zako, ipakue kwanza kutoka Vifaa na data. Weka nenosiri lako kuthibitisha.",
+    "Password": "Nenosiri",
+    "Cancel": "Ghairi",
+    "Former member": "Mwanachama wa zamani",
+    "You still owe on a loan in :group. Repay it, or ask the treasurer, before closing your account.": "Bado unadaiwa mkopo katika :group. Ulipe, au zungumza na mweka hazina, kabla ya kufunga akaunti yako.",
+    "You are an official of :group. Hand the role to another member before closing your account.": "Wewe ni kiongozi wa :group. Mkabidhi mwanachama mwingine wadhifa huo kabla ya kufunga akaunti yako."
 }

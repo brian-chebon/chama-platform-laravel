@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Settings;
 
 use App\Domain\Identity\Actions\RequestEmailChange;
+use App\Domain\Identity\CloseAccount;
+use App\Domain\Identity\Exceptions\AccountCannotClose;
 use App\Domain\Identity\Exceptions\TooManyEmailChanges;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
@@ -69,13 +71,19 @@ class ProfileController extends Controller
     /**
      * Delete the user's profile.
      */
-    public function destroy(ProfileDeleteRequest $request): RedirectResponse
+    public function destroy(ProfileDeleteRequest $request, CloseAccount $closeAccount): RedirectResponse
     {
         $user = $request->user();
 
-        Auth::logout();
+        try {
+            $closeAccount->ensureCanClose($user);
+        } catch (AccountCannotClose $e) {
+            return back()->withErrors(['account' => $e->getMessage()]);
+        }
 
-        $user->delete();
+        // Signing out first: signing out after would save the user again (it renews the remember token).
+        Auth::logout();
+        $closeAccount->handle($user);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

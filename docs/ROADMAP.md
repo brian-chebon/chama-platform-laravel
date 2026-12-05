@@ -212,6 +212,10 @@ Section references (§) point to `docs/SPEC.md`.
     the form) with a page for officials; Settings → Devices and data, to sign out a phone and download a JSON copy of
     everything held about the person; `SECURITY.md` says what the platform does. Still to do: anonymisation on exit,
     browser-session management, and the ZAP scan (needs staging).
+  - 2026-12-05: closing an account anonymises a member (name "Former member"; contact details, secrets, passkeys,
+    sign-ins and messages removed; memberships exited, numbers kept) and deletes someone in no group; refused while
+    the person owes on a loan or holds an office. Replaces the old "can't be deleted yet" guard. Still to do:
+    browser-session management and the ZAP scan.
 - [ ] Accessibility pass with axe in browser tests (WCAG 2.2 AA on core pages).
 - [ ] Browser tests for login + 2FA, recording a contribution, approving a loan, and the STK flow with the fake gateway.
 
