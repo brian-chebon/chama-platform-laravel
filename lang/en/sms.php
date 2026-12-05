@@ -7,5 +7,5 @@ declare(strict_types=1);
 
 return [
     'otp' => 'Your :app code is :code. It expires in :minutes minutes. Never share it, not even with an official.',
-    'invite' => ':inviter added you to :group on :app as member :member_no. Get the app or open :url and sign in with this phone number.',
+    'invite' => ':inviter added you to :group on :app as member :member_no. To answer, open :url on your phone and sign in with this number.',
 ];

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\AssetLinksController;
 use App\Http\Controllers\Web\ConfirmEmailController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\GroupController;
@@ -37,12 +38,17 @@ use App\Http\Controllers\Web\Groups\Reconciliation\ReconciliationController;
 use App\Http\Controllers\Web\Groups\Reconciliation\ReconciliationRunController;
 use App\Http\Controllers\Web\Groups\Reports\ReportController;
 use App\Http\Controllers\Web\Groups\Reports\ReportExportController;
+use App\Http\Controllers\Web\JoinController;
 use App\Http\Controllers\Web\LocaleController;
 use App\Http\Controllers\Web\MemberStatementPdfController;
 use App\Http\Controllers\Web\NotificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+
+// Join links (app SPEC §3.11): the file that lets the Android app open them, and the page for everyone else.
+Route::get('.well-known/assetlinks.json', AssetLinksController::class)->name('assetlinks');
+Route::get('join/{invite}', JoinController::class)->whereUlid('invite')->middleware('throttle:60,1')->name('join');
 
 // English or Kiswahili, for guests too (SPEC §16).
 Route::put('locale', LocaleController::class)->middleware('throttle:30,1')->name('locale.update');

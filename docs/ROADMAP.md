@@ -45,6 +45,10 @@ Section references (§) point to `docs/SPEC.md`.
   plus cross-tenant feature tests (§3, CLAUDE.md rule 1).
 - [x] Users, memberships and invites (SMS/email link). Roles as a membership column (ADR 0006). Policies (§1, §12).
   - [x] Invite by phone over the API with an SMS, accept/decline, re-invite after exit, phone-only users.
+  - [x] 2026-12-05: join links for the app (app SPEC §3.11): the invite text links to `/join/{invite}`, which the
+    Android app opens through App Links (`/.well-known/assetlinks.json` from `ANDROID_APP_PACKAGES` and
+    `ANDROID_APP_SHA256`); in a browser the page says to get the app, names no group or person, and uses the
+    invitee's language.
   - [x] Web screens for inviting, and a way for members to add and verify their own email.
   - 2026-12-03: `PUT me/email` keeps the address in `pending_email` and mails a signed link. The page behind it
     confirms with a button (mail scanners only open links), then sends a phone-only member on to choose a web

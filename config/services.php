@@ -39,6 +39,15 @@ return [
     // every prompt is "paid" a few seconds later. `daraja` calls the sandbox or production per MPESA_ENV.
     // The consumer key, secret, shortcode and passkey here are the platform's sandbox test app, used only when a group
     // has no M-Pesa settings of its own and MPESA_ENV=sandbox. Each group's real paybill lives in mpesa_settings.
+    // The Android app, for join links (app SPEC §3.11): /.well-known/assetlinks.json names these packages and the
+    // SHA-256 of their signing certificate (Play Console → App integrity), comma-separated. The store link is shown on
+    // the join page to people without the app.
+    'android' => [
+        'packages' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('ANDROID_APP_PACKAGES', 'io.github.brianchebon.chama_ledger'))))),
+        'sha256' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('ANDROID_APP_SHA256', ''))))),
+        'store_url' => env('ANDROID_APP_STORE_URL'),
+    ],
+
     // Push to the app (SPEC §11): fcm, log or array. The key file stays outside the repository.
     'push' => [
         'driver' => env('PUSH_DRIVER', 'log'),

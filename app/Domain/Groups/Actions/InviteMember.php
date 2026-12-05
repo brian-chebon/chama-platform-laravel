@@ -72,7 +72,7 @@ final readonly class InviteMember
             'inviter' => $inviter->user->name,
             'group' => $group->name,
             'member_no' => $membership->member_no,
-            'url' => config()->string('app.url'),
+            'url' => route('join', $membership),
         ], $invitee->locale)));
 
         return $membership;
