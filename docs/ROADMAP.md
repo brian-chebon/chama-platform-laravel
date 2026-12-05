@@ -124,6 +124,8 @@ Section references (§) point to `docs/SPEC.md`.
     every prompt after 5 s.
   - Still to do: a settings page for a group's own paybill, a "Pay by M-Pesa" button on the web, and a first run
     against the real sandbox to confirm the response shapes (SPEC §10, "What is verified").
+  - 2026-12-05: `POST payments/stk` takes an `Idempotency-Key` (SPEC §13), so the app's retry after a dropped
+    connection gets the first payment back instead of a second prompt.
 - [x] C2B (§10, §4):
   - register URLs, validation and confirmation;
   - the 2900 suspense account, and allocation with two approvals.

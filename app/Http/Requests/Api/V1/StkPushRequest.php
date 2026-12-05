@@ -36,6 +36,12 @@ final class StkPushRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
+            $key = $this->header('Idempotency-Key');
+
+            if ($key !== null && preg_match('/^[A-Za-z0-9_-]{8,64}$/', $key) !== 1) {
+                $validator->errors()->add('idempotency_key', __('The Idempotency-Key header must be 8 to 64 letters, digits, dashes or underscores.'));
+            }
+
             if ($validator->errors()->has('schedule_id')) {
                 return;
             }
@@ -70,6 +76,16 @@ final class StkPushRequest extends FormRequest
     public function amount(): Money
     {
         return Money::ofMinor($this->integer('amount_minor'));
+    }
+
+    /**
+     * The app's key for this payment, so a retry after a dropped connection doesn't ring the phone twice.
+     */
+    public function idempotencyKey(): ?string
+    {
+        $key = $this->header('Idempotency-Key');
+
+        return is_string($key) && $key !== '' ? $key : null;
     }
 
     public function phone(): ?PhoneNumber

@@ -5952,8 +5952,15 @@ paths:
     post:
       summary: 'Pay by M-Pesa'
       operationId: payByMPesa
-      description: "Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, `pending`. Type your PIN on the phone, then poll the payment until it is `paid` or `failed`. One prompt at a time; 10 an hour. 503 `payment_gateway_unavailable` when Safaricom can't be reached."
-      parameters: []
+      description: "Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, `pending`. Type your PIN on the phone, then poll the payment until it is `paid` or `failed`. One prompt at a time; 10 an hour. 503 `payment_gateway_unavailable` when Safaricom can't be reached. Send an `Idempotency-Key` (8 to 64 letters, digits, `-` or `_`; a ULID works) and a retry with the same key answers the first payment again, with `Idempotent-Replayed: true`, instead of a second prompt; the same key for a different schedule or amount is a 422 `idempotency_conflict`."
+      parameters:
+        -
+          in: header
+          name: Idempotency-Key
+          description: ''
+          example: 01JE6Q4M2Z0000000000000950
+          schema:
+            type: string
       responses:
         202:
           description: ''

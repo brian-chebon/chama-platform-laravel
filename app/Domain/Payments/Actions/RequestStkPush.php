@@ -9,6 +9,7 @@ use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Identity\PhoneNumber;
 use App\Domain\Payments\Enums\StkStatus;
+use App\Domain\Payments\Exceptions\IdempotencyKeyReused;
 use App\Domain\Payments\Exceptions\PaymentRefused;
 use App\Domain\Payments\Gateway\GatewayRefused;
 use App\Domain\Payments\Gateway\GatewayUnavailable;
@@ -28,6 +29,9 @@ use Illuminate\Support\Str;
  *
  * The request row is written before Safaricom is called, so even a crash mid-call leaves a trace. Nothing is posted
  * here: money is only recorded when Safaricom says it arrived. A status query is queued for when the callback is late.
+ *
+ * With an idempotency key, a repeat (the app retrying after a dropped connection) gets the first request back, however
+ * it ended, and Safaricom is not called again. The same key for a different schedule or amount is refused.
  */
 final readonly class RequestStkPush
 {
@@ -44,8 +48,26 @@ final readonly class RequestStkPush
         private Config $config,
     ) {}
 
-    public function handle(Membership $member, ContributionSchedule $schedule, Money $amount, PhoneNumber $phone, ?User $requestedBy = null): MpesaStkRequest
-    {
+    /**
+     * The returned request was made earlier, by the same key, when `wasRecentlyCreated` is false.
+     *
+     * @throws IdempotencyKeyReused
+     */
+    public function handle(
+        Membership $member,
+        ContributionSchedule $schedule,
+        Money $amount,
+        PhoneNumber $phone,
+        ?User $requestedBy = null,
+        ?string $idempotencyKey = null,
+    ): MpesaStkRequest {
+        // Before the checks: a replay answers what happened, even if the member or schedule has changed since.
+        $earlier = $this->earlier($member, $schedule, $amount, $idempotencyKey);
+
+        if ($earlier instanceof MpesaStkRequest) {
+            return $earlier;
+        }
+
         $this->check($member, $schedule, $amount, $phone);
         $account = $this->accounts->forCurrentGroup();
 
@@ -58,6 +80,13 @@ final readonly class RequestStkPush
         }
 
         try {
+            // Again under the lock, for a repeat that arrived while the first was being written.
+            $earlier = $this->earlier($member, $schedule, $amount, $idempotencyKey);
+
+            if ($earlier instanceof MpesaStkRequest) {
+                return $earlier;
+            }
+
             $this->refuseIfPrompting($member);
 
             $request = MpesaStkRequest::query()->create([
@@ -68,6 +97,7 @@ final readonly class RequestStkPush
                 'account_reference' => Str::limit($member->member_no, 12, ''),
                 'status' => StkStatus::Pending,
                 'requested_by' => $requestedBy?->getKey(),
+                'idempotency_key' => $idempotencyKey,
             ]);
         } finally {
             $lock->release();
@@ -96,6 +126,24 @@ final readonly class RequestStkPush
             ->delay(now()->addSeconds($this->config->integer('services.mpesa.query_after', 90)));
 
         return $request;
+    }
+
+    /**
+     * @throws IdempotencyKeyReused
+     */
+    private function earlier(Membership $member, ContributionSchedule $schedule, Money $amount, ?string $key): ?MpesaStkRequest
+    {
+        if ($key === null) {
+            return null;
+        }
+
+        $earlier = MpesaStkRequest::query()->where('member_id', $member->getKey())->where('idempotency_key', $key)->first();
+
+        if ($earlier instanceof MpesaStkRequest && ($earlier->schedule_id !== $schedule->getKey() || ! $earlier->amount_minor->equals($amount))) {
+            throw IdempotencyKeyReused::forDifferentPayment();
+        }
+
+        return $earlier;
     }
 
     private function check(Membership $member, ContributionSchedule $schedule, Money $amount, PhoneNumber $phone): void

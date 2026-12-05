@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Api;
 
+use App\Domain\Payments\Exceptions\IdempotencyKeyReused;
 use App\Domain\Payments\Gateway\GatewayUnavailable;
 use App\Domain\Shared\DomainRuleViolation;
 use App\Domain\Sync\Exceptions\SyncCursorExpired;
@@ -61,6 +62,7 @@ final class ProblemDetails
             $e instanceof ModelNotFoundException => [404, 'not_found', 'Not found.', null, []],
             $e instanceof SyncCursorExpired => [410, 'sync_reset_required', 'This copy is too old to update.', $e->getMessage(), []],
             $e instanceof GatewayUnavailable => [503, 'payment_gateway_unavailable', 'M-Pesa can\'t be reached right now. Try again shortly.', null, []],
+            $e instanceof IdempotencyKeyReused => [422, 'idempotency_conflict', 'This key was used for a different request.', $e->getMessage(), []],
             $e instanceof DomainRuleViolation => [
                 422, 'domain_rule', 'The request breaks a rule of the group or the ledger.', $e->getMessage(), [],
             ],

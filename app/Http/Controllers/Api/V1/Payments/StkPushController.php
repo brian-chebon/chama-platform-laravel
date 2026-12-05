@@ -15,12 +15,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Knuckles\Scribe\Attributes\Endpoint;
 use Knuckles\Scribe\Attributes\Group;
+use Knuckles\Scribe\Attributes\Header;
 use Knuckles\Scribe\Attributes\ResponseFromFile;
 
 #[Group('Payments')]
 final class StkPushController extends Controller
 {
-    #[Endpoint('Pay by M-Pesa', 'Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, `pending`. Type your PIN on the phone, then poll the payment until it is `paid` or `failed`. One prompt at a time; 10 an hour. 503 `payment_gateway_unavailable` when Safaricom can\'t be reached.')]
+    #[Endpoint('Pay by M-Pesa', 'Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, `pending`. Type your PIN on the phone, then poll the payment until it is `paid` or `failed`. One prompt at a time; 10 an hour. 503 `payment_gateway_unavailable` when Safaricom can\'t be reached. Send an `Idempotency-Key` (8 to 64 letters, digits, `-` or `_`; a ULID works) and a retry with the same key answers the first payment again, with `Idempotent-Replayed: true`, instead of a second prompt; the same key for a different schedule or amount is a 422 `idempotency_conflict`.')]
+    #[Header('Idempotency-Key', '01JE6Q4M2Z0000000000000950')]
     #[ResponseFromFile('docs/api/responses/payments.stk.json', 202)]
     public function __invoke(StkPushRequest $request, CurrentGroup $currentGroup, RequestStkPush $push): JsonResponse
     {
@@ -32,9 +34,10 @@ final class StkPushController extends Controller
             throw ValidationException::withMessages(['phone' => __('Say which phone should get the prompt.')]);
         }
 
-        $payment = $push->handle($currentGroup->membership(), $request->schedule(), $request->amount(), $phone, $user);
+        $payment = $push->handle($currentGroup->membership(), $request->schedule(), $request->amount(), $phone, $user, $request->idempotencyKey());
         $payment->load(['schedule', 'member.user']);
+        $response = new PaymentResource($payment)->response()->setStatusCode(202);
 
-        return new PaymentResource($payment)->response()->setStatusCode(202);
+        return $payment->wasRecentlyCreated ? $response : $response->header('Idempotent-Replayed', 'true');
     }
 }

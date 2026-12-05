@@ -339,5 +339,7 @@
     "The receipt :receipt is already on another payment.": "Risiti :receipt tayari iko kwenye malipo mengine.",
     "The payment date must be between the day of the prompt and today.": "Tarehe ya malipo lazima iwe kati ya siku ya ombi na leo.",
     "This prompt never reached Safaricom, so it can only be closed as not paid.": "Ombi hili halikufika Safaricom, kwa hivyo linaweza kufungwa tu kama halikulipwa.",
-    "M-Pesa has settled this payment since the request; nothing is left to decide.": "M-Pesa imekamilisha malipo haya tangu ombi; hakuna kilichobaki kuamua."
+    "M-Pesa has settled this payment since the request; nothing is left to decide.": "M-Pesa imekamilisha malipo haya tangu ombi; hakuna kilichobaki kuamua.",
+    "This Idempotency-Key was already used for a different payment. Send a new key.": "Idempotency-Key hii tayari ilitumika kwa malipo mengine. Tuma ufunguo mpya.",
+    "The Idempotency-Key header must be 8 to 64 letters, digits, dashes or underscores.": "Kichwa cha Idempotency-Key lazima kiwe herufi, tarakimu, vistari au mistari chini 8 hadi 64."
 }

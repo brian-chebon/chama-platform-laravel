@@ -6531,7 +6531,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, <code>pending</code>. Type your PIN on the phone, then poll the payment until it is <code>paid</code> or <code>failed</code>. One prompt at a time; 10 an hour. 503 <code>payment_gateway_unavailable</code> when Safaricom can't be reached.</p>
+<p>Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, <code>pending</code>. Type your PIN on the phone, then poll the payment until it is <code>paid</code> or <code>failed</code>. One prompt at a time; 10 an hour. 503 <code>payment_gateway_unavailable</code> when Safaricom can't be reached. Send an <code>Idempotency-Key</code> (8 to 64 letters, digits, <code>-</code> or <code>_</code>; a ULID works) and a retry with the same key answers the first payment again, with <code>Idempotent-Replayed: true</code>, instead of a second prompt; the same key for a different schedule or amount is a 422 <code>idempotency_conflict</code>.</p>
 
 <span id="example-requests-POSTapi-v1-groups--group--payments-stk">
 <blockquote>Example request:</blockquote>
@@ -6541,6 +6541,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <pre><code class="language-bash">curl --request POST \
     "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/payments/stk" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Idempotency-Key: 01JE6Q4M2Z0000000000000950" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
@@ -6557,6 +6558,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 const headers = {
     "Authorization": "Bearer {YOUR_TOKEN}",
+    "Idempotency-Key": "01JE6Q4M2Z0000000000000950",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -6653,6 +6655,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
                data-component="header">
     <br>
 <p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Idempotency-Key</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Idempotency-Key"                data-endpoint="POSTapi-v1-groups--group--payments-stk"
+               value="01JE6Q4M2Z0000000000000950"
+               data-component="header">
+    <br>
+<p>Example: <code>01JE6Q4M2Z0000000000000950</code></p>
             </div>
                                 <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;

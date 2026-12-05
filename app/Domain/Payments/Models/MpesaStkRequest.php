@@ -45,6 +45,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $journal_entry_id
  * @property Carbon|null $allocated_at
  * @property int|null $requested_by
+ * @property string|null $idempotency_key
  * @property int $queries
  * @property Carbon|null $settled_at
  * @property Carbon|null $created_at
@@ -56,7 +57,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'member_id', 'schedule_id', 'amount_minor', 'phone_masked', 'account_reference', 'status', 'merchant_request_id',
     'checkout_request_id', 'result_code', 'result_desc', 'mpesa_receipt', 'paid_amount_minor', 'paid_at',
-    'contribution_id', 'journal_entry_id', 'allocated_at', 'requested_by', 'queries', 'settled_at',
+    'contribution_id', 'journal_entry_id', 'allocated_at', 'requested_by', 'idempotency_key', 'queries', 'settled_at',
 ])]
 class MpesaStkRequest extends Model implements HeldInSuspense
 {

@@ -131,6 +131,63 @@ it('sends one prompt at a time per member', function (): void {
     expect($this->gateway()->pushes)->toHaveCount(3);
 });
 
+describe('an Idempotency-Key', function (): void {
+    it('answers a retry with the first payment, without ringing the phone again', function (): void {
+        payAs($this->member);
+        $url = "/api/v1/groups/{$this->group->id}/payments/stk";
+        $key = ['Idempotency-Key' => '01JE6Q4M2Z0000000000000950'];
+
+        $first = $this->postJson($url, stkPush(), $key)->assertAccepted()->assertHeaderMissing('Idempotent-Replayed');
+        $again = $this->postJson($url, stkPush(), $key)->assertAccepted()->assertHeader('Idempotent-Replayed', 'true');
+
+        expect($again->json('data.id'))->toBe($first->json('data.id'))
+            ->and($this->gateway()->pushes)->toHaveCount(1)
+            ->and($this->inGroup(fn (): int => MpesaStkRequest::query()->count()))->toBe(1);
+    });
+
+    it('answers the first payment however it ended, even once the member could not pay any more', function (): void {
+        payAs($this->member);
+        $url = "/api/v1/groups/{$this->group->id}/payments/stk";
+        $key = ['Idempotency-Key' => 'retry-after-a-dropped-connection'];
+        $first = $this->postJson($url, stkPush(), $key)->assertAccepted();
+
+        $this->inGroup(fn () => MpesaStkRequest::query()->whereKey($first->json('data.id'))->update(['status' => StkStatus::Failed]));
+        $this->inGroup(fn () => $this->schedule->forceFill(['active' => false])->save());
+
+        $this->postJson($url, stkPush(), $key)->assertAccepted()->assertJsonPath('data.status', 'failed');
+        expect($this->gateway()->pushes)->toHaveCount(1);
+    });
+
+    it('refuses the same key for a different amount', function (): void {
+        payAs($this->member);
+        $url = "/api/v1/groups/{$this->group->id}/payments/stk";
+        $key = ['Idempotency-Key' => '01JE6Q4M2Z0000000000000950'];
+        $this->postJson($url, stkPush(), $key)->assertAccepted();
+
+        $this->postJson($url, stkPush(['amount_minor' => 50_000]), $key)
+            ->assertUnprocessable()
+            ->assertJsonPath('code', 'idempotency_conflict');
+        expect($this->gateway()->pushes)->toHaveCount(1);
+    });
+
+    it('is checked for shape, and belongs to the member who sent it', function (): void {
+        payAs($this->member);
+        $url = "/api/v1/groups/{$this->group->id}/payments/stk";
+
+        $this->postJson($url, stkPush(), ['Idempotency-Key' => 'short'])
+            ->assertUnprocessable()
+            ->assertJsonPath('code', 'validation_failed')
+            ->assertJsonPath('errors.idempotency_key.0', 'The Idempotency-Key header must be 8 to 64 letters, digits, dashes or underscores.');
+
+        $key = ['Idempotency-Key' => '01JE6Q4M2Z0000000000000950'];
+        $this->postJson($url, stkPush(), $key)->assertAccepted();
+        payAs($this->other);
+        $this->postJson($url, stkPush(), $key)->assertAccepted()->assertHeaderMissing('Idempotent-Replayed');
+
+        expect($this->gateway()->pushes)->toHaveCount(2);
+    });
+});
+
 it('keeps a refused prompt as failed and shows Safaricom\'s reason', function (): void {
     payAs($this->member);
     $this->gateway()->refuse('Invalid PhoneNumber');

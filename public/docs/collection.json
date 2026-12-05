@@ -1483,6 +1483,10 @@
                         "method": "POST",
                         "header": [
                             {
+                                "key": "Idempotency-Key",
+                                "value": "01JE6Q4M2Z0000000000000950"
+                            },
+                            {
                                 "key": "Content-Type",
                                 "value": "application\/json"
                             },
@@ -1495,7 +1499,7 @@
                             "mode": "raw",
                             "raw": "{\"schedule_id\":\"01je6q4m2z0000000000000018\",\"amount_minor\":100000}"
                         },
-                        "description": "Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, `pending`. Type your PIN on the phone, then poll the payment until it is `paid` or `failed`. One prompt at a time; 10 an hour. 503 `payment_gateway_unavailable` when Safaricom can't be reached."
+                        "description": "Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, `pending`. Type your PIN on the phone, then poll the payment until it is `paid` or `failed`. One prompt at a time; 10 an hour. 503 `payment_gateway_unavailable` when Safaricom can't be reached. Send an `Idempotency-Key` (8 to 64 letters, digits, `-` or `_`; a ULID works) and a retry with the same key answers the first payment again, with `Idempotent-Replayed: true`, instead of a second prompt; the same key for a different schedule or amount is a 422 `idempotency_conflict`."
                     },
                     "response": [
                         {

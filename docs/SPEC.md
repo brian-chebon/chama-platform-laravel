@@ -406,7 +406,10 @@ twice: against the calculator, and on the installments of a loan actually disbur
   (`validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `method_not_allowed`, `rate_limited`,
   `domain_rule`, `sync_reset_required` (410, §14), `http_error` for any other 4xx, `server_error`). Validation problems carry `errors`; `rate_limited`
   comes with `Retry-After`.
-- An `Idempotency-Key` header is required on payment initiation. Sync push carries a key on every mutation instead (§14).
+- Payment initiation takes an `Idempotency-Key` header (8 to 64 of `A-Za-z0-9_-`; the app sends a ULID for each payment
+  it starts). A repeat with the same key, per member, answers the first payment again (202, `Idempotent-Replayed: true`)
+  without a second prompt, however that payment ended; the same key for another schedule or amount is a 422
+  `idempotency_conflict`. Optional for other clients. Sync push carries a key on every mutation instead (§14).
 - Rate limits:
   - 60 requests/min per signed-in person;
   - OTP limits as in §11.
