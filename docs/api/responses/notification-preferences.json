@@ -1,0 +1,23 @@
+{
+    "data": {
+        "payment_confirmed": {
+            "push": true,
+            "sms": true
+        },
+        "contribution_reminder": {
+            "push": true,
+            "sms": true
+        },
+        "approval_needed": {
+            "push": true,
+            "mail": true
+        },
+        "fine_charged": {
+            "push": true
+        },
+        "meeting_scheduled": {
+            "push": true,
+            "sms": true
+        }
+    }
+}

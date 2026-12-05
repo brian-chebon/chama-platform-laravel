@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Meetings\Actions;
 
 use App\Domain\Groups\Models\Membership;
+use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Meetings\Enums\MeetingStatus;
 use App\Domain\Meetings\Exceptions\MeetingRefused;
 use App\Domain\Meetings\MeetingPermissions;
 use App\Domain\Meetings\Models\Meeting;
+use App\Domain\Notifications\Messages\MeetingScheduled;
+use App\Domain\Notifications\Notifier;
 use Carbon\CarbonImmutable;
 
 /**
@@ -17,6 +20,8 @@ use Carbon\CarbonImmutable;
  */
 final readonly class ScheduleMeeting
 {
+    public function __construct(private Notifier $notifier, private CurrentGroup $currentGroup) {}
+
     /**
      * @throws MeetingRefused
      */
@@ -29,7 +34,7 @@ final readonly class ScheduleMeeting
             throw MeetingRefused::titleMissing();
         }
 
-        return Meeting::query()->create([
+        $meeting = Meeting::query()->create([
             'title' => $title,
             // Eloquent writes a date's wall-clock time as it is, so convert to the app's zone first.
             'scheduled_at' => $at->setTimezone(config()->string('app.timezone')),
@@ -38,6 +43,17 @@ final readonly class ScheduleMeeting
             'status' => MeetingStatus::Scheduled,
             'created_by' => $by->getKey(),
         ]);
+
+        // Members hear about meetings still to come, not ones entered afterwards.
+        if ($at->isFuture()) {
+            $group = $this->currentGroup->get();
+            $members = Membership::query()->with('user')->active()->get()->map->user;
+            $this->notifier->send($members, new MeetingScheduled(
+                $group->id, $group->name, $title, $at->setTimezone($group->timezone)->format('Y-m-d H:i'), self::orNull($location),
+            ));
+        }
+
+        return $meeting;
     }
 
     private function orNull(?string $text): ?string

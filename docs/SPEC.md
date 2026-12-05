@@ -359,6 +359,20 @@ twice: against the calculator, and on the installments of a loan actually disbur
 - **Channels:** database, mail (Mailpit in dev, SES in production), SMS via Africa's Talking (sandbox username
   `sandbox`), and FCM push (HTTP v1 through a Firebase service account). Each user picks per type.
 - **Templates:** in `lang/en` and `lang/sw`. Every send is queued and rate-limited.
+- **What is sent** (`app/Domain/Notifications`), each in the person's language (`User::preferredLocale`), queued on
+  `notifications` after the change that caused it is committed:
+  - `payment_confirmed` (push, SMS): an M-Pesa prompt paid and counted;
+  - `contribution_reminder` (push, SMS): `notifications:reminders` at 08:00 EAT, two days before a due date, with
+    any arrears;
+  - `approval_needed` (push, mail): to the other active officials when one asks for a two-official decision;
+  - `fine_charged` (push) and `meeting_scheduled` (push, SMS; meetings still to come only).
+  - The inbox (database channel) always gets every message. A person turns channels off per kind
+    (`users.notification_preferences`); mail needs a confirmed email, SMS a phone, push a device with an FCM token.
+  - Push: `PUSH_DRIVER=fcm` with `FCM_CREDENTIALS` naming a service account JSON key (HTTP v1, a JWT signed with the
+    key, the access token cached); `log` and `array` for development and tests, and the demo. A token Firebase
+    reports unregistered is cleared from its device.
+  - API: `GET me/notifications` (`meta.unread`), `POST me/notifications/read`, `GET/PUT me/notification-preferences`.
+    Web: `/notifications` and Settings > Notifications. Seeding the demo runs muted (`Notifier::muted`).
 - **OTP:** 6 digits, stored as an HMAC-SHA256 (keyed with the app key, bound to the phone), valid 5 minutes, at most 5
   attempts; then the code is burnt. A new code replaces the previous one, and each code works once.
   - Limits: 3 sends per phone per 10 minutes; 20 wrong guesses per phone per day at its live codes; 10 requests/min

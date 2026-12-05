@@ -30,6 +30,11 @@ use App\Domain\Messaging\Sms\AfricasTalkingSmsSender;
 use App\Domain\Messaging\Sms\ArraySmsSender;
 use App\Domain\Messaging\Sms\LogSmsSender;
 use App\Domain\Messaging\Sms\SmsSender;
+use App\Domain\Notifications\Console\SendRemindersCommand;
+use App\Domain\Notifications\Push\ArrayPushSender;
+use App\Domain\Notifications\Push\FcmPushSender;
+use App\Domain\Notifications\Push\LogPushSender;
+use App\Domain\Notifications\Push\PushSender;
 use App\Domain\Payments\Console\ReconcilePaymentsCommand;
 use App\Domain\Payments\Console\RegisterC2bUrlsCommand;
 use App\Domain\Payments\Gateway\DarajaGateway;
@@ -69,6 +74,7 @@ class DomainServiceProvider extends ServiceProvider
 
         $this->app->singleton(SmsSender::class, fn (Application $app): SmsSender => $this->smsSender($app));
         $this->app->singleton(PaymentGateway::class, fn (Application $app): PaymentGateway => $this->paymentGateway($app));
+        $this->app->singleton(PushSender::class, fn (Application $app): PushSender => $this->pushSender($app));
     }
 
     public function boot(Router $router): void
@@ -125,6 +131,7 @@ class DomainServiceProvider extends ServiceProvider
                 ApplyLoanPenaltiesCommand::class,
                 RegisterC2bUrlsCommand::class,
                 ReconcilePaymentsCommand::class,
+                SendRemindersCommand::class,
                 VerifyLedgerCommand::class,
                 PruneSyncLogCommand::class,
                 SuperAdminCommand::class,
@@ -168,6 +175,38 @@ class DomainServiceProvider extends ServiceProvider
     /**
      * The SMS driver from SMS_DRIVER. `log` and `array` would swallow real sign-in codes, so production refuses them.
      */
+    private function pushSender(Application $app): PushSender
+    {
+        $driver = config()->string('services.push.driver');
+
+        // The public demo has no real phones to reach, so it may log pushes; a real deployment must send them.
+        if ($driver !== 'fcm' && $app->isProduction() && ! $app->make(DemoMode::class)->enabled()) {
+            throw new RuntimeException("Push driver [{$driver}] is for development and the demo only. Set PUSH_DRIVER=fcm.");
+        }
+
+        return match ($driver) {
+            'fcm' => $this->fcm($app),
+            'array' => new ArrayPushSender,
+            'log' => new LogPushSender,
+            default => throw new InvalidArgumentException("Unknown push driver [{$driver}]."),
+        };
+    }
+
+    /**
+     * FCM from a Firebase service account's JSON key file (FCM_CREDENTIALS, a path outside the repository).
+     */
+    private function fcm(Application $app): FcmPushSender
+    {
+        $path = config()->string('services.push.credentials');
+        $key = is_readable($path) ? json_decode((string) file_get_contents($path), true) : null;
+
+        if (! is_array($key) || ! is_string($key['project_id'] ?? null) || ! is_string($key['client_email'] ?? null) || ! is_string($key['private_key'] ?? null)) {
+            throw new RuntimeException('FCM_CREDENTIALS must name a Firebase service account JSON key file.');
+        }
+
+        return new FcmPushSender($app->make(HttpFactory::class), $app->make(CacheRepository::class), $key['project_id'], $key['client_email'], $key['private_key']);
+    }
+
     private function smsSender(Application $app): SmsSender
     {
         $driver = config()->string('services.sms.driver');

@@ -13,6 +13,8 @@ use App\Domain\Ledger\Data\LineData;
 use App\Domain\Ledger\Enums\AccountCode;
 use App\Domain\Ledger\Enums\EntryType;
 use App\Domain\Ledger\LedgerService;
+use App\Domain\Notifications\Messages\PaymentConfirmed;
+use App\Domain\Notifications\Notifier;
 use App\Domain\Payments\Enums\ReconciliationIssueType;
 use App\Domain\Payments\Enums\StkStatus;
 use App\Domain\Payments\Gateway\StkOutcome;
@@ -41,6 +43,7 @@ final readonly class SettleStkRequest
         private RecordContribution $recordContribution,
         private LedgerService $ledger,
         private CurrentGroup $currentGroup,
+        private Notifier $notifier,
     ) {}
 
     public function handle(MpesaStkRequest $request, StkOutcome $outcome): MpesaStkRequest
@@ -122,6 +125,11 @@ final readonly class SettleStkRequest
 
         if ($unmatched) {
             ReconciliationIssue::raise(ReconciliationIssueType::UnmatchedPrompt, $request);
+        } else {
+            $group = $this->currentGroup->get();
+            $this->notifier->send($request->member->user, new PaymentConfirmed(
+                $group->id, $group->name, $amount->format(), $request->schedule->name, $request->mpesa_receipt,
+            ));
         }
 
         if (! $amount->equals($request->amount_minor)) {

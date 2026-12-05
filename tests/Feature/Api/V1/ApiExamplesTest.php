@@ -35,6 +35,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Ramsey\Uuid\Uuid;
+use Ramsey\Uuid\UuidInterface;
 use Symfony\Component\Uid\Ulid;
 use Tests\Concerns\InteractsWithGroups;
 
@@ -50,6 +52,7 @@ uses(InteractsWithGroups::class);
 // The test fixes the ULID sequence; put it back even when an assertion fails part-way.
 afterEach(function (): void {
     Str::createUlidsNormally();
+    Str::createUuidsNormally();
 });
 
 it('matches every documented example response', function (): void {
@@ -59,6 +62,11 @@ it('matches every documented example response', function (): void {
     $sequence = 0;
     Str::createUlidsUsing(function () use (&$sequence): Ulid {
         return new Ulid(sprintf('01JE6Q4M2Z%016d', ++$sequence));
+    });
+    // Notification ids are UUIDs; fixed ones too.
+    $uuids = 0;
+    Str::createUuidsUsing(function () use (&$uuids): UuidInterface {
+        return Uuid::fromString(sprintf('00000000-0000-4000-8000-%012d', ++$uuids));
     });
     $group = $this->createGroupWithChart(['name' => 'Umoja Women Group', 'slug' => 'umoja-women-group']);
     $phone = '+254700000010';
@@ -258,6 +266,11 @@ it('matches every documented example response', function (): void {
     documentedExample('fines.payment', $this->postJson("{$fines}/{$charged->json('data.id')}/payments", ['amount_minor' => 20_000, 'method' => 'cash', 'received_on' => '2026-04-10'])->assertCreated());
     documentedExample('fines.index', $this->getJson($fines)->assertOk());
     documentedExample('fine-rules.index', $this->getJson("/api/v1/groups/{$group->id}/fine-rules")->assertOk());
+
+    // Notifications (SPEC §11): the member's inbox after all of the above, and their choices.
+    $as($member, 'Pixel 7');
+    documentedExample('notifications.index', $this->getJson('/api/v1/me/notifications')->assertOk());
+    documentedExample('notification-preferences', $this->getJson('/api/v1/me/notification-preferences')->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);
 });

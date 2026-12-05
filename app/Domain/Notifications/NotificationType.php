@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Notifications;
+
+/**
+ * The kinds of message the platform sends (SPEC §11), each with the channels it uses unless the person turns them
+ * off. The in-app inbox always gets every message.
+ */
+enum NotificationType: string
+{
+    /** An M-Pesa payment was received and counted. */
+    case PaymentConfirmed = 'payment_confirmed';
+
+    /** A contribution is due in two days. */
+    case ContributionReminder = 'contribution_reminder';
+
+    /** Another official asked for something only a second official can approve. */
+    case ApprovalNeeded = 'approval_needed';
+
+    case FineCharged = 'fine_charged';
+
+    case MeetingScheduled = 'meeting_scheduled';
+
+    /**
+     * @return list<Channel>
+     */
+    public function defaultChannels(): array
+    {
+        return match ($this) {
+            self::PaymentConfirmed, self::ContributionReminder, self::MeetingScheduled => [Channel::Push, Channel::Sms],
+            self::ApprovalNeeded => [Channel::Push, Channel::Mail],
+            self::FineCharged => [Channel::Push],
+        };
+    }
+}

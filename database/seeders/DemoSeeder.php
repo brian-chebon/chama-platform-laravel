@@ -45,6 +45,7 @@ use App\Domain\Meetings\Actions\ReviewMinutes;
 use App\Domain\Meetings\Actions\SaveMinutes;
 use App\Domain\Meetings\Actions\ScheduleMeeting;
 use App\Domain\Meetings\Enums\AttendanceStatus;
+use App\Domain\Notifications\Notifier;
 use App\Domain\Payments\Actions\ReconcilePayments;
 use App\Domain\Payments\Actions\RecordC2bReceipt;
 use App\Domain\Payments\Enums\ReconciliationTrigger;
@@ -151,11 +152,18 @@ final class DemoSeeder extends Seeder
     public function run(): void
     {
         $this->random = new Randomizer(new Mt19937(self::SEED));
-        $previousTestNow = CarbonImmutable::getTestNow();
         $this->now = CarbonImmutable::now(self::TIMEZONE);
         $this->today = $this->now->startOfDay();
         $this->start = $this->today->subMonthsNoOverflow((int) config('demo.history_months', 24))->startOfMonth();
         $this->unknownPasswordHash = Hash::make(Str::random(64));
+
+        // Years of fictional history would otherwise text, push and mail everyone in it.
+        Notifier::muted(fn () => $this->seed());
+    }
+
+    private function seed(): void
+    {
+        $previousTestNow = CarbonImmutable::getTestNow();
 
         try {
             $umoja = $this->people(15, women: true);

@@ -38,6 +38,7 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="SMS_DRIVER" value="array"/>
+        <env name="PUSH_DRIVER" value="array"/>
         <env name="MPESA_DRIVER" value="fake"/>
         <env name="MPESA_ENV" value="sandbox"/>
         <env name="MPESA_CONSUMER_KEY" value=""/>

@@ -9,6 +9,9 @@ use App\Domain\Approvals\Enums\ApprovalStatus;
 use App\Domain\Approvals\Exceptions\ApprovalRefused;
 use App\Domain\Approvals\Models\Approval;
 use App\Domain\Groups\Models\Membership;
+use App\Domain\Groups\Tenancy\CurrentGroup;
+use App\Domain\Notifications\Messages\ApprovalNeeded;
+use App\Domain\Notifications\Notifier;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +23,8 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class TwoOfficials
 {
+    public function __construct(private Notifier $notifier, private CurrentGroup $currentGroup) {}
+
     /**
      * Records $maker's request to do $action to $subject.
      *
@@ -51,7 +56,7 @@ final readonly class TwoOfficials
             throw ApprovalRefused::alreadyRequested();
         }
 
-        return Approval::query()->create([
+        $approval = Approval::query()->create([
             'action' => $action,
             'subject_type' => $subject->getMorphClass(),
             'subject_id' => $subject->getKey(),
@@ -60,6 +65,13 @@ final readonly class TwoOfficials
             'details' => $details === [] ? null : $details,
             'status' => ApprovalStatus::Pending,
         ]);
+
+        // Tell the officials who can decide it: the active ones other than the maker.
+        $group = $this->currentGroup->get();
+        $checkers = Membership::query()->with('user')->active()->whereKeyNot($maker->getKey())->get()->filter->isOfficial();
+        $this->notifier->send($checkers->map->user, new ApprovalNeeded($group->id, $group->name, $maker->user->name, $action, $reason));
+
+        return $approval;
     }
 
     /**

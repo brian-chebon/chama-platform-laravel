@@ -34,6 +34,9 @@ use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\MemberStatementController;
 use App\Http\Controllers\Api\V1\MerryGoRound\MerryGoRoundController;
 use App\Http\Controllers\Api\V1\MyEmailController;
+use App\Http\Controllers\Api\V1\Notifications\NotificationController;
+use App\Http\Controllers\Api\V1\Notifications\NotificationPreferenceController;
+use App\Http\Controllers\Api\V1\Notifications\NotificationReadController;
 use App\Http\Controllers\Api\V1\Payments\PaymentController;
 use App\Http\Controllers\Api\V1\Payments\StkPushController;
 use App\Http\Controllers\Api\V1\Sync\SyncPullController;
@@ -61,6 +64,10 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
     Route::get('me', MeController::class)->name('me');
     Route::put('me/email', MyEmailController::class)->name('me.email.update');
 
+    Route::get('me/notifications', [NotificationController::class, 'index'])->name('me.notifications.index');
+    Route::post('me/notifications/read', NotificationReadController::class)->name('me.notifications.read');
+    Route::get('me/notification-preferences', [NotificationPreferenceController::class, 'show'])->name('me.notification-preferences.show');
+    Route::put('me/notification-preferences', [NotificationPreferenceController::class, 'update'])->name('me.notification-preferences.update');
     Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
     Route::post('devices', [DeviceController::class, 'store'])->name('devices.store');
     Route::delete('devices/{token}', [DeviceController::class, 'destroy'])->whereNumber('token')->name('devices.destroy');

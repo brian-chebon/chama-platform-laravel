@@ -167,9 +167,14 @@ Section references (§) point to `docs/SPEC.md`.
   - 2026-12-04: cycles on a pot schedule (random draw or fixed order), slots with payout dates, swaps (both members
     + an official), two-official payouts from each recipient's 2100 line, skips, `GET groups/{g}/merry-go-round` and
     the web page. Reminders before a round and the meeting board come with notifications and meetings.
-- [ ] Notifications (§11):
+- [x] Notifications (§11):
   - Africa's Talking SMS (sandbox), FCM (HTTP v1), and mail via Mailpit locally / SES in production;
   - user preferences, and EN/SW templates.
+  - 2026-12-05: five kinds of message (payment confirmed, contribution due in two days, approval needed, fine
+    charged, meeting scheduled) through the inbox, SMS (the existing SmsSender), FCM HTTP v1 push and mail, with
+    per-kind choices, in the person's language; `notifications:reminders` at 08:00 EAT; the inbox and choices in API
+    v1 and on the web. Push needs a Firebase project and its service account key (Brian's), and the Kiswahili
+    strings need Brian's review.
 - [ ] Reverb: private channels and events (§15). Echo in React. Live meeting mode (§9).
 - [x] Meetings and attendance (absence fines included). Text minutes (§9).
   - 2026-12-05: `app/Domain/Meetings`: scheduling, attendance (last mark wins), closing (unmarked members become

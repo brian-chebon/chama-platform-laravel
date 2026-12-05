@@ -278,6 +278,25 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-notifications" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="notifications">
+                    <a href="#notifications">Notifications</a>
+                </li>
+                                    <ul id="tocify-subheader-notifications" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="notifications-GETapi-v1-me-notifications">
+                                <a href="#notifications-GETapi-v1-me-notifications">My inbox</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="notifications-POSTapi-v1-me-notifications-read">
+                                <a href="#notifications-POSTapi-v1-me-notifications-read">Mark messages read</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="notifications-GETapi-v1-me-notification-preferences">
+                                <a href="#notifications-GETapi-v1-me-notification-preferences">My notification choices</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="notifications-PUTapi-v1-me-notification-preferences">
+                                <a href="#notifications-PUTapi-v1-me-notification-preferences">Change my notification choices</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-payments" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="payments">
                     <a href="#payments">Payments</a>
@@ -9957,6 +9976,635 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
             </div>
                     </form>
+
+                <h1 id="notifications">Notifications</h1>
+
+    
+
+                                <h2 id="notifications-GETapi-v1-me-notifications">My inbox</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Every message from every group, newest first, with <code>meta.unread</code>. <code>path</code> is where the app opens it, inside the message's group.</p>
+
+<span id="example-requests-GETapi-v1-me-notifications">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/me/notifications?unread=" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/me/notifications"
+);
+
+const params = {
+    "unread": "0",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-me-notifications">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000067&quot;,
+            &quot;type&quot;: &quot;fine_charged&quot;,
+            &quot;group&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000001&quot;,
+                &quot;name&quot;: &quot;Umoja Women Group&quot;
+            },
+            &quot;title&quot;: &quot;Fine of KES 500.00&quot;,
+            &quot;body&quot;: &quot;Left the meeting early without permission&quot;,
+            &quot;path&quot;: &quot;/fines&quot;,
+            &quot;read_at&quot;: null,
+            &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000047&quot;,
+            &quot;type&quot;: &quot;meeting_scheduled&quot;,
+            &quot;group&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000001&quot;,
+                &quot;name&quot;: &quot;Umoja Women Group&quot;
+            },
+            &quot;title&quot;: &quot;Meeting: May meeting&quot;,
+            &quot;body&quot;: &quot;On 2026-05-03 14:00.&quot;,
+            &quot;path&quot;: &quot;/meetings&quot;,
+            &quot;read_at&quot;: null,
+            &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000034&quot;,
+            &quot;type&quot;: &quot;fine_charged&quot;,
+            &quot;group&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000001&quot;,
+                &quot;name&quot;: &quot;Umoja Women Group&quot;
+            },
+            &quot;title&quot;: &quot;Fine of KES 200.00&quot;,
+            &quot;body&quot;: &quot;Absent from April meeting (2026-04-05)&quot;,
+            &quot;path&quot;: &quot;/fines&quot;,
+            &quot;read_at&quot;: null,
+            &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000007&quot;,
+            &quot;type&quot;: &quot;payment_confirmed&quot;,
+            &quot;group&quot;: {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000001&quot;,
+                &quot;name&quot;: &quot;Umoja Women Group&quot;
+            },
+            &quot;title&quot;: &quot;Payment received&quot;,
+            &quot;body&quot;: &quot;KES 1,000.00 for Monthly savings is counted. M-Pesa receipt TDA1B2C3D4.&quot;,
+            &quot;path&quot;: &quot;/&quot;,
+            &quot;read_at&quot;: null,
+            &quot;created_at&quot;: &quot;2026-04-10T06:00:00+00:00&quot;
+        }
+    ],
+    &quot;links&quot;: {
+        &quot;first&quot;: null,
+        &quot;last&quot;: null,
+        &quot;prev&quot;: null,
+        &quot;next&quot;: null
+    },
+    &quot;meta&quot;: {
+        &quot;path&quot;: &quot;http://localhost/api/v1/me/notifications&quot;,
+        &quot;per_page&quot;: 25,
+        &quot;next_cursor&quot;: null,
+        &quot;prev_cursor&quot;: null,
+        &quot;unread&quot;: 4
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-me-notifications" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-me-notifications"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-me-notifications"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-me-notifications" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-me-notifications">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-me-notifications" data-method="GET"
+      data-path="api/v1/me/notifications"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-me-notifications', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/me/notifications</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-me-notifications"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-me-notifications"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-me-notifications"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>unread</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="GETapi-v1-me-notifications" style="display: none">
+            <input type="radio" name="unread"
+                   value="1"
+                   data-endpoint="GETapi-v1-me-notifications"
+                   data-component="query"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="GETapi-v1-me-notifications" style="display: none">
+            <input type="radio" name="unread"
+                   value="0"
+                   data-endpoint="GETapi-v1-me-notifications"
+                   data-component="query"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Only unread messages. Example: <code>false</code></p>
+            </div>
+                </form>
+
+                    <h2 id="notifications-POSTapi-v1-me-notifications-read">Mark messages read</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The ones named in <code>ids</code>, or every one when <code>ids</code> is left out. Answers how many are still unread.</p>
+
+<span id="example-requests-POSTapi-v1-me-notifications-read">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/me/notifications/read" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"ids\": [
+        \"9f2c1f6e-1b1f-4a8e-9d1f-2a3b4c5d6e7f\"
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/me/notifications/read"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "ids": [
+        "9f2c1f6e-1b1f-4a8e-9d1f-2a3b4c5d6e7f"
+    ]
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-me-notifications-read">
+</span>
+<span id="execution-results-POSTapi-v1-me-notifications-read" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-me-notifications-read"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-me-notifications-read"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-me-notifications-read" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-me-notifications-read">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-me-notifications-read" data-method="POST"
+      data-path="api/v1/me/notifications/read"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-me-notifications-read', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/me/notifications/read</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-me-notifications-read"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-me-notifications-read"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-me-notifications-read"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>ids</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="ids[0]"                data-endpoint="POSTapi-v1-me-notifications-read"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="ids[1]"                data-endpoint="POSTapi-v1-me-notifications-read"
+               data-component="body">
+    <br>
+<p>Message IDs.</p>
+        </div>
+        </form>
+
+                    <h2 id="notifications-GETapi-v1-me-notification-preferences">My notification choices</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Per kind of message (<code>payment_confirmed</code>, <code>contribution_reminder</code>, <code>approval_needed</code>, <code>fine_charged</code>, <code>meeting_scheduled</code>), each channel it uses (<code>push</code>, <code>sms</code>, <code>mail</code>) and whether it is on. A channel only reaches you where it can: mail needs a confirmed email, push a signed-in phone app.</p>
+
+<span id="example-requests-GETapi-v1-me-notification-preferences">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/me/notification-preferences" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/me/notification-preferences"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-me-notification-preferences">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;payment_confirmed&quot;: {
+            &quot;push&quot;: true,
+            &quot;sms&quot;: true
+        },
+        &quot;contribution_reminder&quot;: {
+            &quot;push&quot;: true,
+            &quot;sms&quot;: true
+        },
+        &quot;approval_needed&quot;: {
+            &quot;push&quot;: true,
+            &quot;mail&quot;: true
+        },
+        &quot;fine_charged&quot;: {
+            &quot;push&quot;: true
+        },
+        &quot;meeting_scheduled&quot;: {
+            &quot;push&quot;: true,
+            &quot;sms&quot;: true
+        }
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-me-notification-preferences" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-me-notification-preferences"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-me-notification-preferences"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-me-notification-preferences" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-me-notification-preferences">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-me-notification-preferences" data-method="GET"
+      data-path="api/v1/me/notification-preferences"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-me-notification-preferences', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/me/notification-preferences</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-me-notification-preferences"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-me-notification-preferences"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-me-notification-preferences"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="notifications-PUTapi-v1-me-notification-preferences">Change my notification choices</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Send only what changes; anything not sent keeps its setting.</p>
+
+<span id="example-requests-PUTapi-v1-me-notification-preferences">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost/api/v1/me/notification-preferences" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"preferences\": {
+        \"fine_charged\": {
+            \"push\": false
+        }
+    }
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/me/notification-preferences"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "preferences": {
+        "fine_charged": {
+            "push": false
+        }
+    }
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-me-notification-preferences">
+</span>
+<span id="execution-results-PUTapi-v1-me-notification-preferences" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-me-notification-preferences"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-me-notification-preferences"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-me-notification-preferences" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-me-notification-preferences">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-me-notification-preferences" data-method="PUT"
+      data-path="api/v1/me/notification-preferences"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-me-notification-preferences', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/me/notification-preferences</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="PUTapi-v1-me-notification-preferences"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-me-notification-preferences"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-me-notification-preferences"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>preferences</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="preferences"                data-endpoint="PUTapi-v1-me-notification-preferences"
+               value=""
+               data-component="body">
+    <br>
+<p>Kind of message =&gt; channel =&gt; on.</p>
+        </div>
+        </form>
 
                 <h1 id="payments">Payments</h1>
 

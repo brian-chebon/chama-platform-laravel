@@ -61,6 +61,8 @@ class HandleInertiaRequests extends Middleware
             'groups' => fn (): array => $this->groups($request),
             'currentGroup' => $this->currentGroup(...),
             // An official without 2FA is sent to the security page, which explains why (SPEC §12).
+            // The sidebar's inbox count (SPEC §11).
+            'unreadNotifications' => fn (): int => $request->user() instanceof User ? $request->user()->unreadNotifications()->count() : 0,
             'twoFactorRequired' => fn (): bool => resolve(TwoFactorRequirement::class)
                 ->isUnmetBy($request->user() instanceof User ? $request->user() : null),
         ];

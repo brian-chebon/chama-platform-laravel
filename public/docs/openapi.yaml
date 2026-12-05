@@ -41,6 +41,9 @@ tags:
     name: Merry-go-round
     description: ''
   -
+    name: Notifications
+    description: ''
+  -
     name: Payments
     description: ''
 components:
@@ -8164,6 +8167,333 @@ paths:
         required: true
         schema:
           type: string
+  /api/v1/me/notifications:
+    get:
+      summary: 'My inbox'
+      operationId: myInbox
+      description: "Every message from every group, newest first, with `meta.unread`. `path` is where the app opens it, inside the message's group."
+      parameters:
+        -
+          in: query
+          name: unread
+          description: 'Only unread messages.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'Only unread messages.'
+            example: false
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 00000000-0000-4000-8000-000000000067
+                      type: fine_charged
+                      group:
+                        id: 01je6q4m2z0000000000000001
+                        name: 'Umoja Women Group'
+                      title: 'Fine of KES 500.00'
+                      body: 'Left the meeting early without permission'
+                      path: /fines
+                      read_at: null
+                      created_at: '2026-04-10T06:00:00+00:00'
+                    -
+                      id: 00000000-0000-4000-8000-000000000047
+                      type: meeting_scheduled
+                      group:
+                        id: 01je6q4m2z0000000000000001
+                        name: 'Umoja Women Group'
+                      title: 'Meeting: May meeting'
+                      body: 'On 2026-05-03 14:00.'
+                      path: /meetings
+                      read_at: null
+                      created_at: '2026-04-10T06:00:00+00:00'
+                    -
+                      id: 00000000-0000-4000-8000-000000000034
+                      type: fine_charged
+                      group:
+                        id: 01je6q4m2z0000000000000001
+                        name: 'Umoja Women Group'
+                      title: 'Fine of KES 200.00'
+                      body: 'Absent from April meeting (2026-04-05)'
+                      path: /fines
+                      read_at: null
+                      created_at: '2026-04-10T06:00:00+00:00'
+                    -
+                      id: 00000000-0000-4000-8000-000000000007
+                      type: payment_confirmed
+                      group:
+                        id: 01je6q4m2z0000000000000001
+                        name: 'Umoja Women Group'
+                      title: 'Payment received'
+                      body: 'KES 1,000.00 for Monthly savings is counted. M-Pesa receipt TDA1B2C3D4.'
+                      path: /
+                      read_at: null
+                      created_at: '2026-04-10T06:00:00+00:00'
+                  links:
+                    first: null
+                    last: null
+                    prev: null
+                    next: null
+                  meta:
+                    path: 'http://localhost/api/v1/me/notifications'
+                    per_page: 25
+                    next_cursor: null
+                    prev_cursor: null
+                    unread: 4
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 00000000-0000-4000-8000-000000000067
+                        type: fine_charged
+                        group:
+                          id: 01je6q4m2z0000000000000001
+                          name: 'Umoja Women Group'
+                        title: 'Fine of KES 500.00'
+                        body: 'Left the meeting early without permission'
+                        path: /fines
+                        read_at: null
+                        created_at: '2026-04-10T06:00:00+00:00'
+                      -
+                        id: 00000000-0000-4000-8000-000000000047
+                        type: meeting_scheduled
+                        group:
+                          id: 01je6q4m2z0000000000000001
+                          name: 'Umoja Women Group'
+                        title: 'Meeting: May meeting'
+                        body: 'On 2026-05-03 14:00.'
+                        path: /meetings
+                        read_at: null
+                        created_at: '2026-04-10T06:00:00+00:00'
+                      -
+                        id: 00000000-0000-4000-8000-000000000034
+                        type: fine_charged
+                        group:
+                          id: 01je6q4m2z0000000000000001
+                          name: 'Umoja Women Group'
+                        title: 'Fine of KES 200.00'
+                        body: 'Absent from April meeting (2026-04-05)'
+                        path: /fines
+                        read_at: null
+                        created_at: '2026-04-10T06:00:00+00:00'
+                      -
+                        id: 00000000-0000-4000-8000-000000000007
+                        type: payment_confirmed
+                        group:
+                          id: 01je6q4m2z0000000000000001
+                          name: 'Umoja Women Group'
+                        title: 'Payment received'
+                        body: 'KES 1,000.00 for Monthly savings is counted. M-Pesa receipt TDA1B2C3D4.'
+                        path: /
+                        read_at: null
+                        created_at: '2026-04-10T06:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 00000000-0000-4000-8000-000000000067
+                        type:
+                          type: string
+                          example: fine_charged
+                        group:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000001
+                            name:
+                              type: string
+                              example: 'Umoja Women Group'
+                        title:
+                          type: string
+                          example: 'Fine of KES 500.00'
+                        body:
+                          type: string
+                          example: 'Left the meeting early without permission'
+                        path:
+                          type: string
+                          example: /fines
+                        read_at:
+                          type: string
+                          example: null
+                          nullable: true
+                        created_at:
+                          type: string
+                          example: '2026-04-10T06:00:00+00:00'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                        example: null
+                        nullable: true
+                      last:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev:
+                        type: string
+                        example: null
+                        nullable: true
+                      next:
+                        type: string
+                        example: null
+                        nullable: true
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type: string
+                        example: 'http://localhost/api/v1/me/notifications'
+                      per_page:
+                        type: integer
+                        example: 25
+                      next_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+                      unread:
+                        type: integer
+                        example: 4
+      tags:
+        - Notifications
+  /api/v1/me/notifications/read:
+    post:
+      summary: 'Mark messages read'
+      operationId: markMessagesRead
+      description: 'The ones named in `ids`, or every one when `ids` is left out. Answers how many are still unread.'
+      parameters: []
+      responses: {}
+      tags:
+        - Notifications
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids:
+                  type: array
+                  description: 'Message IDs.'
+                  example:
+                    - 9f2c1f6e-1b1f-4a8e-9d1f-2a3b4c5d6e7f
+                  items:
+                    type: string
+  /api/v1/me/notification-preferences:
+    get:
+      summary: 'My notification choices'
+      operationId: myNotificationChoices
+      description: 'Per kind of message (`payment_confirmed`, `contribution_reminder`, `approval_needed`, `fine_charged`, `meeting_scheduled`), each channel it uses (`push`, `sms`, `mail`) and whether it is on. A channel only reaches you where it can: mail needs a confirmed email, push a signed-in phone app.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    payment_confirmed:
+                      push: true
+                      sms: true
+                    contribution_reminder:
+                      push: true
+                      sms: true
+                    approval_needed:
+                      push: true
+                      mail: true
+                    fine_charged:
+                      push: true
+                    meeting_scheduled:
+                      push: true
+                      sms: true
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      payment_confirmed:
+                        type: object
+                        properties:
+                          push:
+                            type: boolean
+                            example: true
+                          sms:
+                            type: boolean
+                            example: true
+                      contribution_reminder:
+                        type: object
+                        properties:
+                          push:
+                            type: boolean
+                            example: true
+                          sms:
+                            type: boolean
+                            example: true
+                      approval_needed:
+                        type: object
+                        properties:
+                          push:
+                            type: boolean
+                            example: true
+                          mail:
+                            type: boolean
+                            example: true
+                      fine_charged:
+                        type: object
+                        properties:
+                          push:
+                            type: boolean
+                            example: true
+                      meeting_scheduled:
+                        type: object
+                        properties:
+                          push:
+                            type: boolean
+                            example: true
+                          sms:
+                            type: boolean
+                            example: true
+      tags:
+        - Notifications
+    put:
+      summary: 'Change my notification choices'
+      operationId: changeMyNotificationChoices
+      description: 'Send only what changes; anything not sent keeps its setting.'
+      parameters: []
+      responses: {}
+      tags:
+        - Notifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                preferences:
+                  type: object
+                  description: 'Kind of message => channel => on.'
+                  example:
+                    fine_charged:
+                      push: false
+                  properties: {}
+              required:
+                - preferences
   '/api/v1/groups/{group}/payments/stk':
     post:
       summary: 'Pay by M-Pesa'

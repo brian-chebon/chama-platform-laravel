@@ -18,6 +18,8 @@ use App\Domain\Ledger\Enums\AccountCode;
 use App\Domain\Ledger\Enums\EntryType;
 use App\Domain\Ledger\LedgerService;
 use App\Domain\Meetings\Models\Meeting;
+use App\Domain\Notifications\Messages\FineCharged;
+use App\Domain\Notifications\Notifier;
 use App\Domain\Shared\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -32,7 +34,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ChargeFine
 {
-    public function __construct(private LedgerService $ledger, private CurrentGroup $currentGroup) {}
+    public function __construct(private LedgerService $ledger, private CurrentGroup $currentGroup, private Notifier $notifier) {}
 
     /**
      * @throws InvalidFine
@@ -80,6 +82,9 @@ final readonly class ChargeFine
 
                 $fine->journal_entry_id = $entry->getKey();
                 $fine->save();
+
+                $group = $this->currentGroup->get();
+                $this->notifier->send($member->user, new FineCharged($group->id, $group->name, $amount->format(), $reason));
 
                 return $fine;
             });

@@ -36,6 +36,7 @@ use App\Http\Controllers\Web\Groups\Reconciliation\ReconciliationController;
 use App\Http\Controllers\Web\Groups\Reconciliation\ReconciliationRunController;
 use App\Http\Controllers\Web\LocaleController;
 use App\Http\Controllers\Web\MemberStatementPdfController;
+use App\Http\Controllers\Web\NotificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -54,6 +55,8 @@ Route::middleware('throttle:20,1')->group(function (): void {
 // The app's pages. Officials must turn on 2FA first (SPEC §12); the settings routes stay open so they can.
 Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): void {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::put('notifications', [NotificationController::class, 'update'])->name('notifications.update');
     Route::post('groups', [GroupController::class, 'store'])->name('groups.store');
 
     // A group's pages sit under the same `group` middleware as the API: an active membership or a 404, the current

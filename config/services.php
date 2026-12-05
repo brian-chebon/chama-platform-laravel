@@ -39,6 +39,12 @@ return [
     // every prompt is "paid" a few seconds later. `daraja` calls the sandbox or production per MPESA_ENV.
     // The consumer key, secret, shortcode and passkey here are the platform's sandbox test app, used only when a group
     // has no M-Pesa settings of its own and MPESA_ENV=sandbox. Each group's real paybill lives in mpesa_settings.
+    // Push to the app (SPEC §11): fcm, log or array. The key file stays outside the repository.
+    'push' => [
+        'driver' => env('PUSH_DRIVER', 'log'),
+        'credentials' => env('FCM_CREDENTIALS', ''),
+    ],
+
     'mpesa' => [
         'driver' => env('MPESA_DRIVER', 'fake'),
         'env' => env('MPESA_ENV', 'sandbox'),

@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Bell,
     BookOpen,
     CalendarDays,
     Gavel,
@@ -27,6 +28,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useTrans } from '@/hooks/use-trans';
 import { dashboard } from '@/routes';
+import { index as notifications } from '@/routes/notifications';
 import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
 import { index as fines } from '@/routes/groups/fines';
@@ -38,10 +40,20 @@ import { index as reconciliation } from '@/routes/groups/reconciliation';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
-    const { currentGroup } = usePage().props;
+    const { currentGroup, unreadNotifications } = usePage().props;
     const t = useTrans();
 
     const footerNavItems: NavItem[] = [
+        {
+            title:
+                unreadNotifications > 0
+                    ? t('Notifications (:count)', {
+                          count: unreadNotifications,
+                      })
+                    : t('Notifications'),
+            href: notifications(),
+            icon: Bell,
+        },
         {
             title: t('API docs'),
             href: '/docs',
