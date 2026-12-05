@@ -461,7 +461,7 @@ twice: against the calculator, and on the installments of a loan actually disbur
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `POST auth/logout`, `GET me`, `PUT me/email` (202, pending until confirmed, §12), `GET/DELETE devices`, `POST devices` (FCM token) |
+| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `POST auth/logout`, `GET me`, `PUT me/email` (202, pending until confirmed, §12), `DELETE me` (close the account with a texted sign-in code, §24), `GET/DELETE devices`, `POST devices` (FCM token) |
 | Groups | `GET groups`, `GET groups/{g}` (home summary: each contribution's `next_due` date and amount; for officials the totals and `approvals_waiting`, `{total, by_action}`, requests another official made), `GET groups/{g}/members[/{m}]?status=`, `POST groups/{g}/members` (invite), `GET groups/{g}/members/{m}/statement?from&to&format=json\|pdf` |
 | Invites | `POST invites/{membership}/accept`, `POST invites/{membership}/decline` (pending invites are listed by `GET me`) |
 | Contributions | `GET groups/{g}/contributions?member=&schedule=&status=counted\|voided` |

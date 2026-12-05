@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\RequestOtpController;
 use App\Http\Controllers\Api\V1\Auth\VerifyOtpController;
+use App\Http\Controllers\Api\V1\CloseMyAccountController;
 use App\Http\Controllers\Api\V1\ContributionController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\Fines\FineController;
@@ -66,6 +67,7 @@ Route::prefix('v1/auth/otp')->name('api.v1.auth.otp.')->middleware('throttle:otp
 Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::post('auth/logout', LogoutController::class)->name('auth.logout');
     Route::get('me', MeController::class)->name('me');
+    Route::delete('me', CloseMyAccountController::class)->middleware('throttle:otp')->name('me.destroy');
     Route::put('me/email', MyEmailController::class)->name('me.email.update');
 
     Route::get('me/notifications', [NotificationController::class, 'index'])->name('me.notifications.index');

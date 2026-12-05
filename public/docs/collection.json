@@ -291,6 +291,47 @@
                     ]
                 },
                 {
+                    "name": "Close my account",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/me",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/me"
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"code\":\"123456\"}"
+                        },
+                        "description": "Anonymises a group member (their groups keep the records under the member number and \"Former member\") or deletes someone in no group, then revokes every sign-in. Confirm with a sign-in code just texted to your own phone. Refused with `errors.account` while you owe on a loan or hold an office."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 204,
+                            "body": null,
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"The request has invalid fields.\",\n    \"status\": 422,\n    \"detail\": \"That code is wrong or has expired. Ask for a new one.\",\n    \"instance\": \"\/api\/v1\/auth\/otp\/verify\",\n    \"code\": \"validation_failed\",\n    \"errors\": {\n        \"code\": [\n            \"That code is wrong or has expired. Ask for a new one.\"\n        ]\n    }\n}\n",
+                            "name": "A wrong or expired code (`errors.code`), or a reason it can't close yet (`errors.account`)"
+                        }
+                    ]
+                },
+                {
                     "name": "Add or change my email",
                     "request": {
                         "url": {
