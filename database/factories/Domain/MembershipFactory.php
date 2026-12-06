@@ -27,7 +27,8 @@ class MembershipFactory extends Factory
         return [
             'group_id' => fn () => resolve(CurrentGroup::class)->id() ?? Group::factory(),
             'user_id' => User::factory(),
-            'member_no' => fake()->unique()->numerify('####'),
+            // 1000-9999: tests hard-code low numbers (0001, 0042) next to factory members, so the two never clash.
+            'member_no' => (string) fake()->unique()->numberBetween(1000, 9999),
             'role' => MembershipRole::Member,
             'status' => MembershipStatus::Active,
             'joined_at' => now()->subMonths(6),
