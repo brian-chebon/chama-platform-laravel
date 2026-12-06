@@ -23,6 +23,9 @@ enum NotificationType: string
 
     case MeetingScheduled = 'meeting_scheduled';
 
+    /** The member's note on last month is ready (SPEC §20c). */
+    case MonthlyNote = 'monthly_note';
+
     /**
      * @return list<Channel>
      */
@@ -31,7 +34,7 @@ enum NotificationType: string
         return match ($this) {
             self::PaymentConfirmed, self::ContributionReminder, self::MeetingScheduled => [Channel::Push, Channel::Sms],
             self::ApprovalNeeded => [Channel::Push, Channel::Mail],
-            self::FineCharged => [Channel::Push],
+            self::FineCharged, self::MonthlyNote => [Channel::Push],
         };
     }
 }

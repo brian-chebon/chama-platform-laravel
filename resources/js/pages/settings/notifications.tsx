@@ -25,6 +25,8 @@ function typeLabel(type: string, t: Translate): string {
             return t('Fine charged');
         case 'meeting_scheduled':
             return t('Meeting scheduled');
+        case 'monthly_note':
+            return t('My monthly note');
         default:
             return type;
     }

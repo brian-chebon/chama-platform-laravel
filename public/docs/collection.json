@@ -1107,6 +1107,46 @@
                     ]
                 },
                 {
+                    "name": "My monthly notes",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/monthly-notes",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/monthly-notes",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Your notes on the last 12 months in this group, newest first. Written by the AI on the 1st from the figures in `facts`, which come from the group's books; `status` is `queued` until the note is back (usually within the hour), then `ready`, `refused` or `failed`."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01je6q4m2z0000000000000166\",\n            \"month\": \"2026-03\",\n            \"status\": \"ready\",\n            \"note\": \"Demo note, made without AI. Hello Jabali, here is your March 2026 with Umoja Women Group. Merry-go-round: KES 0.00 at the start of March 2026, KES 500.00 paid in, KES 0.00 received, KES 500.00 at the end. Merry-go-round: paid KES 500.00 ahead at the end of March 2026. Monthly savings: behind by KES 3,000.00 at the end of March 2026.\",\n            \"locale\": \"en\",\n            \"facts\": [\n                \"Merry-go-round: KES 0.00 at the start of March 2026, KES 500.00 paid in, KES 0.00 received, KES 500.00 at the end.\",\n                \"Merry-go-round: paid KES 500.00 ahead at the end of March 2026.\",\n                \"Monthly savings: behind by KES 3,000.00 at the end of March 2026.\"\n            ],\n            \"problem\": null,\n            \"model\": \"fake\",\n            \"prompt_version\": 1,\n            \"created_at\": \"2026-04-11T06:00:00+00:00\",\n            \"updated_at\": \"2026-04-11T06:00:00+00:00\"\n        }\n    ]\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
                     "name": "One question and its answer",
                     "request": {
                         "url": {
@@ -2856,7 +2896,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\n    \"data\": {\n        \"payment_confirmed\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"contribution_reminder\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"approval_needed\": {\n            \"push\": true,\n            \"mail\": true\n        },\n        \"fine_charged\": {\n            \"push\": true\n        },\n        \"meeting_scheduled\": {\n            \"push\": true,\n            \"sms\": true\n        }\n    }\n}\n",
+                            "body": "{\n    \"data\": {\n        \"payment_confirmed\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"contribution_reminder\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"approval_needed\": {\n            \"push\": true,\n            \"mail\": true\n        },\n        \"fine_charged\": {\n            \"push\": true\n        },\n        \"meeting_scheduled\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"monthly_note\": {\n            \"push\": true\n        }\n    }\n}\n",
                             "name": ""
                         }
                     ]

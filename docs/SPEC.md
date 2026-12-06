@@ -477,7 +477,7 @@ twice: against the calculator, and on the installments of a loan actually disbur
 | Merry-go-round | `GET groups/{g}/merry-go-round` |
 | Documents | `GET groups/{g}/documents` (the current version of each, constitution first), `GET groups/{g}/documents/{d}/download` (any version; uploads are on the web) |
 | Meetings | `GET groups/{g}/meetings`, `POST groups/{g}/meetings/{mt}/attendance`, `POST groups/{g}/meetings/{mt}/minutes/audio` (pre-signed upload), `GET groups/{g}/meetings/{mt}/minutes` |
-| AI | `POST groups/{g}/ask` (202; the answer arrives over Reverb or `GET groups/{g}/ai-requests/{id}`), `GET groups/{g}/ai-requests` (my last 20), `GET\|POST groups/{g}/meetings/{mt}/minutes/summary` (officials) |
+| AI | `POST groups/{g}/ask` (202; the answer arrives over Reverb or `GET groups/{g}/ai-requests/{id}`), `GET groups/{g}/ai-requests` (my last 20), `GET\|POST groups/{g}/meetings/{mt}/minutes/summary` (officials), `GET groups/{g}/monthly-notes` (mine) |
 | Sync | `POST groups/{g}/sync/push`, `GET groups/{g}/sync/pull?cursor=` (§14) |
 | Real-time | `POST broadcasting/auth` (Sanctum) |
 
@@ -655,6 +655,14 @@ Load the `claude-api` skill before writing any of this. Use the official Anthrop
     saved until the secretary saves the draft.
 - **(c) Monthly member summary.** A plain-language note per member sent through the Message Batches API. Results come
   back in any order, so match them by `custom_id`.
+  - **Built (2026-12-06, ADR 0016):** `ai:monthly-notes` on the 1st at 07:00 Nairobi time (`--month=Y-m` to rerun a
+    month) keeps a queued note per active member of each group with AI on and allowance left, with the month's figures
+    worked out from the books (`MemberMonthFacts`: each member account's start, in, out and end; each schedule's
+    arrears or advance at month end; the next or overdue loan instalment), and sends them in batches of up to 1,000,
+    `custom_id` = the note's id. `ai:collect-batches` (every ten minutes) reads ended batches, logs the tokens per
+    member, keeps each note in the member's language and sends `monthly_note` (push by default). The member reads it
+    on the group home page and at `GET /api/v1/groups/{group}/monthly-notes` (their last 12: `month`, `status`, `note`,
+    `facts`, `problem`, `model`, `prompt_version`); nobody else sees it. The figures are shown under the note.
 
 ### Request settings and guardrails
 

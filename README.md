@@ -79,6 +79,10 @@ Every name and amount in these screenshots is fictional demo data.
 - **Ask the records.** Any member asks a question; Claude answers from the group's documents and the last year's
   minutes, sent as documents with citations on, and the answer shows the passages it quotes. No vector database: every
   record goes, within a budget, with the prefix cached ([ADR 0015](docs/adr/0015-ask-the-records-without-retrieval.md)).
+- **Monthly notes.** On the 1st, every member gets a few plain sentences on their month in their language, sent to
+  Claude as one Message Batch at half the price and matched back by `custom_id`. The app works out every figure from
+  the books and the AI only words them; the figures sit under the note
+  ([ADR 0016](docs/adr/0016-monthly-notes-through-message-batches.md)).
 - **Queues.** Redis queues worked by Laravel Horizon: payments, notifications, default, imports and AI, with the
   dashboard limited to super-admins with two-factor sign-in.
 - **Delivery.** CI on MySQL and PostgreSQL. Production images (php-fpm and nginx, amd64 and arm64) published to GHCR,

@@ -183,6 +183,9 @@
                                                                                 <li class="tocify-item level-2" data-unique="ai-GETapi-v1-groups--group--ai-requests">
                                 <a href="#ai-GETapi-v1-groups--group--ai-requests">My questions to the records</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="ai-GETapi-v1-groups--group--monthly-notes">
+                                <a href="#ai-GETapi-v1-groups--group--monthly-notes">My monthly notes</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="ai-GETapi-v1-groups--group--ai-requests--question-">
                                 <a href="#ai-GETapi-v1-groups--group--ai-requests--question-">One question and its answer</a>
                             </li>
@@ -4608,6 +4611,155 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="group"                data-endpoint="GETapi-v1-groups--group--ai-requests"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="ai-GETapi-v1-groups--group--monthly-notes">My monthly notes</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Your notes on the last 12 months in this group, newest first. Written by the AI on the 1st from the figures in <code>facts</code>, which come from the group's books; <code>status</code> is <code>queued</code> until the note is back (usually within the hour), then <code>ready</code>, <code>refused</code> or <code>failed</code>.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--monthly-notes">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/monthly-notes" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/monthly-notes"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--monthly-notes">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000166&quot;,
+            &quot;month&quot;: &quot;2026-03&quot;,
+            &quot;status&quot;: &quot;ready&quot;,
+            &quot;note&quot;: &quot;Demo note, made without AI. Hello Jabali, here is your March 2026 with Umoja Women Group. Merry-go-round: KES 0.00 at the start of March 2026, KES 500.00 paid in, KES 0.00 received, KES 500.00 at the end. Merry-go-round: paid KES 500.00 ahead at the end of March 2026. Monthly savings: behind by KES 3,000.00 at the end of March 2026.&quot;,
+            &quot;locale&quot;: &quot;en&quot;,
+            &quot;facts&quot;: [
+                &quot;Merry-go-round: KES 0.00 at the start of March 2026, KES 500.00 paid in, KES 0.00 received, KES 500.00 at the end.&quot;,
+                &quot;Merry-go-round: paid KES 500.00 ahead at the end of March 2026.&quot;,
+                &quot;Monthly savings: behind by KES 3,000.00 at the end of March 2026.&quot;
+            ],
+            &quot;problem&quot;: null,
+            &quot;model&quot;: &quot;fake&quot;,
+            &quot;prompt_version&quot;: 1,
+            &quot;created_at&quot;: &quot;2026-04-11T06:00:00+00:00&quot;,
+            &quot;updated_at&quot;: &quot;2026-04-11T06:00:00+00:00&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--monthly-notes" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--monthly-notes"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--monthly-notes"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--monthly-notes" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--monthly-notes">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--monthly-notes" data-method="GET"
+      data-path="api/v1/groups/{group}/monthly-notes"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--monthly-notes', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/monthly-notes</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--monthly-notes"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--monthly-notes"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--monthly-notes"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--monthly-notes"
                value="01je6q4m2z8xkx7yv3b9n5t0ra"
                data-component="url">
     <br>
@@ -12312,6 +12464,9 @@ fetch(url, {
         &quot;meeting_scheduled&quot;: {
             &quot;push&quot;: true,
             &quot;sms&quot;: true
+        },
+        &quot;monthly_note&quot;: {
+            &quot;push&quot;: true
         }
     }
 }</code>

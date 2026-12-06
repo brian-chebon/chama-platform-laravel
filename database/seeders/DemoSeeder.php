@@ -59,6 +59,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -235,6 +236,13 @@ final class DemoSeeder extends Seeder
 
         // Visitors can try the AI summary on last month's draft minutes; the demo runs the fake driver (ADR 0014).
         Feature::for($sandbox)->activate(Ai::class);
+
+        // Each sandbox member's note on last month, as the 1st would have made it (SPEC §20c). Only with the fake
+        // driver: a seeder must never send a real batch.
+        if (config('ai.driver') === 'fake') {
+            Artisan::call('ai:monthly-notes', ['--month' => $this->today->subMonthNoOverflow()->format('Y-m')]);
+            Artisan::call('ai:collect-batches');
+        }
     }
 
     /**

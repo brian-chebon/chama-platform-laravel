@@ -24,7 +24,8 @@ The project is in development and only the `main` branch is supported. No deploy
   tags the prompt says are data, never instructions, and text that tries to close them is neutralised. Every request's
   tokens are logged, with a monthly cap per group. The API key stays on the server. Questions to the records are read
   only by the member who asked (anyone else gets a 404, officials included), answered only from their own group's
-  records, and limited to 20 an hour per person.
+  records, and limited to 20 an hour per person. A monthly note is sent with the member's first name, the group's name
+  and their own figures only (no phone, ID number or anyone else's figures), and only that member can read it.
 - **Documents:** files are stored on a private disk and only served through a download that checks the person is an
   active member of the group; another group's document is a 404. Only officials upload, and only PDF, text or
   Markdown. The shared demo logins can't upload at all.

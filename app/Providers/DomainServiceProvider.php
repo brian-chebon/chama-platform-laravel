@@ -7,7 +7,10 @@ namespace App\Providers;
 use Anthropic\Beta\Messages\BetaOutputConfig\Effort;
 use Anthropic\Client as AnthropicClient;
 use App\Demo\DemoMode;
+use App\Domain\Ai\AiBatches;
 use App\Domain\Ai\AiModel;
+use App\Domain\Ai\Console\CollectBatchesCommand;
+use App\Domain\Ai\Console\MonthlyNotesCommand;
 use App\Domain\Ai\Console\SwitchAiCommand;
 use App\Domain\Ai\Drivers\AnthropicModel;
 use App\Domain\Ai\Drivers\FakeModel;
@@ -86,6 +89,13 @@ class DomainServiceProvider extends ServiceProvider
         $this->app->singleton(PaymentGateway::class, fn (Application $app): PaymentGateway => $this->paymentGateway($app));
         $this->app->singleton(PushSender::class, fn (Application $app): PushSender => $this->pushSender($app));
         $this->app->singleton(AiModel::class, fn (Application $app): AiModel => $this->aiModel($app));
+        // Both drivers send batches too, with the same client and settings.
+        $this->app->singleton(function (Application $app): AiBatches {
+            /** @var AiModel&AiBatches $model aiModel() makes only drivers that are both */
+            $model = $app->make(AiModel::class);
+
+            return $model;
+        });
     }
 
     public function boot(Router $router): void
@@ -159,6 +169,8 @@ class DomainServiceProvider extends ServiceProvider
                 SuperAdminCommand::class,
                 ImportLegacyChamaCommand::class,
                 SwitchAiCommand::class,
+                MonthlyNotesCommand::class,
+                CollectBatchesCommand::class,
             ]);
         }
     }
@@ -167,7 +179,7 @@ class DomainServiceProvider extends ServiceProvider
      * Claude from AI_DRIVER (SPEC §20). The fake answers from the text and costs nothing; production refuses it unless
      * it is the public demo, as it refuses the fake M-Pesa.
      */
-    private function aiModel(Application $app): AiModel
+    private function aiModel(Application $app): AiModel&AiBatches
     {
         $driver = config()->string('ai.driver');
 
@@ -194,6 +206,8 @@ class DomainServiceProvider extends ServiceProvider
 
         return new AnthropicModel(
             new AnthropicClient(apiKey: $key, requestOptions: [
+                // Batches are created and read with this one.
+                'transporter' => new GuzzleClient(['timeout' => config()->integer('ai.anthropic.timeout')]),
                 // createStream() uses this client, not 'transporter'; without 'stream' the answer would arrive all at once.
                 'streamingTransporter' => new GuzzleClient([
                     'stream' => true,

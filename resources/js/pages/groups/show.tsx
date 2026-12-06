@@ -36,6 +36,13 @@ type Props = {
         next_due: { on: string; amount: Money } | null;
     })[];
     totals: Record<string, Money | number> | null;
+    /** The member's latest note on a month, written by the AI from the figures in `facts` (SPEC §20c). */
+    my_note: {
+        month: string;
+        month_name: string;
+        note: string;
+        facts: string[];
+    } | null;
     /** Officials only: requests another official made, waiting for a second (SPEC §1). */
     approvals_waiting: {
         total: number;
@@ -90,6 +97,7 @@ export default function GroupHome({
     my_contributions,
     totals,
     approvals_waiting,
+    my_note,
 }: Props) {
     const t = useTrans();
     // Totals move as money is counted; a new request for a second official shows up too (SPEC §15).
@@ -155,6 +163,38 @@ export default function GroupHome({
                         </Card>
                     ))}
                 </section>
+
+                {my_note && (
+                    <Card data-test="my-note">
+                        <CardHeader>
+                            <CardTitle>
+                                {t('My month: :month', {
+                                    month: my_note.month_name,
+                                })}
+                            </CardTitle>
+                            <CardDescription>
+                                {t(
+                                    'Written by AI from the figures below, which come from the group’s books. If they disagree, the figures are right.',
+                                )}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                            <p className="whitespace-pre-line">
+                                {my_note.note}
+                            </p>
+                            <details className="text-sm text-muted-foreground">
+                                <summary className="cursor-pointer">
+                                    {t('The figures')}
+                                </summary>
+                                <ul className="mt-2 list-disc space-y-1 ps-5">
+                                    {my_note.facts.map((fact) => (
+                                        <li key={fact}>{fact}</li>
+                                    ))}
+                                </ul>
+                            </details>
+                        </CardContent>
+                    </Card>
+                )}
 
                 <Card>
                     <CardHeader>

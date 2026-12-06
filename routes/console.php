@@ -21,6 +21,10 @@ Schedule::command('notifications:reminders')->dailyAt('08:00')->timezone('Africa
 Schedule::command('loans:penalties')->dailyAt('06:15')->timezone('Africa/Nairobi');
 Schedule::command('ledger:verify')->dailyAt('03:30')->timezone('Africa/Nairobi');
 
+// Each member's note on last month, sent as one Message Batch on the 1st; results collected as batches end (SPEC §20c).
+Schedule::command('ai:monthly-notes')->monthlyOn(1, '07:00')->timezone('Africa/Nairobi')->withoutOverlapping();
+Schedule::command('ai:collect-batches')->everyTenMinutes()->withoutOverlapping();
+
 // The public demo starts again from fresh fictional data every night (SPEC §25). It runs only with DEMO_MODE=true,
 // before ledger:verify so the check never meets a half-built database.
 Schedule::command('demo:reset', ['--force'])->dailyAt('03:00')->timezone('Africa/Nairobi')

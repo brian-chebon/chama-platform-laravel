@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domain\Ai\Enums\SummaryStatus;
+use App\Domain\Ai\Models\MemberNote;
 use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Documents\Enums\TextStatus;
 use App\Domain\Documents\Models\Document;
@@ -156,4 +158,18 @@ it('gives the sandbox a constitution in two versions and a fines by-law, read fo
     // The amended constitution has the emergency loan; the other groups have no documents.
     expect(Document::query()->withoutGlobalScopes()->where('version', 2)->sole()->text)->toContain('6.4 A member of at least 3 months may take an emergency loan')
         ->and(Document::query()->withoutGlobalScopes()->count())->toBe(3);
+});
+
+it('writes each sandbox member a note on last month, from the books, with the fake driver', function (): void {
+    $this->seed(DemoSeeder::class);
+
+    $sandbox = Group::query()->where('name', 'Sandbox Chama')->sole();
+    $notes = MemberNote::query()->withoutGlobalScopes()->get();
+    $baraka = $notes->first(fn (MemberNote $note): bool => $note->member()->withoutGlobalScopes()->sole()->user->name === 'Baraka Mfano');
+
+    expect($notes)->not->toBeEmpty()
+        ->and($notes->pluck('group_id')->unique()->all())->toBe([$sandbox->id])
+        ->and($notes->every(fn (MemberNote $note): bool => $note->status === SummaryStatus::Ready && $note->month === CarbonImmutable::now('Africa/Nairobi')->subMonthNoOverflow()->format('Y-m')))->toBeTrue()
+        ->and($baraka?->note)->toContain('Hello Baraka')
+        ->and(collect($baraka?->facts)->contains(fn (string $fact): bool => str_starts_with($fact, 'Savings: ')))->toBeTrue();
 });

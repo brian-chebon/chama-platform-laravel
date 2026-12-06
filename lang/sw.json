@@ -700,5 +700,13 @@
     "Answers come from the records only, and can be wrong: check the quotes.": "Majibu yanatoka kwenye kumbukumbu pekee, na yanaweza kukosea: hakiki manukuu.",
     "Looking through the records…": "Inatafuta kwenye kumbukumbu…",
     "From the records": "Kutoka kwenye kumbukumbu",
-    "Some older records were too long to include in this answer.": "Baadhi ya kumbukumbu za zamani zilikuwa ndefu mno kujumuishwa kwenye jibu hili."
+    "Some older records were too long to include in this answer.": "Baadhi ya kumbukumbu za zamani zilikuwa ndefu mno kujumuishwa kwenye jibu hili.",
+    "Your note on :month": "Ujumbe wako wa :month",
+    "Your savings, loans and contributions last month, in a few plain words.": "Akiba, mikopo na michango yako ya mwezi uliopita, kwa maneno machache rahisi.",
+    "The AI declined to write this note.": "AI imekataa kuandika ujumbe huu.",
+    "The note could not be written this month.": "Ujumbe haukuweza kuandikwa mwezi huu.",
+    "My month: :month": "Mwezi wangu: :month",
+    "Written by AI from the figures below, which come from the group’s books. If they disagree, the figures are right.": "Umeandikwa na AI kutoka kwa takwimu zilizo hapa chini, ambazo zinatoka kwenye vitabu vya kikundi. Zikitofautiana, takwimu ndizo sahihi.",
+    "The figures": "Takwimu",
+    "My monthly note": "Ujumbe wangu wa mwezi"
 }

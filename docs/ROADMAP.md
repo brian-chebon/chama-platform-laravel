@@ -260,7 +260,11 @@ Section references (§) point to `docs/SPEC.md`.
       per group with `ai:switch`; `SummariseMinutes` on the `ai` queue, idempotent on the notes; the meeting page's
       panel with "Use in the minutes"; API `GET|POST meetings/{id}/minutes/summary`; ADR 0014. The demo sandbox has
       AI on and last month's minutes in draft.
-  - monthly summaries via Message Batches;
+  - [x] monthly summaries via Message Batches;
+    - 2026-12-06: `ai:monthly-notes` on the 1st (figures worked out from the books, one request per member, batches of
+      up to 1,000, `custom_id` = note id) and `ai:collect-batches` every ten minutes; `monthly_note` notification; the
+      note and its figures on the group home page; `GET monthly-notes`; `resources/prompts/monthly-note.md` v1;
+      ADR 0016. The demo sandbox gets last month's notes from the fake driver.
   - [x] usage log and caps, and refusal handling (built with the minutes summary).
 - [ ] Transcriber (§21):
   - Terraform: S3 → SQS + DLQ → Lambda, IAM, CloudWatch and a budget alarm;

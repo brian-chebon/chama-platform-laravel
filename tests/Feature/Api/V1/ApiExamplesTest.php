@@ -332,6 +332,11 @@ it('matches every documented example response', function (): void {
     documentedExample('ai-requests.show', $this->getJson("/api/v1/groups/{$group->id}/ai-requests/{$asked->json('data.id')}")->assertOk());
     documentedExample('ai-requests.index', $this->getJson("/api/v1/groups/{$group->id}/ai-requests")->assertOk());
 
+    // Monthly notes (SPEC §20c): March's, sent as a batch on the 1st and collected, written by the fake driver.
+    $this->artisan('ai:monthly-notes', ['--month' => '2026-03'])->assertSuccessful();
+    $this->artisan('ai:collect-batches')->assertSuccessful();
+    documentedExample('monthly-notes.index', $this->getJson("/api/v1/groups/{$group->id}/monthly-notes")->assertOk());
+
     // The app's language choice (SPEC §16), last for the same reason, and after the documents and answers so they read
     // in English.
     documentedExample('me.locale', $this->putJson('/api/v1/me/locale', ['locale' => 'sw'])->assertOk());

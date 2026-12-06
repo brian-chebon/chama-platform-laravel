@@ -40,5 +40,6 @@ it('saves the ticked boxes and turns off the rest', function (): void {
         'approval_needed' => ['push' => false, 'mail' => false],
         'fine_charged' => ['push' => false],
         'meeting_scheduled' => ['push' => false, 'sms' => false],
+        'monthly_note' => ['push' => false],
     ]);
 });

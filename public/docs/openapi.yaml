@@ -2916,6 +2916,108 @@ paths:
         required: true
         schema:
           type: string
+  '/api/v1/groups/{group}/monthly-notes':
+    get:
+      summary: 'My monthly notes'
+      operationId: myMonthlyNotes
+      description: "Your notes on the last 12 months in this group, newest first. Written by the AI on the 1st from the figures in `facts`, which come from the group's books; `status` is `queued` until the note is back (usually within the hour), then `ready`, `refused` or `failed`."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000166
+                      month: 2026-03
+                      status: ready
+                      note: 'Demo note, made without AI. Hello Jabali, here is your March 2026 with Umoja Women Group. Merry-go-round: KES 0.00 at the start of March 2026, KES 500.00 paid in, KES 0.00 received, KES 500.00 at the end. Merry-go-round: paid KES 500.00 ahead at the end of March 2026. Monthly savings: behind by KES 3,000.00 at the end of March 2026.'
+                      locale: en
+                      facts:
+                        - 'Merry-go-round: KES 0.00 at the start of March 2026, KES 500.00 paid in, KES 0.00 received, KES 500.00 at the end.'
+                        - 'Merry-go-round: paid KES 500.00 ahead at the end of March 2026.'
+                        - 'Monthly savings: behind by KES 3,000.00 at the end of March 2026.'
+                      problem: null
+                      model: fake
+                      prompt_version: 1
+                      created_at: '2026-04-11T06:00:00+00:00'
+                      updated_at: '2026-04-11T06:00:00+00:00'
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000166
+                        month: 2026-03
+                        status: ready
+                        note: 'Demo note, made without AI. Hello Jabali, here is your March 2026 with Umoja Women Group. Merry-go-round: KES 0.00 at the start of March 2026, KES 500.00 paid in, KES 0.00 received, KES 500.00 at the end. Merry-go-round: paid KES 500.00 ahead at the end of March 2026. Monthly savings: behind by KES 3,000.00 at the end of March 2026.'
+                        locale: en
+                        facts:
+                          - 'Merry-go-round: KES 0.00 at the start of March 2026, KES 500.00 paid in, KES 0.00 received, KES 500.00 at the end.'
+                          - 'Merry-go-round: paid KES 500.00 ahead at the end of March 2026.'
+                          - 'Monthly savings: behind by KES 3,000.00 at the end of March 2026.'
+                        problem: null
+                        model: fake
+                        prompt_version: 1
+                        created_at: '2026-04-11T06:00:00+00:00'
+                        updated_at: '2026-04-11T06:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000166
+                        month:
+                          type: string
+                          example: 2026-03
+                        status:
+                          type: string
+                          example: ready
+                        note:
+                          type: string
+                          example: 'Demo note, made without AI. Hello Jabali, here is your March 2026 with Umoja Women Group. Merry-go-round: KES 0.00 at the start of March 2026, KES 500.00 paid in, KES 0.00 received, KES 500.00 at the end. Merry-go-round: paid KES 500.00 ahead at the end of March 2026. Monthly savings: behind by KES 3,000.00 at the end of March 2026.'
+                        locale:
+                          type: string
+                          example: en
+                        facts:
+                          type: array
+                          example:
+                            - 'Merry-go-round: KES 0.00 at the start of March 2026, KES 500.00 paid in, KES 0.00 received, KES 500.00 at the end.'
+                            - 'Merry-go-round: paid KES 500.00 ahead at the end of March 2026.'
+                            - 'Monthly savings: behind by KES 3,000.00 at the end of March 2026.'
+                          items:
+                            type: string
+                        problem:
+                          type: string
+                          example: null
+                          nullable: true
+                        model:
+                          type: string
+                          example: fake
+                        prompt_version:
+                          type: integer
+                          example: 1
+                        created_at:
+                          type: string
+                          example: '2026-04-11T06:00:00+00:00'
+                        updated_at:
+                          type: string
+                          example: '2026-04-11T06:00:00+00:00'
+      tags:
+        - AI
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
   '/api/v1/groups/{group}/ai-requests/{question}':
     get:
       summary: 'One question and its answer'
@@ -9580,6 +9682,8 @@ paths:
                     meeting_scheduled:
                       push: true
                       sms: true
+                    monthly_note:
+                      push: true
                 properties:
                   data:
                     type: object
@@ -9624,6 +9728,12 @@ paths:
                             type: boolean
                             example: true
                           sms:
+                            type: boolean
+                            example: true
+                      monthly_note:
+                        type: object
+                        properties:
+                          push:
                             type: boolean
                             example: true
       tags:
