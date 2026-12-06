@@ -76,6 +76,9 @@ Every name and amount in these screenshots is fictional demo data.
   into the draft for the secretary to edit; every request's tokens are logged against a monthly cap per group, and AI
   is off until a group is switched on. Tests and the demo use a fake driver
   ([ADR 0014](docs/adr/0014-ai-is-a-suggestion-behind-a-driver.md)).
+- **Ask the records.** Any member asks a question; Claude answers from the group's documents and the last year's
+  minutes, sent as documents with citations on, and the answer shows the passages it quotes. No vector database: every
+  record goes, within a budget, with the prefix cached ([ADR 0015](docs/adr/0015-ask-the-records-without-retrieval.md)).
 - **Queues.** Redis queues worked by Laravel Horizon: payments, notifications, default, imports and AI, with the
   dashboard limited to super-admins with two-factor sign-in.
 - **Delivery.** CI on MySQL and PostgreSQL. Production images (php-fpm and nginx, amd64 and arm64) published to GHCR,

@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\AssetLinksController;
 use App\Http\Controllers\Web\ConfirmEmailController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\GroupController;
+use App\Http\Controllers\Web\Groups\AskController;
 use App\Http\Controllers\Web\Groups\Audit\AuditLogController;
 use App\Http\Controllers\Web\Groups\ContributionController;
 use App\Http\Controllers\Web\Groups\ContributionScheduleController;
@@ -126,6 +127,9 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::post('meetings/{meeting}/minutes/review', MinutesReviewController::class)->whereUlid('meeting')->name('meetings.minutes.review');
         Route::post('meetings/{meeting}/minutes/publish', MinutesPublicationController::class)->whereUlid('meeting')->name('meetings.minutes.publish');
         Route::post('meetings/{meeting}/minutes/summary', MinutesSummaryController::class)->whereUlid('meeting')->name('meetings.minutes.summary');
+        // Ask the records (SPEC §20a).
+        Route::get('ask', [AskController::class, 'index'])->name('ask.index');
+        Route::post('ask', [AskController::class, 'store'])->middleware('throttle:ai-ask')->name('ask.store');
         // Documents (SPEC §9).
         Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
         Route::post('documents', [DocumentController::class, 'store'])->middleware('throttle:20,1')->name('documents.store');

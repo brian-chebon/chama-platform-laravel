@@ -11,6 +11,7 @@ import {
     House,
     Landmark,
     LayoutGrid,
+    MessageCircleQuestion,
     RefreshCw,
     Scale,
     Users,
@@ -37,6 +38,7 @@ import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
 import { index as fines } from '@/routes/groups/fines';
 import { index as loans } from '@/routes/groups/loans';
+import { index as ask } from '@/routes/groups/ask';
 import { index as documents } from '@/routes/groups/documents';
 import { index as meetings } from '@/routes/groups/meetings';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
@@ -113,6 +115,16 @@ export function AppSidebar() {
                   href: documents(currentGroup.id),
                   icon: FileText,
               },
+              // Ask is there once the group has AI on (SPEC §20a).
+              ...(currentGroup.ai
+                  ? [
+                        {
+                            title: t('Ask the records'),
+                            href: ask(currentGroup.id),
+                            icon: MessageCircleQuestion,
+                        },
+                    ]
+                  : []),
               // Reconciliation is the officials' work (SPEC §10).
               ...(currentGroup.is_official
                   ? [

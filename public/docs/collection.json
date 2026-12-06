@@ -1014,6 +1014,153 @@
             ]
         },
         {
+            "name": "AI",
+            "description": "",
+            "item": [
+                {
+                    "name": "Ask the group's records",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/ask",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/ask",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"question\":\"How much can I borrow?\"}"
+                        },
+                        "description": "Any member, when the group has AI turned on (SPEC \u00a720a). The question is answered in the background from the\ngroup's documents and the last 12 months of published minutes, quoting them in `citations`. Poll\n`GET ai-requests\/{id}`, or listen for `AiAnswerReady` on your own channel. Only you can read your questions."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 202,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000159\",\n        \"question\": \"How much does each member save a month?\",\n        \"status\": \"queued\",\n        \"answer\": null,\n        \"citations\": [],\n        \"problem\": null,\n        \"sources\": null,\n        \"sources_left_out\": null,\n        \"model\": null,\n        \"prompt_version\": null,\n        \"asked_at\": \"2026-04-11T06:00:00+00:00\",\n        \"updated_at\": \"2026-04-11T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"There is nothing to answer from yet: upload the constitution, or publish some minutes.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "My questions to the records",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/ai-requests",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/ai-requests",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Your last 20 questions in this group, newest first, with their answers."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01je6q4m2z0000000000000159\",\n            \"question\": \"How much does each member save a month?\",\n            \"status\": \"ready\",\n            \"answer\": \"Demo answer, made without AI: the closest passage is in Constitution (version 2).\",\n            \"citations\": [\n                {\n                    \"id\": \"01je6q4m2z0000000000000156\",\n                    \"kind\": \"document\",\n                    \"title\": \"Constitution (version 2)\",\n                    \"cited_text\": \"Each member saves KES 1,500 a month.\"\n                }\n            ],\n            \"problem\": null,\n            \"sources\": 3,\n            \"sources_left_out\": 0,\n            \"model\": \"fake\",\n            \"prompt_version\": 1,\n            \"asked_at\": \"2026-04-11T06:00:00+00:00\",\n            \"updated_at\": \"2026-04-11T06:00:00+00:00\"\n        }\n    ]\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "One question and its answer",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/ai-requests\/:question",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/ai-requests\/:question",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "question",
+                                    "key": "question",
+                                    "value": "01je6q4m2z0000000000000160",
+                                    "description": "The question ULID."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "`status` is `queued`, then `ready` (with `answer` and `citations`), `refused` or `failed` (with the reason in `problem`)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000159\",\n        \"question\": \"How much does each member save a month?\",\n        \"status\": \"ready\",\n        \"answer\": \"Demo answer, made without AI: the closest passage is in Constitution (version 2).\",\n        \"citations\": [\n            {\n                \"id\": \"01je6q4m2z0000000000000156\",\n                \"kind\": \"document\",\n                \"title\": \"Constitution (version 2)\",\n                \"cited_text\": \"Each member saves KES 1,500 a month.\"\n            }\n        ],\n        \"problem\": null,\n        \"sources\": 3,\n        \"sources_left_out\": 0,\n        \"model\": \"fake\",\n        \"prompt_version\": 1,\n        \"asked_at\": \"2026-04-11T06:00:00+00:00\",\n        \"updated_at\": \"2026-04-11T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": null,
+                            "name": "Not one of your questions"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Documents",
             "description": "",
             "item": [

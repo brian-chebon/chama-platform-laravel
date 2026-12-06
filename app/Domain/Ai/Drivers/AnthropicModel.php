@@ -4,16 +4,24 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Drivers;
 
+use Anthropic\Beta\Messages\BetaCacheControlEphemeral;
+use Anthropic\Beta\Messages\BetaCitationCharLocation;
+use Anthropic\Beta\Messages\BetaCitationsConfigParam;
 use Anthropic\Beta\Messages\BetaMessage;
 use Anthropic\Beta\Messages\BetaOutputConfig\Effort;
+use Anthropic\Beta\Messages\BetaPlainTextSource;
+use Anthropic\Beta\Messages\BetaRequestDocumentBlock;
 use Anthropic\Beta\Messages\BetaTextBlock;
+use Anthropic\Beta\Messages\BetaTextBlockParam;
 use Anthropic\Client;
 use Anthropic\Lib\Streaming\MessageAccumulator;
 use App\Domain\Ai\AiModel;
 use App\Domain\Ai\Data\AiReply;
 use App\Domain\Ai\Data\AiUsageData;
+use App\Domain\Ai\Data\AskInput;
 use App\Domain\Ai\Data\MinutesInput;
 use App\Domain\Ai\Data\MinutesSummaryContent;
+use App\Domain\Ai\Data\RecordsAnswer;
 use App\Domain\Ai\Enums\AiOutcome;
 use App\Domain\Ai\Exceptions\AiReplyInvalid;
 use App\Domain\Ai\Prompt;
@@ -37,6 +45,9 @@ final readonly class AnthropicModel implements AiModel
     /** Thinking counts against it; a summary needs a few hundred tokens of output. */
     public const int MINUTES_MAX_TOKENS = 16000;
 
+    /** An answer is under 150 words; the rest is room for thinking over a year of records. */
+    public const int ASK_MAX_TOKENS = 16000;
+
     public function __construct(
         private Client $client,
         private string $model,
@@ -46,18 +57,55 @@ final readonly class AnthropicModel implements AiModel
 
     public function summariseMinutes(MinutesInput $input): AiReply
     {
-        $prompt = Prompt::load('minutes-summary');
+        $message = $this->send('minutes-summary', self::MINUTES_MAX_TOKENS, $this->minutesText($input), [
+            'effort' => $this->effort,
+            'format' => ['type' => 'json_schema', 'schema' => MinutesSummaryContent::schema()],
+        ]);
 
+        return $this->reply($message, fn (BetaMessage $m): MinutesSummaryContent => MinutesSummaryContent::fromArray($this->json($this->text($m))));
+    }
+
+    /**
+     * The group's records go as plain-text documents with citations on, in a fixed order with the cache breakpoint on
+     * the last one: every question in the group reuses that prefix until a document or minutes change. Citations can't
+     * be combined with structured outputs, so the answer is text and the quotes come from the citation blocks.
+     */
+    public function askRecords(AskInput $input): AiReply
+    {
+        $content = [];
+        $last = array_key_last($input->sources);
+
+        foreach ($input->sources as $i => $source) {
+            $content[] = BetaRequestDocumentBlock::with(
+                source: BetaPlainTextSource::with(data: $source->text),
+                cacheControl: $i === $last ? BetaCacheControlEphemeral::with() : null,
+                citations: BetaCitationsConfigParam::with(enabled: true),
+                title: $source->title,
+            );
+        }
+
+        $content[] = BetaTextBlockParam::with(text: implode("\n", ['<question>', $this->data($input->question), '</question>']));
+
+        $message = $this->send('ask-records', self::ASK_MAX_TOKENS, $content, ['effort' => $this->effort]);
+
+        return $this->reply($message, $this->answer(...));
+    }
+
+    /**
+     * One streamed request with the settings every feature shares, folded back into one message.
+     *
+     * @param  string|list<BetaRequestDocumentBlock|BetaTextBlockParam>  $content
+     * @param  array<string, mixed>  $outputConfig
+     */
+    private function send(string $prompt, int $maxTokens, string|array $content, array $outputConfig): BetaMessage
+    {
         $stream = $this->client->beta->messages->createStream(
-            maxTokens: self::MINUTES_MAX_TOKENS,
-            messages: [['role' => 'user', 'content' => $this->minutesText($input)]],
+            maxTokens: $maxTokens,
+            messages: [['role' => 'user', 'content' => $content]],
             model: $this->model,
             fallbacks: $this->fallbacks ? 'default' : null,
-            outputConfig: [
-                'effort' => $this->effort,
-                'format' => ['type' => 'json_schema', 'schema' => MinutesSummaryContent::schema()],
-            ],
-            system: [['type' => 'text', 'text' => $prompt->text, 'cacheControl' => ['type' => 'ephemeral']]],
+            outputConfig: $outputConfig,
+            system: [['type' => 'text', 'text' => Prompt::load($prompt)->text, 'cacheControl' => ['type' => 'ephemeral']]],
             thinking: ['type' => 'adaptive'],
             betas: $this->fallbacks ? [self::FALLBACK_BETA] : null,
         );
@@ -79,13 +127,40 @@ final readonly class AnthropicModel implements AiModel
             throw new LogicException('A beta accumulator folds into a BetaMessage.');
         }
 
-        return $this->reply($message, fn (string $text): MinutesSummaryContent => MinutesSummaryContent::fromArray($this->json($text)));
+        return $message;
+    }
+
+    /**
+     * The answer's text, and each passage it quoted once, by the source it came from.
+     *
+     * @throws AiReplyInvalid
+     */
+    private function answer(BetaMessage $message): RecordsAnswer
+    {
+        $citations = [];
+
+        foreach ($message->content as $block) {
+            if (! $block instanceof BetaTextBlock) {
+                continue;
+            }
+
+            foreach ($block->citations ?? [] as $citation) {
+                if ($citation instanceof BetaCitationCharLocation) {
+                    $quote = trim($citation->citedText);
+                    $citations["{$citation->documentIndex}|{$quote}"] ??= ['source' => $citation->documentIndex, 'cited_text' => $quote];
+                }
+            }
+        }
+
+        $text = trim($this->text($message));
+
+        return $text === '' ? throw AiReplyInvalid::shape('text') : new RecordsAnswer($text, array_values($citations));
     }
 
     /**
      * @template T
      *
-     * @param  callable(string): T  $parse
+     * @param  callable(BetaMessage): T  $parse
      * @return AiReply<T>
      */
     private function reply(BetaMessage $message, callable $parse): AiReply
@@ -109,7 +184,7 @@ final readonly class AnthropicModel implements AiModel
         }
 
         try {
-            return new AiReply(AiOutcome::Answered, $parse($this->text($message)), $usage);
+            return new AiReply(AiOutcome::Answered, $parse($message), $usage);
         } catch (AiReplyInvalid) {
             // Billed all the same, so the usage is still returned and logged.
             return new AiReply(AiOutcome::Invalid, null, $usage);
@@ -165,6 +240,6 @@ final readonly class AnthropicModel implements AiModel
      */
     private function data(string $text): string
     {
-        return (string) preg_replace('/<(\/?)(notes|members|meeting)\b/i', '‹$1$2', $text);
+        return (string) preg_replace('/<(\/?)(notes|members|meeting|question)\b/i', '‹$1$2', $text);
     }
 }

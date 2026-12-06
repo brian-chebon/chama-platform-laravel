@@ -326,7 +326,14 @@ it('matches every documented example response', function (): void {
     });
     documentedExample('documents.index', $this->getJson("/api/v1/groups/{$group->id}/documents")->assertOk());
 
-    // The app's language choice (SPEC §16), last for the same reason, and after the documents so they are listed in English.
+    // Ask the records (SPEC §20a): the fake driver answers from the documents above, quoting the constitution.
+    $asked = $this->postJson("/api/v1/groups/{$group->id}/ask", ['question' => 'How much does each member save a month?'])->assertStatus(202);
+    documentedExample('ask.store', $asked);
+    documentedExample('ai-requests.show', $this->getJson("/api/v1/groups/{$group->id}/ai-requests/{$asked->json('data.id')}")->assertOk());
+    documentedExample('ai-requests.index', $this->getJson("/api/v1/groups/{$group->id}/ai-requests")->assertOk());
+
+    // The app's language choice (SPEC §16), last for the same reason, and after the documents and answers so they read
+    // in English.
     documentedExample('me.locale', $this->putJson('/api/v1/me/locale', ['locale' => 'sw'])->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);

@@ -1,0 +1,23 @@
+{
+    "data": {
+        "id": "01je6q4m2z0000000000000159",
+        "question": "How much does each member save a month?",
+        "status": "ready",
+        "answer": "Demo answer, made without AI: the closest passage is in Constitution (version 2).",
+        "citations": [
+            {
+                "id": "01je6q4m2z0000000000000156",
+                "kind": "document",
+                "title": "Constitution (version 2)",
+                "cited_text": "Each member saves KES 1,500 a month."
+            }
+        ],
+        "problem": null,
+        "sources": 3,
+        "sources_left_out": 0,
+        "model": "fake",
+        "prompt_version": 1,
+        "asked_at": "2026-04-11T06:00:00+00:00",
+        "updated_at": "2026-04-11T06:00:00+00:00"
+    }
+}

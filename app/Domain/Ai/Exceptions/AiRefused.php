@@ -27,6 +27,11 @@ final class AiRefused extends DomainException implements DomainRuleViolation
         return new self(__('Write the meeting notes first: the summary is made from them.'));
     }
 
+    public static function noRecords(): self
+    {
+        return new self(__('There is nothing to answer from yet: upload the constitution, or publish some minutes.'));
+    }
+
     public static function minutesPublished(): self
     {
         return new self(__('These minutes are published and can no longer change.'));

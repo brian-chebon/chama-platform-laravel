@@ -139,6 +139,10 @@ class DomainServiceProvider extends ServiceProvider
         RateLimiter::for('stk', fn (Request $request): Limit => Limit::perHour(10)
             ->by((string) $request->user()?->getAuthIdentifier()));
 
+        // Each question sends the group's records to Claude: 20 an hour per person, on top of the group's monthly cap.
+        RateLimiter::for('ai-ask', fn (Request $request): Limit => Limit::perHour(20)
+            ->by((string) $request->user()?->getAuthIdentifier()));
+
         // Safaricom's callbacks, per IP. Generous: a busy paybill sends many, and a refused callback is lost money.
         RateLimiter::for('mpesa-callbacks', fn (Request $request): Limit => Limit::perMinute(600)->by((string) $request->ip()));
 

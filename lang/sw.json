@@ -687,5 +687,18 @@
     "Kind": "Aina",
     "Upload": "Pakia",
     "Version :version": "Toleo :version",
-    "Uploads are off in the demo: every visitor shares these logins and would see the file.": "Kupakia kumezimwa kwenye demo: kila mgeni anatumia akaunti hizi na angeiona faili."
+    "Uploads are off in the demo: every visitor shares these logins and would see the file.": "Kupakia kumezimwa kwenye demo: kila mgeni anatumia akaunti hizi na angeiona faili.",
+    "There is nothing to answer from yet: upload the constitution, or publish some minutes.": "Bado hakuna cha kujibu kutoka kwake: pakia katiba, au chapisha kumbukumbu za mikutano.",
+    "The AI declined to answer this question. Ask the group's officials.": "AI imekataa kujibu swali hili. Waulize viongozi wa kikundi.",
+    "The answer could not be finished. Try asking again, more simply.": "Jibu halikuweza kukamilika. Jaribu kuuliza tena kwa urahisi zaidi.",
+    "Asked the records a question": "Aliuliza swali kwenye kumbukumbu",
+    "Ask the records": "Uliza kumbukumbu",
+    "Send question": "Tuma swali",
+    "Ask about the group's constitution, by-laws or the last year's minutes. The answer quotes them, so you can check it. Only you see your questions.": "Uliza kuhusu katiba ya kikundi, sheria ndogo au kumbukumbu za mikutano za mwaka uliopita. Jibu linazinukuu ili uweze kulihakiki. Ni wewe tu unayeona maswali yako.",
+    "Your question": "Swali lako",
+    "For example: how much can I borrow?": "Kwa mfano: ninaweza kukopa kiasi gani?",
+    "Answers come from the records only, and can be wrong: check the quotes.": "Majibu yanatoka kwenye kumbukumbu pekee, na yanaweza kukosea: hakiki manukuu.",
+    "Looking through the records…": "Inatafuta kwenye kumbukumbu…",
+    "From the records": "Kutoka kwenye kumbukumbu",
+    "Some older records were too long to include in this answer.": "Baadhi ya kumbukumbu za zamani zilikuwa ndefu mno kujumuishwa kwenye jibu hili."
 }

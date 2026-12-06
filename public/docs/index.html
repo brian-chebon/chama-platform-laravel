@@ -172,6 +172,22 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-ai" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="ai">
+                    <a href="#ai">AI</a>
+                </li>
+                                    <ul id="tocify-subheader-ai" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="ai-POSTapi-v1-groups--group--ask">
+                                <a href="#ai-POSTapi-v1-groups--group--ask">Ask the group's records</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ai-GETapi-v1-groups--group--ai-requests">
+                                <a href="#ai-GETapi-v1-groups--group--ai-requests">My questions to the records</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ai-GETapi-v1-groups--group--ai-requests--question-">
+                                <a href="#ai-GETapi-v1-groups--group--ai-requests--question-">One question and its answer</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-documents" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="documents">
                     <a href="#documents">Documents</a>
@@ -4265,6 +4281,509 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Log entries to read, 1 to 500. Default 200. Must be between 1 and 500. Example: <code>200</code></p>
             </div>
                 </form>
+
+                <h1 id="ai">AI</h1>
+
+    
+
+                                <h2 id="ai-POSTapi-v1-groups--group--ask">Ask the group&#039;s records</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Any member, when the group has AI turned on (SPEC §20a). The question is answered in the background from the
+group's documents and the last 12 months of published minutes, quoting them in <code>citations</code>. Poll
+<code>GET ai-requests/{id}</code>, or listen for <code>AiAnswerReady</code> on your own channel. Only you can read your questions.</p>
+
+<span id="example-requests-POSTapi-v1-groups--group--ask">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/ask" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"question\": \"How much can I borrow?\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/ask"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "question": "How much can I borrow?"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-groups--group--ask">
+            <blockquote>
+            <p>Example response (202):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000159&quot;,
+        &quot;question&quot;: &quot;How much does each member save a month?&quot;,
+        &quot;status&quot;: &quot;queued&quot;,
+        &quot;answer&quot;: null,
+        &quot;citations&quot;: [],
+        &quot;problem&quot;: null,
+        &quot;sources&quot;: null,
+        &quot;sources_left_out&quot;: null,
+        &quot;model&quot;: null,
+        &quot;prompt_version&quot;: null,
+        &quot;asked_at&quot;: &quot;2026-04-11T06:00:00+00:00&quot;,
+        &quot;updated_at&quot;: &quot;2026-04-11T06:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;There is nothing to answer from yet: upload the constitution, or publish some minutes.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-groups--group--ask" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-groups--group--ask"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-groups--group--ask"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-groups--group--ask" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-groups--group--ask">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-groups--group--ask" data-method="POST"
+      data-path="api/v1/groups/{group}/ask"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-groups--group--ask', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/groups/{group}/ask</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-groups--group--ask"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-groups--group--ask"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-groups--group--ask"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="POSTapi-v1-groups--group--ask"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>question</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="question"                data-endpoint="POSTapi-v1-groups--group--ask"
+               value="How much can I borrow?"
+               data-component="body">
+    <br>
+<p>Up to 500 characters, in English or Kiswahili. Example: <code>How much can I borrow?</code></p>
+        </div>
+        </form>
+
+                    <h2 id="ai-GETapi-v1-groups--group--ai-requests">My questions to the records</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Your last 20 questions in this group, newest first, with their answers.</p>
+
+<span id="example-requests-GETapi-v1-groups--group--ai-requests">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/ai-requests" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/ai-requests"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--ai-requests">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000159&quot;,
+            &quot;question&quot;: &quot;How much does each member save a month?&quot;,
+            &quot;status&quot;: &quot;ready&quot;,
+            &quot;answer&quot;: &quot;Demo answer, made without AI: the closest passage is in Constitution (version 2).&quot;,
+            &quot;citations&quot;: [
+                {
+                    &quot;id&quot;: &quot;01je6q4m2z0000000000000156&quot;,
+                    &quot;kind&quot;: &quot;document&quot;,
+                    &quot;title&quot;: &quot;Constitution (version 2)&quot;,
+                    &quot;cited_text&quot;: &quot;Each member saves KES 1,500 a month.&quot;
+                }
+            ],
+            &quot;problem&quot;: null,
+            &quot;sources&quot;: 3,
+            &quot;sources_left_out&quot;: 0,
+            &quot;model&quot;: &quot;fake&quot;,
+            &quot;prompt_version&quot;: 1,
+            &quot;asked_at&quot;: &quot;2026-04-11T06:00:00+00:00&quot;,
+            &quot;updated_at&quot;: &quot;2026-04-11T06:00:00+00:00&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--ai-requests" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--ai-requests"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--ai-requests"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--ai-requests" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--ai-requests">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--ai-requests" data-method="GET"
+      data-path="api/v1/groups/{group}/ai-requests"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--ai-requests', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/ai-requests</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--ai-requests"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--ai-requests"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--ai-requests"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--ai-requests"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="ai-GETapi-v1-groups--group--ai-requests--question-">One question and its answer</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p><code>status</code> is <code>queued</code>, then <code>ready</code> (with <code>answer</code> and <code>citations</code>), <code>refused</code> or <code>failed</code> (with the reason in <code>problem</code>).</p>
+
+<span id="example-requests-GETapi-v1-groups--group--ai-requests--question-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/ai-requests/01je6q4m2z0000000000000160" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/groups/01je6q4m2z8xkx7yv3b9n5t0ra/ai-requests/01je6q4m2z0000000000000160"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-groups--group--ai-requests--question-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;01je6q4m2z0000000000000159&quot;,
+        &quot;question&quot;: &quot;How much does each member save a month?&quot;,
+        &quot;status&quot;: &quot;ready&quot;,
+        &quot;answer&quot;: &quot;Demo answer, made without AI: the closest passage is in Constitution (version 2).&quot;,
+        &quot;citations&quot;: [
+            {
+                &quot;id&quot;: &quot;01je6q4m2z0000000000000156&quot;,
+                &quot;kind&quot;: &quot;document&quot;,
+                &quot;title&quot;: &quot;Constitution (version 2)&quot;,
+                &quot;cited_text&quot;: &quot;Each member saves KES 1,500 a month.&quot;
+            }
+        ],
+        &quot;problem&quot;: null,
+        &quot;sources&quot;: 3,
+        &quot;sources_left_out&quot;: 0,
+        &quot;model&quot;: &quot;fake&quot;,
+        &quot;prompt_version&quot;: 1,
+        &quot;asked_at&quot;: &quot;2026-04-11T06:00:00+00:00&quot;,
+        &quot;updated_at&quot;: &quot;2026-04-11T06:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Not one of your questions):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;"></code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-groups--group--ai-requests--question-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-groups--group--ai-requests--question-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-groups--group--ai-requests--question-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-groups--group--ai-requests--question-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-groups--group--ai-requests--question-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-groups--group--ai-requests--question-" data-method="GET"
+      data-path="api/v1/groups/{group}/ai-requests/{question}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-groups--group--ai-requests--question-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/groups/{group}/ai-requests/{question}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-groups--group--ai-requests--question-"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-groups--group--ai-requests--question-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-groups--group--ai-requests--question-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="GETapi-v1-groups--group--ai-requests--question-"
+               value="01je6q4m2z8xkx7yv3b9n5t0ra"
+               data-component="url">
+    <br>
+<p>The group's ID (a ULID). Example: <code>01je6q4m2z8xkx7yv3b9n5t0ra</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>question</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="question"                data-endpoint="GETapi-v1-groups--group--ai-requests--question-"
+               value="01je6q4m2z0000000000000160"
+               data-component="url">
+    <br>
+<p>The question ULID. Example: <code>01je6q4m2z0000000000000160</code></p>
+            </div>
+                    </form>
 
                 <h1 id="documents">Documents</h1>
 

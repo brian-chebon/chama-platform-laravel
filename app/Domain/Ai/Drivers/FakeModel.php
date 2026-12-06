@@ -7,15 +7,19 @@ namespace App\Domain\Ai\Drivers;
 use App\Domain\Ai\AiModel;
 use App\Domain\Ai\Data\AiReply;
 use App\Domain\Ai\Data\AiUsageData;
+use App\Domain\Ai\Data\AskInput;
 use App\Domain\Ai\Data\MinutesInput;
 use App\Domain\Ai\Data\MinutesSummaryContent;
+use App\Domain\Ai\Data\RecordsAnswer;
+use App\Domain\Ai\Data\RecordSource;
 use App\Domain\Ai\Enums\AiOutcome;
 use Illuminate\Support\Str;
 
 /**
  * Answers from the text itself, without calling anyone: development, tests and the public demo (AI_DRIVER=fake).
  * Lines that say something was agreed become decisions, lines that say someone will do something become action items,
- * and shillings become amounts. It doesn't translate, and says so. Tests can queue the replies they need.
+ * and shillings become amounts. It doesn't translate, and says so. A question is answered by quoting the sentence of
+ * the records that shares the most words with it. Tests can queue the replies they need.
  */
 final class FakeModel implements AiModel
 {
@@ -24,6 +28,15 @@ final class FakeModel implements AiModel
 
     /** @var list<MinutesInput> */
     public array $minutesAsked = [];
+
+    /** @var list<AskInput> */
+    public array $questionsAsked = [];
+
+    /** Words too common to find a passage by, in English and Kiswahili. */
+    private const array COMMON = [
+        'about', 'does', 'from', 'have', 'many', 'much', 'should', 'that', 'there', 'they', 'this', 'what', 'when',
+        'where', 'which', 'will', 'with', 'would', 'your', 'gani', 'kama', 'kwenye', 'lini', 'nini', 'sana', 'wapi',
+    ];
 
     /**
      * @param  AiReply<mixed>  $reply
@@ -83,6 +96,53 @@ final class FakeModel implements AiModel
             model: 'fake',
             inputTokens: (int) ceil(mb_strlen($input->notes) / 4) + 600,
             outputTokens: 300,
+            stopReason: 'end_turn',
+            requestId: 'fake_'.Str::ulid(),
+        ));
+    }
+
+    /**
+     * Quotes the sentence that shares the most words with the question, or says the records don't answer it.
+     */
+    public function askRecords(AskInput $input): AiReply
+    {
+        $this->questionsAsked[] = $input;
+
+        if ($this->script !== []) {
+            /** @var AiReply<RecordsAnswer> */
+            return array_shift($this->script);
+        }
+
+        $words = array_diff(array_filter(
+            preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($input->question)) ?: [],
+            fn (string $word): bool => mb_strlen($word) >= 4,
+        ), self::COMMON);
+        [$best, $bestScore] = [null, 0];
+
+        foreach ($input->sources as $index => $source) {
+            foreach (preg_split('/(?<=[.!?])\s+|\n+/u', $source->text) ?: [] as $sentence) {
+                $lower = mb_strtolower($sentence);
+                $score = count(array_filter($words, fn (string $word): bool => str_contains($lower, $word)));
+
+                if ($score > $bestScore && trim($sentence, " #\t") !== '') {
+                    [$best, $bestScore] = [[$index, trim($sentence, " #\t")], $score];
+                }
+            }
+        }
+
+        $answer = $best === null
+            ? new RecordsAnswer("Demo answer, made without AI: the group's records don't say. Ask the group's officials.", [])
+            : new RecordsAnswer(
+                "Demo answer, made without AI: the closest passage is in {$input->sources[$best[0]]->title}.",
+                [['source' => $best[0], 'cited_text' => $best[1]]],
+            );
+
+        $sourceChars = array_sum(array_map(fn (RecordSource $s): int => mb_strlen($s->text), $input->sources));
+
+        return new AiReply(AiOutcome::Answered, $answer, new AiUsageData(
+            model: 'fake',
+            inputTokens: (int) ceil($sourceChars / 4) + 500,
+            outputTokens: 120,
             stopReason: 'end_turn',
             requestId: 'fake_'.Str::ulid(),
         ));

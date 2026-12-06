@@ -15,6 +15,7 @@ final class AuditAction
     public const array READS = ['loan-products.quote'];
 
     private const array LABELS = [
+        'ask.store' => 'Asked the records a question',
         'contributions.store' => 'Recorded a contribution',
         'documents.store' => 'Uploaded a document',
         'members.import.store' => 'Imported members from a spreadsheet',

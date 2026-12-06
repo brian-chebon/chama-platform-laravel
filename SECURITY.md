@@ -22,7 +22,9 @@ The project is in development and only the `main` branch is supported. No deploy
 - **AI:** off for each group until the platform switches it on. Only officials who can edit a meeting's minutes can
   ask for a summary, and it goes into the draft for review, never straight to members. The group's text is sent inside
   tags the prompt says are data, never instructions, and text that tries to close them is neutralised. Every request's
-  tokens are logged, with a monthly cap per group. The API key stays on the server.
+  tokens are logged, with a monthly cap per group. The API key stays on the server. Questions to the records are read
+  only by the member who asked (anyone else gets a 404, officials included), answered only from their own group's
+  records, and limited to 20 an hour per person.
 - **Documents:** files are stored on a private disk and only served through a download that checks the person is an
   active member of the group; another group's document is a 404. Only officials upload, and only PDF, text or
   Markdown. The shared demo logins can't upload at all.

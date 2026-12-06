@@ -18,6 +18,8 @@ export type GroupSummaryItem = {
 
 export type CurrentGroup = GroupSummaryItem & {
     is_official: boolean;
+    /** Whether the group has AI on: shows Ask in the sidebar. */
+    ai: boolean;
 };
 
 export type Group = {

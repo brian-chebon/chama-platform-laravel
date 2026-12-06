@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Ai;
 
 use App\Domain\Ai\Data\AiReply;
+use App\Domain\Ai\Data\AskInput;
 use App\Domain\Ai\Data\MinutesInput;
 use App\Domain\Ai\Data\MinutesSummaryContent;
+use App\Domain\Ai\Data\RecordsAnswer;
 
 /**
  * Claude, behind an interface (SPEC §20, ADR 0014): `AnthropicModel` calls the API with the official PHP SDK;
@@ -19,4 +21,11 @@ interface AiModel
      * @return AiReply<MinutesSummaryContent>
      */
     public function summariseMinutes(MinutesInput $input): AiReply;
+
+    /**
+     * Answers a member's question from the group's records, quoting them (SPEC §20a).
+     *
+     * @return AiReply<RecordsAnswer>
+     */
+    public function askRecords(AskInput $input): AiReply;
 }

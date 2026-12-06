@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\Ai\AiRequestController;
+use App\Http\Controllers\Api\V1\Ai\AskController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\RequestOtpController;
 use App\Http\Controllers\Api\V1\Auth\VerifyOtpController;
@@ -135,6 +137,9 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', SetLocale::cla
         Route::put('fine-rules/{rule}', [FineRuleController::class, 'update'])->whereUlid('rule')->name('fine-rules.update');
 
         // Meetings, attendance and minutes (SPEC §9).
+        Route::post('ask', [AskController::class, 'store'])->middleware('throttle:ai-ask')->name('ask.store');
+        Route::get('ai-requests', [AiRequestController::class, 'index'])->name('ai-requests.index');
+        Route::get('ai-requests/{question}', [AiRequestController::class, 'show'])->whereUlid('question')->name('ai-requests.show');
         Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
         Route::get('documents/{document}/download', DocumentDownloadController::class)->whereUlid('document')->name('documents.download');
         Route::get('meetings', [MeetingController::class, 'index'])->name('meetings.index');

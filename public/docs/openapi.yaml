@@ -29,6 +29,9 @@ tags:
     name: 'Offline sync'
     description: ''
   -
+    name: AI
+    description: ''
+  -
     name: Documents
     description: ''
   -
@@ -2675,6 +2678,360 @@ paths:
         name: group
         description: "The group's ID (a ULID)."
         example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/ask':
+    post:
+      summary: "Ask the group's records"
+      operationId: askTheGroupsRecords
+      description: "Any member, when the group has AI turned on (SPEC §20a). The question is answered in the background from the\ngroup's documents and the last 12 months of published minutes, quoting them in `citations`. Poll\n`GET ai-requests/{id}`, or listen for `AiAnswerReady` on your own channel. Only you can read your questions."
+      parameters: []
+      responses:
+        202:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000159
+                    question: 'How much does each member save a month?'
+                    status: queued
+                    answer: null
+                    citations: []
+                    problem: null
+                    sources: null
+                    sources_left_out: null
+                    model: null
+                    prompt_version: null
+                    asked_at: '2026-04-11T06:00:00+00:00'
+                    updated_at: '2026-04-11T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000159
+                      question:
+                        type: string
+                        example: 'How much does each member save a month?'
+                      status:
+                        type: string
+                        example: queued
+                      answer:
+                        type: string
+                        example: null
+                        nullable: true
+                      citations:
+                        type: array
+                        example: []
+                      problem:
+                        type: string
+                        example: null
+                        nullable: true
+                      sources:
+                        type: string
+                        example: null
+                        nullable: true
+                      sources_left_out:
+                        type: string
+                        example: null
+                        nullable: true
+                      model:
+                        type: string
+                        example: null
+                        nullable: true
+                      prompt_version:
+                        type: string
+                        example: null
+                        nullable: true
+                      asked_at:
+                        type: string
+                        example: '2026-04-11T06:00:00+00:00'
+                      updated_at:
+                        type: string
+                        example: '2026-04-11T06:00:00+00:00'
+        422:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'There is nothing to answer from yet: upload the constitution, or publish some minutes.'
+                properties:
+                  message:
+                    type: string
+                    example: 'There is nothing to answer from yet: upload the constitution, or publish some minutes.'
+      tags:
+        - AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question:
+                  type: string
+                  description: 'Up to 500 characters, in English or Kiswahili.'
+                  example: 'How much can I borrow?'
+              required:
+                - question
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/ai-requests':
+    get:
+      summary: 'My questions to the records'
+      operationId: myQuestionsToTheRecords
+      description: 'Your last 20 questions in this group, newest first, with their answers.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000159
+                      question: 'How much does each member save a month?'
+                      status: ready
+                      answer: 'Demo answer, made without AI: the closest passage is in Constitution (version 2).'
+                      citations:
+                        -
+                          id: 01je6q4m2z0000000000000156
+                          kind: document
+                          title: 'Constitution (version 2)'
+                          cited_text: 'Each member saves KES 1,500 a month.'
+                      problem: null
+                      sources: 3
+                      sources_left_out: 0
+                      model: fake
+                      prompt_version: 1
+                      asked_at: '2026-04-11T06:00:00+00:00'
+                      updated_at: '2026-04-11T06:00:00+00:00'
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000159
+                        question: 'How much does each member save a month?'
+                        status: ready
+                        answer: 'Demo answer, made without AI: the closest passage is in Constitution (version 2).'
+                        citations:
+                          -
+                            id: 01je6q4m2z0000000000000156
+                            kind: document
+                            title: 'Constitution (version 2)'
+                            cited_text: 'Each member saves KES 1,500 a month.'
+                        problem: null
+                        sources: 3
+                        sources_left_out: 0
+                        model: fake
+                        prompt_version: 1
+                        asked_at: '2026-04-11T06:00:00+00:00'
+                        updated_at: '2026-04-11T06:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000159
+                        question:
+                          type: string
+                          example: 'How much does each member save a month?'
+                        status:
+                          type: string
+                          example: ready
+                        answer:
+                          type: string
+                          example: 'Demo answer, made without AI: the closest passage is in Constitution (version 2).'
+                        citations:
+                          type: array
+                          example:
+                            -
+                              id: 01je6q4m2z0000000000000156
+                              kind: document
+                              title: 'Constitution (version 2)'
+                              cited_text: 'Each member saves KES 1,500 a month.'
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                example: 01je6q4m2z0000000000000156
+                              kind:
+                                type: string
+                                example: document
+                              title:
+                                type: string
+                                example: 'Constitution (version 2)'
+                              cited_text:
+                                type: string
+                                example: 'Each member saves KES 1,500 a month.'
+                        problem:
+                          type: string
+                          example: null
+                          nullable: true
+                        sources:
+                          type: integer
+                          example: 3
+                        sources_left_out:
+                          type: integer
+                          example: 0
+                        model:
+                          type: string
+                          example: fake
+                        prompt_version:
+                          type: integer
+                          example: 1
+                        asked_at:
+                          type: string
+                          example: '2026-04-11T06:00:00+00:00'
+                        updated_at:
+                          type: string
+                          example: '2026-04-11T06:00:00+00:00'
+      tags:
+        - AI
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/ai-requests/{question}':
+    get:
+      summary: 'One question and its answer'
+      operationId: oneQuestionAndItsAnswer
+      description: '`status` is `queued`, then `ready` (with `answer` and `citations`), `refused` or `failed` (with the reason in `problem`).'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000159
+                    question: 'How much does each member save a month?'
+                    status: ready
+                    answer: 'Demo answer, made without AI: the closest passage is in Constitution (version 2).'
+                    citations:
+                      -
+                        id: 01je6q4m2z0000000000000156
+                        kind: document
+                        title: 'Constitution (version 2)'
+                        cited_text: 'Each member saves KES 1,500 a month.'
+                    problem: null
+                    sources: 3
+                    sources_left_out: 0
+                    model: fake
+                    prompt_version: 1
+                    asked_at: '2026-04-11T06:00:00+00:00'
+                    updated_at: '2026-04-11T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000159
+                      question:
+                        type: string
+                        example: 'How much does each member save a month?'
+                      status:
+                        type: string
+                        example: ready
+                      answer:
+                        type: string
+                        example: 'Demo answer, made without AI: the closest passage is in Constitution (version 2).'
+                      citations:
+                        type: array
+                        example:
+                          -
+                            id: 01je6q4m2z0000000000000156
+                            kind: document
+                            title: 'Constitution (version 2)'
+                            cited_text: 'Each member saves KES 1,500 a month.'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01je6q4m2z0000000000000156
+                            kind:
+                              type: string
+                              example: document
+                            title:
+                              type: string
+                              example: 'Constitution (version 2)'
+                            cited_text:
+                              type: string
+                              example: 'Each member saves KES 1,500 a month.'
+                      problem:
+                        type: string
+                        example: null
+                        nullable: true
+                      sources:
+                        type: integer
+                        example: 3
+                      sources_left_out:
+                        type: integer
+                        example: 0
+                      model:
+                        type: string
+                        example: fake
+                      prompt_version:
+                        type: integer
+                        example: 1
+                      asked_at:
+                        type: string
+                        example: '2026-04-11T06:00:00+00:00'
+                      updated_at:
+                        type: string
+                        example: '2026-04-11T06:00:00+00:00'
+        404:
+          description: 'Not one of your questions'
+          content:
+            application/json:
+              schema:
+                type: object
+                nullable: true
+      tags:
+        - AI
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: question
+        description: 'The question ULID.'
+        example: 01je6q4m2z0000000000000160
         required: true
         schema:
           type: string

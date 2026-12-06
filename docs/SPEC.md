@@ -477,7 +477,7 @@ twice: against the calculator, and on the installments of a loan actually disbur
 | Merry-go-round | `GET groups/{g}/merry-go-round` |
 | Documents | `GET groups/{g}/documents` (the current version of each, constitution first), `GET groups/{g}/documents/{d}/download` (any version; uploads are on the web) |
 | Meetings | `GET groups/{g}/meetings`, `POST groups/{g}/meetings/{mt}/attendance`, `POST groups/{g}/meetings/{mt}/minutes/audio` (pre-signed upload), `GET groups/{g}/meetings/{mt}/minutes` |
-| AI | `POST groups/{g}/ask` (202; the answer arrives over Reverb or `GET groups/{g}/ai-requests/{id}`) |
+| AI | `POST groups/{g}/ask` (202; the answer arrives over Reverb or `GET groups/{g}/ai-requests/{id}`), `GET groups/{g}/ai-requests` (my last 20), `GET\|POST groups/{g}/meetings/{mt}/minutes/summary` (officials) |
 | Sync | `POST groups/{g}/sync/push`, `GET groups/{g}/sync/pull?cursor=` (§14) |
 | Real-time | `POST broadcasting/auth` (Sanctum) |
 
@@ -637,6 +637,14 @@ Load the `claude-api` skill before writing any of this. Use the official Anthrop
   - The answer and its citations are stored and broadcast (`AiAnswerReady`).
   - There is no vector database at this size; write an ADR that says when retrieval would be added.
   - Citations can't be combined with structured outputs.
+  - **Built (2026-12-06, ADR 0015):** any member asks on the web (Ask the records) or at `POST
+    /api/v1/groups/{group}/ask {question}` (202, queued; up to 500 characters, 20 an hour per person) and reads it at
+    `GET ai-requests/{id}` (or the last 20 at `GET ai-requests`): `status`, `answer`, `citations` (each `{kind:
+    document|minutes, id, title, cited_text}`, copied in so they survive a new version), `sources`, `sources_left_out`,
+    `problem`, `model`, `prompt_version`. Sources are the current readable documents and the published minutes (with
+    resolutions) of the last 12 months, up to 400,000 characters, oldest minutes left out first. Only the asker reads a
+    question; `AiAnswerReady` goes to their own channel. Refused with a reason when AI is off, the month is spent, or
+    there is nothing to answer from.
 - **(b) Minutes summary.** A transcript or typed minutes become decisions, action items with owners, and amounts
   mentioned, in English and Kiswahili. The secretary edits and approves before publishing.
   - **Built (2026-12-06, ADR 0014):** from the saved draft notes. Officials who may edit the minutes ask on the meeting

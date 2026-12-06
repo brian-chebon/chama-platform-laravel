@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Demo\DemoMode;
+use App\Domain\Ai\AiBudget;
 use App\Domain\Groups\Enums\MembershipStatus;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
@@ -91,7 +92,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * @return array{id: string, name: string, role: string, is_official: bool}|null
+     * @return array{id: string, name: string, role: string, is_official: bool, ai: bool}|null
      */
     private function currentGroup(): ?array
     {
@@ -104,7 +105,14 @@ class HandleInertiaRequests extends Middleware
         $group = $current->get();
         $membership = $current->membership();
 
-        return ['id' => $group->id, 'name' => $group->name, 'role' => $membership->role->value, 'is_official' => $membership->isOfficial()];
+        return [
+            'id' => $group->id,
+            'name' => $group->name,
+            'role' => $membership->role->value,
+            'is_official' => $membership->isOfficial(),
+            // Shows Ask in the sidebar (SPEC §20a).
+            'ai' => resolve(AiBudget::class)->enabled($group),
+        ];
     }
 
     /**

@@ -27,3 +27,4 @@ Each record is short:
 | [0012](0012-legacy-chama-import.md) | Importing the 2022 chama app: members and opening savings only | accepted |
 | [0013](0013-live-updates-are-signals.md) | Live updates are signals: ids and counts on the wire, details from the API | accepted |
 | [0014](0014-ai-is-a-suggestion-behind-a-driver.md) | AI is a suggestion behind a driver: one interface, a fake by default, every token logged | accepted |
+| [0015](0015-ask-the-records-without-retrieval.md) | Ask the records sends every record, with citations, and adds retrieval only when they stop fitting | accepted |

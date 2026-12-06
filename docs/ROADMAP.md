@@ -248,7 +248,11 @@ Section references (§) point to `docs/SPEC.md`.
   - [ ] Files to S3 in production: add `league/flysystem-aws-s3-v3` and set `DOCUMENTS_DISK=s3` once the host has a
     bucket. Until then they live on the shared `storage` volume.
 - [ ] AI (§20):
-  - "Ask the records" with citations;
+  - [x] "Ask the records" with citations;
+    - 2026-12-06: every current readable document and the last year's published minutes as cited plain-text documents
+      (no retrieval, a 400,000-character budget, oldest minutes left out first; ADR 0015), `AnswerQuestion` on the `ai`
+      queue, quotes kept with their record, `AiAnswerReady` to the asker only, the Ask page, `POST ask` and
+      `GET ai-requests[/{id}]`, `resources/prompts/ask-records.md` v1. The demo sandbox answers from its constitution.
   - [x] the minutes summary with a review step;
     - 2026-12-06: `AiModel` interface with the Anthropic SDK driver (Opus 5.5, adaptive thinking, effort `medium`,
       JSON-schema output, cached prompt, server-side fallbacks, streamed) and a fake driver for tests and the demo;
