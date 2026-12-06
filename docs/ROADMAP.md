@@ -247,7 +247,7 @@ Section references (§) point to `docs/SPEC.md`.
     (smalot/pdfparser), scanned PDFs marked unreadable, audit lines, and the demo sandbox's fictional constitution.
   - [ ] Files to S3 in production: add `league/flysystem-aws-s3-v3` and set `DOCUMENTS_DISK=s3` once the host has a
     bucket. Until then they live on the shared `storage` volume.
-- [ ] AI (§20):
+- [x] AI (§20): all three features, behind one driver interface with a fake (ADRs 0014-0016).
   - [x] "Ask the records" with citations;
     - 2026-12-06: every current readable document and the last year's published minutes as cited plain-text documents
       (no retrieval, a 400,000-character budget, oldest minutes left out first; ADR 0015), `AnswerQuestion` on the `ai`
