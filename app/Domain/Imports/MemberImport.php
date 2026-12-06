@@ -18,13 +18,17 @@ use App\Domain\Ledger\LedgerService;
 use App\Domain\Shared\Money;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use OpenSpout\Common\Exception\OpenSpoutException;
 use RuntimeException;
+use Spatie\SimpleExcel\SimpleExcelReader;
 
 /**
- * Members from a spreadsheet (SPEC §19): a CSV with the columns `name`, `phone` and, optionally, `opening_savings`.
+ * Members from a spreadsheet (SPEC §19): a CSV, or the first sheet of an Excel workbook, with the columns `name`,
+ * `phone` and, optionally, `opening_savings`.
  *
  * Two steps, so a file is all or nothing: {@see check()} reads every row and lists what is wrong with each, without
  * saving anything; {@see import()} then invites everyone in one transaction (each gets the usual text, sent only once
@@ -53,7 +57,35 @@ final readonly class MemberImport
      */
     public function check(string $csv): MemberImportCheck
     {
-        $lines = $this->rows($csv);
+        return $this->checkRows($this->rows($csv));
+    }
+
+    /**
+     * Reads the first sheet of the Excel workbook at [path], the same way as a CSV. Excel keeps a phone typed as a
+     * number without its leading 0 (712345678), which still reads as a Kenyan number; amounts are numbers already.
+     */
+    public function checkWorkbook(string $path): MemberImportCheck
+    {
+        try {
+            // One row past the limit is enough to know the file is over it.
+            $rows = SimpleExcelReader::create($path, 'xlsx')->noHeaderRow()->getRows()->take(self::MAX_ROWS + 2)
+                ->map(fn (array $cells): array => array_map($this->cell(...), array_values($cells)))
+                ->values()->all();
+        } catch (OpenSpoutException) {
+            $check = new MemberImportCheck;
+            $check->fail(0, $this->say('The file could not be read as an Excel workbook (.xlsx). Save it again, or as CSV.'));
+
+            return $check;
+        }
+
+        return $this->checkRows($rows);
+    }
+
+    /**
+     * @param  array<int, list<string|null>>  $lines  the header, then one list of cells per row
+     */
+    private function checkRows(array $lines): MemberImportCheck
+    {
         $check = new MemberImportCheck;
 
         $header = array_shift($lines);
@@ -176,6 +208,22 @@ final readonly class MemberImport
         fclose($handle);
 
         return $rows;
+    }
+
+    /**
+     * A workbook cell as the text a CSV would hold. Whole numbers lose any ".0", and others keep two decimals at most.
+     */
+    private function cell(mixed $value): ?string
+    {
+        return match (true) {
+            $value === null => null,
+            is_string($value) => $value,
+            is_int($value) => (string) $value,
+            is_float($value) => floor($value) === $value && abs($value) < 1e15 ? (string) (int) $value : (string) round($value, 2),
+            $value instanceof DateTimeInterface => $value->format('Y-m-d'),
+            is_bool($value) => $value ? '1' : '0',
+            default => '',
+        };
     }
 
     /**

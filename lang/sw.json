@@ -616,7 +616,7 @@
     "Imported members from a spreadsheet": "Aliingiza wanachama kutoka kwenye jedwali",
     "Import many from a spreadsheet": "Ingiza wengi kutoka kwenye jedwali",
     "Import members": "Ingiza wanachama",
-    "From a spreadsheet saved as CSV, with up to :max members. Everyone in it is invited, as if added one by one, and gets a text.": "Kutoka kwenye jedwali lililohifadhiwa kama CSV, lenye hadi wanachama :max. Kila mmoja humo anaalikwa, kana kwamba ameongezwa mmoja mmoja, na anapata ujumbe.",
+    "From a spreadsheet (Excel .xlsx or CSV), with up to :max members. Everyone in it is invited, as if added one by one, and gets a text.": "Kutoka kwenye jedwali (Excel .xlsx au CSV), lenye hadi wanachama :max. Kila mmoja humo anaalikwa, kana kwamba ameongezwa mmoja mmoja, na anapata ujumbe.",
     "The first line names the columns: name, phone and, if you like, opening_savings (what each member has saved so far, in shillings).": "Mstari wa kwanza unataja safu: name, phone na, ukipenda, opening_savings (akiba ya kila mwanachama hadi sasa, kwa shilingi).",
     "Opening savings are recorded as cash with you, the treasurer, on the day you choose.": "Akiba za mwanzo zinarekodiwa kama pesa taslimu zilizo nawe, mweka hazina, siku utakayochagua.",
     "Only the treasurer can bring in opening savings. Leave that column empty, or ask the treasurer to import the file.": "Ni mweka hazina tu anayeweza kuingiza akiba za mwanzo. Acha safu hiyo tupu, au mwombe mweka hazina aingize faili.",
@@ -723,5 +723,6 @@
     ":report is ready to download": ":report iko tayari kupakuliwa",
     "Download it from Reports within :days days.": "Ipakue kutoka Ripoti ndani ya siku :days.",
     "The file could not be made. Try again.": "Faili halikuweza kutengenezwa. Jaribu tena.",
-    "Made by :app on :date. Amounts in KES.": "Imetengenezwa na :app tarehe :date. Kiasi kwa KES."
+    "Made by :app on :date. Amounts in KES.": "Imetengenezwa na :app tarehe :date. Kiasi kwa KES.",
+    "The file could not be read as an Excel workbook (.xlsx). Save it again, or as CSV.": "Faili halikuweza kusomwa kama kitabu cha Excel (.xlsx). Lihifadhi tena, au kama CSV."
 }

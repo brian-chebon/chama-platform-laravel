@@ -217,8 +217,10 @@ Section references (§) point to `docs/SPEC.md`.
     `opening_savings`, up to 200 rows, from a downloadable template. The whole file is checked first (names, Kenyan
     numbers in any form, repeats, people already in the group, amounts as written: "1,500", "KES 2000.50"); one bad
     line and nothing is imported, with every problem listed by line. Then everyone is invited in one transaction
-    (texts go after the commit) and the treasurer, only, brings in opening savings on a chosen day. Still to do: Excel
-    files, and contributions history.
+    (texts go after the commit) and the treasurer, only, brings in opening savings on a chosen day. Still to do:
+    contributions history.
+  - 2026-12-06: the same import takes an Excel workbook (.xlsx, first sheet) as well as CSV: phones Excel kept as
+    numbers (712345678) and numeric amounts read as written, and a file that isn't a workbook is refused whole.
 - [ ] Filament super-admin (§17).
 - [ ] Pennant flags per group. Cashier (Stripe test mode): plans, Checkout, Customer Portal, webhooks → entitlements
   (§18).

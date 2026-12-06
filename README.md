@@ -71,7 +71,7 @@ Every name and amount in these screenshots is fictional demo data.
   CSV downloads, and Excel or PDF made in the background (the official is told when it is ready, and it is deleted
   after a week); an audit log of officials' actions.
 - **Imports.** The 2022 Women-group-chama app's members and payments ([ADR 0012](docs/adr/0012-legacy-chama-import.md)),
-  and a CSV member import that checks the whole file first.
+  and a member import from CSV or Excel that checks the whole file first.
 - **AI minutes summary.** Officials can turn a meeting's notes into decisions, action items with owners and dates, and
   the amounts mentioned, in English and Kiswahili, with Claude (Opus 5.5, structured output). It is a suggestion copied
   into the draft for the secretary to edit; every request's tokens are logged against a monthly cap per group, and AI

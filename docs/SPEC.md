@@ -627,6 +627,8 @@ The back office covers:
     out of tries marks the export failed. `reports:prune-exports` (daily 04:20) deletes exports older than 7 days with
     their files.
 - **Imports:** Excel/CSV templates for members, opening balances and historical contributions.
+  - **Built (2026-12-05, 12-06):** members with opening savings, from CSV or an Excel workbook's first sheet (up to 200
+    rows, all or nothing, every problem by line). Historical contributions are still to do.
   - Chunked, queued and validated, with a downloadable error report.
 - **Legacy importer:** `php artisan import:legacy-chama {connection} --dry-run` reads the owner's 2022 plain-PHP chama
   app schema (`github.com/brian-chebon/Women-group-chama`; read its schema before designing the mapping).

@@ -16,7 +16,10 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Spatie\SimpleExcel\SimpleExcelWriter;
 use Tests\Concerns\InteractsWithGroups;
 
 // Members → Import from a spreadsheet (SPEC §19): all or nothing, every problem listed by line, savings by the treasurer.
@@ -121,4 +124,46 @@ it('is for officials only, and records the import in the audit log', function ()
 
 it('refuses a date after today', function (): void {
     importMembers($this->treasurer, "name,phone\nAkinyi Otieno,0712345678\n", '2026-04-11')->assertSessionHasErrors('as_of');
+});
+
+it('reads the first sheet of an Excel workbook the same way', function (): void {
+    // As Excel keeps them: a phone typed as a number loses its leading 0, and amounts are numbers.
+    $path = sys_get_temp_dir().'/members-'.Str::ulid().'.xlsx';
+    SimpleExcelWriter::create($path)->noHeaderRow()->addRows([
+        ['Name', 'Phone', 'Opening savings'],
+        ['Akinyi Otieno', 712345678, 1500],
+        ['Wanjiru Kamau', '+254722000111', null],
+        ['Baraka Mwangi', 254722000222, 2000.5],
+    ])->close();
+
+    $this->actingAs($this->treasurer->user)
+        ->from(route('groups.members.import', $this->group))
+        ->post(route('groups.members.import.store', $this->group), [
+            'file' => new UploadedFile($path, 'members.xlsx', null, null, true),
+            'as_of' => '2026-03-31',
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('groups.members.index', $this->group));
+    File::delete($path);
+
+    resolve(CurrentGroup::class)->run($this->group, function (): void {
+        $ledger = resolve(LedgerService::class);
+        $baraka = Membership::query()->whereRelation('user', 'phone', '+254722000222')->sole();
+
+        expect(Membership::query()->whereRelation('user', 'phone', '+254712345678')->exists())->toBeTrue()
+            ->and(Membership::query()->whereRelation('user', 'phone', '+254722000111')->exists())->toBeTrue()
+            ->and($ledger->balance(AccountCode::MemberSavings, $baraka)->minor)->toBe(200_050);
+    });
+});
+
+it('says so when a workbook cannot be read, and imports nothing', function (): void {
+    $this->actingAs($this->treasurer->user)
+        ->from(route('groups.members.import', $this->group))
+        ->post(route('groups.members.import.store', $this->group), [
+            'file' => UploadedFile::fake()->createWithContent('members.xlsx', 'name,phone'),
+            'as_of' => '2026-03-31',
+        ])
+        ->assertSessionHasErrors(['file' => 'The file could not be read as an Excel workbook (.xlsx). Save it again, or as CSV.']);
+
+    expect(Membership::query()->withoutGlobalScopes()->count())->toBe(3);
 });

@@ -13,15 +13,16 @@ use App\Http\Controllers\Controller;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Members → Import from a spreadsheet (SPEC §19), for officials. The file is checked whole first; one bad row and
- * nothing is imported, and every problem is listed by line. Opening savings move money, so only the treasurer may
- * bring them in.
+ * Members → Import from a spreadsheet (SPEC §19), for officials: a CSV or an Excel workbook. The file is checked whole
+ * first; one bad row and nothing is imported, and every problem is listed by line. Opening savings move money, so only
+ * the treasurer may bring them in.
  */
 final class MemberImportController extends Controller
 {
@@ -42,11 +43,14 @@ final class MemberImportController extends Controller
         $group = $currentGroup->get();
 
         $request->validate([
-            'file' => ['required', 'file', 'extensions:csv,txt', 'max:512'],
+            'file' => ['required', 'file', 'extensions:csv,txt,xlsx', 'max:512'],
             'as_of' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.CarbonImmutable::now($group->timezone)->toDateString()],
         ]);
 
-        $check = $import->check((string) $request->file('file')?->get());
+        $file = $request->file('file');
+        $check = $file instanceof UploadedFile && strtolower($file->getClientOriginalExtension()) === 'xlsx'
+            ? $import->checkWorkbook($file->getRealPath())
+            : $import->check((string) $file?->get());
 
         if (! $check->passed()) {
             $messages = [];

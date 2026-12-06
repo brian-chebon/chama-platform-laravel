@@ -40,7 +40,7 @@ export default function MembersImport({
                 <Heading
                     title={t('Import members')}
                     description={t(
-                        'From a spreadsheet saved as CSV, with up to :max members. Everyone in it is invited, as if added one by one, and gets a text.',
+                        'From a spreadsheet (Excel .xlsx or CSV), with up to :max members. Everyone in it is invited, as if added one by one, and gets a text.',
                         { max: maxRows },
                     )}
                 />
@@ -88,7 +88,7 @@ export default function MembersImport({
                                         id="file"
                                         name="file"
                                         type="file"
-                                        accept=".csv,text/csv"
+                                        accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                                         required
                                     />
                                     <InputError message={errors.file} />
