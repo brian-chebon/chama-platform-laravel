@@ -12,10 +12,12 @@ use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Meetings\Enums\AttendanceStatus;
 use App\Domain\Meetings\Enums\MeetingStatus;
+use App\Domain\Meetings\Events\MeetingUpdated;
 use App\Domain\Meetings\Exceptions\MeetingRefused;
 use App\Domain\Meetings\MeetingPermissions;
 use App\Domain\Meetings\Models\Meeting;
 use App\Domain\Meetings\Models\MeetingAttendance;
+use App\Domain\Notifications\Notifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -31,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class CloseMeeting
 {
-    public function __construct(private ChargeFine $chargeFine, private CurrentGroup $currentGroup) {}
+    public function __construct(private ChargeFine $chargeFine, private CurrentGroup $currentGroup, private Notifier $notifier) {}
 
     /**
      * @return Closed
@@ -58,6 +60,7 @@ final readonly class CloseMeeting
             $fines = $this->charge($locked, $day, $by);
 
             $locked->forceFill(['status' => MeetingStatus::Held, 'closed_at' => now(), 'closed_by' => $by->getKey()])->save();
+            $this->notifier->live(new MeetingUpdated($locked));
 
             return ['meeting' => $locked, 'marked_absent' => $markedAbsent, 'fines' => $fines];
         });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Contributions\Actions;
 
 use App\Domain\Contributions\Enums\PaymentMethod;
+use App\Domain\Contributions\Events\ContributionRecorded;
 use App\Domain\Contributions\Exceptions\InvalidContribution;
 use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Contributions\Models\ContributionSchedule;
@@ -15,6 +16,7 @@ use App\Domain\Ledger\Data\LineData;
 use App\Domain\Ledger\Enums\AccountCode;
 use App\Domain\Ledger\Enums\EntryType;
 use App\Domain\Ledger\LedgerService;
+use App\Domain\Notifications\Notifier;
 use App\Domain\Shared\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -31,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class RecordContribution
 {
-    public function __construct(private LedgerService $ledger, private CurrentGroup $currentGroup) {}
+    public function __construct(private LedgerService $ledger, private CurrentGroup $currentGroup, private Notifier $notifier) {}
 
     public function handle(
         Membership $member,
@@ -94,6 +96,7 @@ final readonly class RecordContribution
 
             $contribution->journal_entry_id = $entry->getKey();
             $contribution->save();
+            $this->notifier->live(new ContributionRecorded($contribution));
 
             return $contribution;
         });

@@ -637,5 +637,13 @@
     "Savings brought in from a spreadsheet": "Akiba zilizoingizwa kutoka kwenye jedwali",
     "Line :line: :error": "Mstari :line: :error",
     "Only the treasurer can bring in savings. Leave opening_savings empty, or ask the treasurer to import the file.": "Ni mweka hazina tu anayeweza kuingiza akiba. Acha opening_savings tupu, au mwombe mweka hazina aingize faili.",
-    "Imported :count members. Each gets a text inviting them to join.": "Wanachama :count wameingizwa. Kila mmoja anapata ujumbe wa kumwalika ajiunge."
+    "Imported :count members. Each gets a text inviting them to join.": "Wanachama :count wameingizwa. Kila mmoja anapata ujumbe wa kumwalika ajiunge.",
+    "Live board": "Ubao wa moja kwa moja",
+    "Live": "Moja kwa moja",
+    "Refresh to update": "Pakia upya kuona mapya",
+    "Connecting…": "Inaunganisha…",
+    "Here": "Waliofika",
+    "Not marked yet": "Bado hawajawekwa",
+    "Collected today": "Kilichokusanywa leo",
+    "Payments today": "Malipo ya leo"
 }

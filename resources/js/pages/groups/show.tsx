@@ -9,6 +9,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useLiveReload } from '@/hooks/use-live';
 import { useTrans } from '@/hooks/use-trans';
 import { roleLabel } from '@/lib/labels';
 import { moneyTone } from '@/lib/money';
@@ -91,6 +92,12 @@ export default function GroupHome({
     approvals_waiting,
 }: Props) {
     const t = useTrans();
+    // Totals move as money is counted; a new request for a second official shows up too (SPEC §15).
+    useLiveReload(
+        group.id,
+        ['ContributionRecorded'],
+        ['totals', 'my_balances', 'my_contributions', 'approvals_waiting'],
+    );
     const actionLabels: Record<string, string> = {
         fine_waiver: t('Fine waivers'),
         issue_resolution: t('Reconciliation issues'),

@@ -7,6 +7,7 @@ namespace App\Domain\Meetings\Actions;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Meetings\Enums\MeetingStatus;
+use App\Domain\Meetings\Events\MeetingUpdated;
 use App\Domain\Meetings\Exceptions\MeetingRefused;
 use App\Domain\Meetings\MeetingPermissions;
 use App\Domain\Meetings\Models\Meeting;
@@ -52,6 +53,8 @@ final readonly class ScheduleMeeting
                 $group->id, $group->name, $title, $at->setTimezone($group->timezone)->format('Y-m-d H:i'), self::orNull($location),
             ));
         }
+
+        $this->notifier->live(new MeetingUpdated($meeting));
 
         return $meeting;
     }

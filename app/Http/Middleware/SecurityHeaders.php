@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Realtime\RealtimeSettings;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -59,7 +60,8 @@ final class SecurityHeaders
             'style-src' => ["'self'", "'unsafe-inline'", $hot],
             'img-src' => ["'self'", 'data:', 'blob:'],
             'font-src' => ["'self'", 'data:', $hot],
-            'connect-src' => ["'self'", $hot, $hotSocket],
+            // Live updates: the Reverb socket, which in development is on its own port.
+            'connect-src' => ["'self'", $hot, $hotSocket, resolve(RealtimeSettings::class)->socketOrigin()],
             'media-src' => ["'self'", 'blob:'],
             'object-src' => ["'none'"],
             'base-uri' => ["'self'"],

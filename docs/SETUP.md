@@ -39,7 +39,10 @@
 
 - **Laravel:** `APP_*`, `DB_*`, `REDIS_*`.
 - **Drivers:** `QUEUE_CONNECTION=redis`, `CACHE_STORE=redis`, `SESSION_DRIVER=redis`, `BROADCAST_CONNECTION=reverb`.
-- **Reverb:** `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`.
+- **Reverb:** `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`; `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME` (where
+  the app sends events: `reverb:8080` over http under Sail and in production); `REVERB_PUBLIC_HOST`, `REVERB_PUBLIC_PORT`,
+  `REVERB_PUBLIC_SCHEME` (where browsers and phones connect: `localhost:8080` under Sail, `<domain>:443` https in
+  production). `php artisan reverb:install` writes a fresh key and secret.
 - **M-Pesa:**
   - `MPESA_DRIVER` (fake|daraja) and `MPESA_ENV` (sandbox|production).
   - `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE` and `MPESA_PASSKEY`: the platform's sandbox test
@@ -62,7 +65,7 @@ encrypted casts.
 ## 4. Local development
 
 - **Start the stack:** `./vendor/bin/sail up -d`, then `sail artisan migrate --seed`, then `sail npm run dev`.
-- **Local services:** Mailpit at `:8025`, Horizon at `/horizon`, Reverb via `sail artisan reverb:start`.
+- **Local services:** Mailpit at `:8025`, Horizon at `/horizon`, Reverb in the `reverb` Sail service on `:8080` (`sail up -d` starts it).
 - **M-Pesa callbacks:**
   1. Run `cloudflared tunnel --url http://localhost:80`.
   2. Put the printed `https://….trycloudflare.com` URL in `MPESA_CALLBACK_BASE_URL`, and set `MPESA_DRIVER=daraja`

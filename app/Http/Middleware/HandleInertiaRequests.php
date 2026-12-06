@@ -9,6 +9,7 @@ use App\Domain\Groups\Enums\MembershipStatus;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Identity\TwoFactorRequirement;
+use App\Domain\Realtime\RealtimeSettings;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -63,6 +64,8 @@ class HandleInertiaRequests extends Middleware
             // An official without 2FA is sent to the security page, which explains why (SPEC §12).
             // The sidebar's inbox count (SPEC §11).
             'unreadNotifications' => fn (): int => $request->user() instanceof User ? $request->user()->unreadNotifications()->count() : 0,
+            // Where the page connects for live updates (SPEC §15), read at run time so one image fits every host.
+            'realtime' => fn (): ?array => $request->user() instanceof User ? resolve(RealtimeSettings::class)->forClients() : null,
             'twoFactorRequired' => fn (): bool => resolve(TwoFactorRequirement::class)
                 ->isUnmetBy($request->user() instanceof User ? $request->user() : null),
         ];

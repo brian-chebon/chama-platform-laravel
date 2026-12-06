@@ -40,6 +40,8 @@ use App\Http\Controllers\Api\V1\Notifications\NotificationPreferenceController;
 use App\Http\Controllers\Api\V1\Notifications\NotificationReadController;
 use App\Http\Controllers\Api\V1\Payments\PaymentController;
 use App\Http\Controllers\Api\V1\Payments\StkPushController;
+use App\Http\Controllers\Api\V1\Realtime\BroadcastAuthController;
+use App\Http\Controllers\Api\V1\Realtime\RealtimeController;
 use App\Http\Controllers\Api\V1\Reports\BalanceSheetController;
 use App\Http\Controllers\Api\V1\Reports\IncomeStatementController;
 use App\Http\Controllers\Api\V1\Reports\LoanPortfolioController;
@@ -67,6 +69,8 @@ Route::prefix('v1/auth/otp')->name('api.v1.auth.otp.')->middleware('throttle:otp
 Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::post('auth/logout', LogoutController::class)->name('auth.logout');
     Route::get('me', MeController::class)->name('me');
+    Route::get('realtime', RealtimeController::class)->name('realtime');
+    Route::post('broadcasting/auth', BroadcastAuthController::class)->name('broadcasting.auth');
     Route::delete('me', CloseMyAccountController::class)->middleware('throttle:otp')->name('me.destroy');
     Route::put('me/email', MyEmailController::class)->name('me.email.update');
 

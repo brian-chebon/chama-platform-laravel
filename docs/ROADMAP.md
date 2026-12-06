@@ -179,7 +179,13 @@ Section references (§) point to `docs/SPEC.md`.
     per-kind choices, in the person's language; `notifications:reminders` at 08:00 EAT; the inbox and choices in API
     v1 and on the web. Push needs a Firebase project and its service account key (Brian's), and the Kiswahili
     strings need Brian's review.
-- [ ] Reverb: private channels and events (§15). Echo in React. Live meeting mode (§9).
+- [x] Reverb: private channels and events (§15). Echo in React. Live meeting mode (§9).
+  - 2026-12-06: Reverb with private `group.{id}` (active members) and `user.{id}` channels; `PaymentConfirmed`,
+    `PaymentFailed`, `MeetingUpdated`, `ContributionRecorded` and live inbox messages, as signals with ids and counts
+    (ADR 0013), sent after commit and muted while seeding. Echo is configured at run time from the page's `realtime`
+    prop; the meeting page has a live board on the day (marked, not yet marked, money counted today), and the grid,
+    group home and inbox count update live. API: `GET realtime`, `POST broadcasting/auth`. Sail runs a `reverb`
+    service; production runs one behind nginx's `/app/`.
 - [x] Meetings and attendance (absence fines included). Text minutes (§9).
   - 2026-12-05: `app/Domain/Meetings`: scheduling, attendance (last mark wins), closing (unmarked members become
     absent; absence and late-arrival rules charge fines per rule, member and meeting; apologies never), cancelling,

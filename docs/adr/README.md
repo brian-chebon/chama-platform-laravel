@@ -25,3 +25,4 @@ Each record is short:
 | [0010](0010-c2b-payments-and-suspense.md) | Paybill payments find their group by shortcode, and anything unclear waits in 2900 | accepted |
 | [0011](0011-reconciliation-issues.md) | Reconciliation raises issues; two officials close them; nothing is settled on a guess | accepted |
 | [0012](0012-legacy-chama-import.md) | Importing the 2022 chama app: members and opening savings only | accepted |
+| [0013](0013-live-updates-are-signals.md) | Live updates are signals: ids and counts on the wire, details from the API | accepted |

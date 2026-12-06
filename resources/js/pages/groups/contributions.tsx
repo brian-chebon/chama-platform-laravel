@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useLiveReload } from '@/hooks/use-live';
 import { useTrans } from '@/hooks/use-trans';
 import { index } from '@/routes/groups/contributions';
 import type { Contribution, Money } from '@/types';
@@ -44,6 +45,12 @@ export default function Contributions({
     const { currentGroup } = usePage().props;
     const t = useTrans();
     const current = schedules.find((s) => s.id === schedule);
+    // Payments recorded elsewhere (another official, M-Pesa, the app) appear in the grid as they land (SPEC §15).
+    useLiveReload(
+        currentGroup?.id,
+        ['ContributionRecorded'],
+        ['rows', 'recent', 'periods'],
+    );
 
     if (!currentGroup) {
         return null;

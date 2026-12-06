@@ -1332,6 +1332,109 @@
             ]
         },
         {
+            "name": "Live updates",
+            "description": "",
+            "item": [
+                {
+                    "name": "Live update settings",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/realtime",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/realtime"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Where to open the WebSocket (Laravel Reverb, Pusher protocol 7) and which channels to join. With `enabled: false` the\napp keeps polling. Join `private-user.{id}` for your inbox and your M-Pesa prompts, and `private-group.{id}` for each\ngroup you are active in; sign each join with `POST broadcasting\/auth`.\n\nEvents are signals: fetch the details through the API.\n- On `private-user.{id}`: `PaymentConfirmed` `{payment_id, group_id, status, amount_minor, receipt}`,\n  `PaymentFailed` `{payment_id, group_id, status, reason}`, and\n  `Illuminate\\Notifications\\Events\\BroadcastNotificationCreated` (a new inbox message, the same fields as\n  `me\/notifications`).\n- On `private-group.{id}`: `MeetingUpdated` `{meeting_id, status, counts}` and `ContributionRecorded`\n  `{contribution_id, schedule_id, received_on}`."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"enabled\":true,\"broadcaster\":\"reverb\",\"key\":\"chama-reverb-key\",\"host\":\"chama.example\",\"port\":443,\"scheme\":\"https\",\"auth_endpoint\":\"https:\\\/\\\/chama.example\\\/api\\\/v1\\\/broadcasting\\\/auth\",\"user_channel\":\"private-user.7\"}}",
+                            "name": "Live updates on"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"enabled\":false}}",
+                            "name": "Live updates off: poll instead"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Sign in to continue.\",\n    \"status\": 401,\n    \"instance\": \"\/api\/v1\/me\",\n    \"code\": \"unauthenticated\"\n}\n",
+                            "name": "No token, or an expired one"
+                        }
+                    ]
+                },
+                {
+                    "name": "Sign a channel join",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/broadcasting\/auth",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/broadcasting\/auth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"socket_id\":\"123456.7890123\",\"channel_name\":\"private-group.01JRGD8M0000000000000000G1\"}"
+                        },
+                        "description": "Answers Reverb's channel sign-in for this connection. Only your own user channel and the groups you are active in are signed; anything else is a 403."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"auth\":\"chama-reverb-key:4d0f6b1a2c9e3f5d7b8a0c1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a\"}",
+                            "name": "Signed: send it with `pusher:subscribe`"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Sign in to continue.\",\n    \"status\": 401,\n    \"instance\": \"\/api\/v1\/me\",\n    \"code\": \"unauthenticated\"\n}\n",
+                            "name": "No token, or an expired one"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"This action is unauthorized.\"}",
+                            "name": "Not your channel, or not a group you are active in"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Live updates are off.\"}",
+                            "name": "Live updates are off: keep polling"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Loans",
             "description": "",
             "item": [

@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     Bell,
     BookOpen,
@@ -28,6 +28,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useLiveInbox } from '@/hooks/use-live';
 import { useTrans } from '@/hooks/use-trans';
 import { dashboard } from '@/routes';
 import { index as notifications } from '@/routes/notifications';
@@ -42,10 +43,17 @@ import { index as auditLog } from '@/routes/groups/audit-log';
 import { index as reconciliation } from '@/routes/groups/reconciliation';
 import { index as reports } from '@/routes/groups/reports';
 import type { NavItem } from '@/types';
+import { toast } from 'sonner';
 
 export function AppSidebar() {
     const { currentGroup, unreadNotifications } = usePage().props;
     const t = useTrans();
+
+    // A new inbox message (SPEC §11, §15): show it and bump the count, without leaving the page.
+    useLiveInbox<{ title: string; body: string }>((message) => {
+        toast.info(message.title, { description: message.body });
+        router.reload({ only: ['unreadNotifications'] });
+    });
 
     const footerNavItems: NavItem[] = [
         {

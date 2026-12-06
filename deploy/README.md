@@ -28,6 +28,9 @@ Hosting is not chosen yet. On whichever VM it is:
 1. Install Docker Engine with the Compose plugin, and create a `deploy` user in the `docker` group.
 2. Harden the host per SPEC §23: UFW (22/80/443), fail2ban, swap, unattended upgrades. TLS: terminate HTTPS in
    front of the `web` container (certbot with a host nginx or Caddy), or set `HTTP_PORT` and put a proxy in front.
+   The proxy must pass WebSocket upgrades for live updates (Caddy does by default; a host nginx needs
+   `proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "Upgrade";`). The `reverb` container answers
+   at `/app/` behind the `web` container's nginx.
 3. `sudo install -d -o deploy /opt/chama`, then copy `deploy/.env.production.example` to `/opt/chama/.env` and fill
    it in (`APP_KEY` from `php artisan key:generate --show`, long random database passwords).
 4. If the GHCR packages are private, log in once on the server: `docker login ghcr.io` with a token that has

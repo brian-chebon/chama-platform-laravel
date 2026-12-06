@@ -76,6 +76,14 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
+     * Live copies of inbox messages go on the person's own private channel (SPEC §15, routes/channels.php).
+     */
+    public function receivesBroadcastNotificationsOn(): string
+    {
+        return "user.{$this->getKey()}";
+    }
+
+    /**
      * Notifications go out in the person's language (SPEC §11).
      */
     public function preferredLocale(): string

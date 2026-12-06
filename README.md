@@ -49,17 +49,33 @@ Every name and amount in these screenshots is fictional demo data.
     at once; anything unclear waits in a suspense account until two officials allocate it
     ([ADR 0010](docs/adr/0010-c2b-payments-and-suspense.md)).
   - The demo uses a fake gateway, so no real money moves.
+- **Reconciliation.** A nightly run (and "Check now") compares M-Pesa with the books and raises six kinds of issue,
+  which two officials close ([ADR 0011](docs/adr/0011-reconciliation-issues.md)). Prompts take an `Idempotency-Key`,
+  so a retry never rings the phone twice.
 - **Fines and approvals.** Fine rules, a daily job that fines late contributions (idempotent per rule, member and
-  period), and waivers that need two different officials ([ADR 0009](docs/adr/0009-two-official-approvals.md)). The
-  screens for them come next.
+  period), absence and late-arrival fines when a meeting closes, part payments, and waivers that need two different
+  officials ([ADR 0009](docs/adr/0009-two-official-approvals.md)).
+- **Loans and merry-go-round.** Products, eligibility with guarantors, two-official approval, flat and reducing
+  schedules checked against shared test vectors, repayments and penalties; merry-go-round cycles with swaps and
+  two-official payouts.
+- **Meetings.** Scheduling, attendance (offline in the app too), closing with fines, minutes from draft to published,
+  and a live board on the day.
+- **Live updates.** Laravel Reverb over WebSockets: private group and user channels, signed per member. The pay
+  screen hears when the money arrives, the meeting board and the contributions grid update as officials work, and new
+  inbox messages appear at once. Events carry ids and counts only; pages fetch the details
+  ([ADR 0013](docs/adr/0013-live-updates-are-signals.md)).
+- **Notifications.** Inbox, SMS (Africa's Talking), push (FCM) and email, per kind and in the person's language.
+- **Reports.** Trial balance, income statement, balance sheet and the loan portfolio with PAR30, as of any date, with
+  CSV downloads; an audit log of officials' actions.
+- **Imports.** The 2022 Women-group-chama app's members and payments ([ADR 0012](docs/adr/0012-legacy-chama-import.md)),
+  and a CSV member import that checks the whole file first.
 - **Queues.** Redis queues worked by Laravel Horizon: payments, notifications, default, imports and AI, with the
   dashboard limited to super-admins with two-factor sign-in.
 - **Delivery.** CI on MySQL and PostgreSQL. Production images (php-fpm and nginx, amd64 and arm64) published to GHCR,
   and a tag-triggered deploy with a health check and rollback ([deploy/README.md](deploy/README.md)).
 
-**Planned** (see the roadmap): nightly M-Pesa reconciliation, loans (the schedule calculator and its test vectors are
-done), merry-go-round payouts, meetings, notifications and live updates, a back office,
-billing, AI answers with citations, a meeting-transcription worker on AWS, and a WordPress plugin.
+**Planned** (see the roadmap): a back office, billing, AI answers with citations, a meeting-transcription worker on
+AWS, and a WordPress plugin.
 
 ## Run it locally
 
@@ -136,11 +152,11 @@ Everything runs through Sail (`./vendor/bin/sail`, or alias it to `sail`):
 
 ## Stack
 
-**In use:** Laravel 13 · PHP 8.4 · MySQL 8.4 (CI also runs PostgreSQL) · Redis · Horizon · Sanctum · Fortify (2FA, passkeys) ·
+**In use:** Laravel 13 · PHP 8.4 · MySQL 8.4 (CI also runs PostgreSQL) · Redis · Horizon · Reverb (WebSockets) · Sanctum · Fortify (2FA, passkeys) ·
 Inertia + React 19 + TypeScript + Tailwind 4 · dompdf · Scribe · Pest · Larastan · Rector · Pint · Vite+ (Oxlint,
 Oxfmt, Vitest) · Playwright · Docker · GitHub Actions
 
-**Planned:** Reverb · Pennant · Cashier · Filament · Sentry · OpenTelemetry · AWS (Lambda, SQS, S3, SES) ·
+**Planned:** Pennant · Cashier · Filament · Sentry · OpenTelemetry · AWS (Lambda, SQS, S3, SES) ·
 Terraform · Python
 
 ### Versions at scaffold time (2026-12-01)

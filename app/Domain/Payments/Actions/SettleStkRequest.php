@@ -17,6 +17,8 @@ use App\Domain\Notifications\Messages\PaymentConfirmed;
 use App\Domain\Notifications\Notifier;
 use App\Domain\Payments\Enums\ReconciliationIssueType;
 use App\Domain\Payments\Enums\StkStatus;
+use App\Domain\Payments\Events\PaymentConfirmed as PaymentConfirmedLive;
+use App\Domain\Payments\Events\PaymentFailed;
 use App\Domain\Payments\Gateway\StkOutcome;
 use App\Domain\Payments\Models\MpesaStkRequest;
 use App\Domain\Payments\Models\ReconciliationIssue;
@@ -67,6 +69,7 @@ final readonly class SettleStkRequest
                         'result_desc' => $outcome->resultDesc,
                         'settled_at' => now(),
                     ])->save();
+                    $this->notifier->live(new PaymentFailed($locked));
                 }
 
                 return $locked;
@@ -122,6 +125,9 @@ final readonly class SettleStkRequest
             'paid_at' => $paidAt->setTimezone(config()->string('app.timezone')),
             'settled_at' => now(),
         ])->save();
+
+        // The payer's screen hears at once, matched or not: their money arrived either way.
+        $this->notifier->live(new PaymentConfirmedLive($request));
 
         if ($unmatched) {
             ReconciliationIssue::raise(ReconciliationIssueType::UnmatchedPrompt, $request);

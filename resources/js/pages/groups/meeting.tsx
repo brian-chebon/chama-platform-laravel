@@ -1,4 +1,5 @@
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, Head, router, usePage } from '@inertiajs/react';
+import { useMemo } from 'react';
 import MeetingAttendanceController from '@/actions/App/Http/Controllers/Web/Groups/Meetings/MeetingAttendanceController';
 import MeetingCancellationController from '@/actions/App/Http/Controllers/Web/Groups/Meetings/MeetingCancellationController';
 import MeetingClosureController from '@/actions/App/Http/Controllers/Web/Groups/Meetings/MeetingClosureController';
@@ -11,9 +12,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useLive, useLiveStatus } from '@/hooks/use-live';
 import { useTrans } from '@/hooks/use-trans';
 import { meetingTime } from '@/lib/meetings';
+import { debounce } from '@/lib/realtime';
 import type { AttendanceStatus, Meeting } from '@/pages/groups/meetings';
+import type { Money } from '@/types';
 import { attendanceLabel, meetingStatusLabel } from '@/pages/groups/meetings';
 
 type Props = {
@@ -22,6 +26,14 @@ type Props = {
     me: { canRun: boolean; canPublish: boolean };
     started: boolean;
     timezone: string;
+    live: LiveBoard | null;
+};
+
+type LiveBoard = {
+    day: string;
+    members: number;
+    collected: Money;
+    payments: number;
 };
 
 const statuses: AttendanceStatus[] = ['present', 'late', 'absent', 'apology'];
@@ -35,11 +47,34 @@ export default function MeetingPage({
     me,
     started,
     timezone,
+    live,
 }: Props) {
     const { currentGroup, locale, errors } = usePage<{
         errors: Record<string, string>;
     }>().props;
     const t = useTrans();
+    const status = useLiveStatus();
+    const refresh = useMemo(
+        () => debounce(() => router.reload({ only: ['meeting', 'live'] }), 300),
+        [],
+    );
+
+    // Live mode (SPEC §9, §15): marks by other officials, the meeting closing, and cash recorded today.
+    useLive<{ meeting_id?: string; received_on?: string }>(
+        currentGroup ? `group.${currentGroup.id}` : null,
+        ['MeetingUpdated', 'ContributionRecorded'],
+        (event, payload) => {
+            if (
+                (event === 'MeetingUpdated' &&
+                    payload.meeting_id === meeting.id) ||
+                (event === 'ContributionRecorded' &&
+                    live !== null &&
+                    payload.received_on === live.day)
+            ) {
+                refresh();
+            }
+        },
+    );
 
     if (!currentGroup) {
         return null;
@@ -98,6 +133,71 @@ export default function MeetingPage({
                     )}
                 </div>
                 <InputError message={errors.meeting} />
+
+                {live && (
+                    <section
+                        aria-label={t('Live board')}
+                        className="rounded-lg border p-4"
+                    >
+                        <div className="mb-3 flex items-center gap-2">
+                            <Heading variant="small" title={t('Live board')} />
+                            <Badge
+                                variant={
+                                    status === 'connected'
+                                        ? 'default'
+                                        : 'secondary'
+                                }
+                            >
+                                {status === 'connected'
+                                    ? t('Live')
+                                    : status === 'off'
+                                      ? t('Refresh to update')
+                                      : t('Connecting…')}
+                            </Badge>
+                        </div>
+                        <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+                            <div>
+                                <dt className="text-muted-foreground">
+                                    {t('Here')}
+                                </dt>
+                                <dd className="text-2xl font-semibold">
+                                    {meeting.counts.present +
+                                        meeting.counts.late}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-muted-foreground">
+                                    {t('Not marked yet')}
+                                </dt>
+                                <dd className="text-2xl font-semibold">
+                                    {Math.max(
+                                        0,
+                                        live.members -
+                                            Object.values(
+                                                meeting.counts,
+                                            ).reduce((sum, n) => sum + n, 0),
+                                    )}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-muted-foreground">
+                                    {t('Collected today')}
+                                </dt>
+                                <dd className="text-2xl font-semibold">
+                                    {live.collected.formatted}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-muted-foreground">
+                                    {t('Payments today')}
+                                </dt>
+                                <dd className="text-2xl font-semibold">
+                                    {live.payments}
+                                </dd>
+                            </div>
+                        </dl>
+                    </section>
+                )}
 
                 {meeting.agenda && (
                     <section className="space-y-1">

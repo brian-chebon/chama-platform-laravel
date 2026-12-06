@@ -6,10 +6,12 @@ namespace App\Domain\Notifications\Messages;
 
 use App\Domain\Notifications\NotificationPreferences;
 use App\Domain\Notifications\NotificationType;
+use App\Domain\Realtime\RealtimeSettings;
 use App\Domain\Shared\QueueName;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Queue\Attributes\Queue;
@@ -46,7 +48,32 @@ abstract class GroupMessage extends Notification implements ShouldQueue
     public function via(object $notifiable): array
     {
         // Group messages go to people only.
-        return $notifiable instanceof User ? resolve(NotificationPreferences::class)->channelsFor($notifiable, $this->type()) : [];
+        if (! $notifiable instanceof User) {
+            return [];
+        }
+
+        $channels = resolve(NotificationPreferences::class)->channelsFor($notifiable, $this->type());
+
+        // The inbox entry also reaches the person's open pages and the app at once (SPEC §15), on `user.{id}`.
+        if (resolve(RealtimeSettings::class)->forClients() !== null) {
+            $channels[] = 'broadcast';
+        }
+
+        return $channels;
+    }
+
+    /**
+     * The live copy of the inbox entry; Laravel adds the notification's id, so a client can mark it read.
+     */
+    public function toBroadcast(object $notifiable): BroadcastMessage
+    {
+        return new BroadcastMessage($this->toArray($notifiable))->onQueue(QueueName::Notifications->value);
+    }
+
+    /** Keeps the inbox entry's `type` in the broadcast, which Laravel would set to the class name. */
+    public function broadcastType(): string
+    {
+        return $this->type()->value;
     }
 
     /**

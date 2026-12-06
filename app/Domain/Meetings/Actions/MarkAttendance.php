@@ -8,10 +8,12 @@ use App\Domain\Groups\Enums\MembershipStatus;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Meetings\Enums\AttendanceStatus;
+use App\Domain\Meetings\Events\MeetingUpdated;
 use App\Domain\Meetings\Exceptions\MeetingRefused;
 use App\Domain\Meetings\MeetingPermissions;
 use App\Domain\Meetings\Models\Meeting;
 use App\Domain\Meetings\Models\MeetingAttendance;
+use App\Domain\Notifications\Notifier;
 use App\Domain\Sync\SyncLog;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class MarkAttendance
 {
-    public function __construct(private CurrentGroup $currentGroup) {}
+    public function __construct(private CurrentGroup $currentGroup, private Notifier $notifier) {}
 
     /**
      * @throws MeetingRefused
@@ -60,7 +62,7 @@ final readonly class MarkAttendance
             // The app pulls meetings, not marks: logging the meeting puts it, with its marks, in the next pull.
             resolve(SyncLog::class)->record($locked);
 
-            return MeetingAttendance::query()->updateOrCreate(
+            $mark = MeetingAttendance::query()->updateOrCreate(
                 ['meeting_id' => $locked->getKey(), 'member_id' => $member->getKey()],
                 [
                     'status' => $status,
@@ -69,6 +71,10 @@ final readonly class MarkAttendance
                     'marked_by' => $by->getKey(),
                 ],
             );
+            // Counted after the mark is written, inside the transaction; sent once it commits.
+            $this->notifier->live(new MeetingUpdated($locked));
+
+            return $mark;
         });
     }
 }

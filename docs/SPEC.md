@@ -529,6 +529,17 @@ Anything that needs two officials (loans, payouts, waivers, allocations) is onli
   `ApprovalRequested`.
 - **Clients:** web uses Echo; the app uses the Pusher protocol.
 - **Production:** Reverb sits behind Nginx with WebSocket upgrade.
+- **Built (2026-12-06, ADR 0013):**
+  - Events are signals: ids, statuses and counts. `PaymentConfirmed` / `PaymentFailed` (`{payment_id, group_id,
+    status, amount_minor | reason, receipt}`) go to the payer's and the requester's `user.{id}`; `MeetingUpdated`
+    (`{meeting_id, status, counts}`) and `ContributionRecorded` (`{contribution_id, schedule_id, received_on}`) to
+    `group.{id}`. New inbox messages arrive on `user.{id}` as Laravel broadcast notifications (the inbox fields plus
+    `id`). `ApprovalRequested` is that inbox message (`approval_needed`); `AiAnswerReady` comes with the AI work.
+  - Sent after commit, queued on `notifications`, and muted while seeding (`Notifier::live()`).
+  - Clients get the public settings at run time: the web as the `realtime` page prop, the app from
+    `GET /api/v1/realtime`. The app signs channel joins at `POST /api/v1/broadcasting/auth` with its token.
+  - Web: the meeting page's live board, the contributions grid, the group home and the sidebar's inbox count update
+    live. The app's pay screen and meeting board listen too.
 
 ## 16. Web app (Inertia + React + TypeScript)
 

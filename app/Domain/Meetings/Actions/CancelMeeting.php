@@ -6,9 +6,11 @@ namespace App\Domain\Meetings\Actions;
 
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Meetings\Enums\MeetingStatus;
+use App\Domain\Meetings\Events\MeetingUpdated;
 use App\Domain\Meetings\Exceptions\MeetingRefused;
 use App\Domain\Meetings\MeetingPermissions;
 use App\Domain\Meetings\Models\Meeting;
+use App\Domain\Notifications\Notifier;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -16,6 +18,8 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class CancelMeeting
 {
+    public function __construct(private Notifier $notifier) {}
+
     /**
      * @throws MeetingRefused
      */
@@ -32,6 +36,7 @@ final readonly class CancelMeeting
 
             $reason = trim((string) $reason);
             $locked->forceFill(['status' => MeetingStatus::Cancelled, 'cancel_reason' => $reason === '' ? null : $reason])->save();
+            $this->notifier->live(new MeetingUpdated($locked));
 
             return $locked;
         });

@@ -32,6 +32,9 @@ tags:
     name: Fines
     description: ''
   -
+    name: 'Live updates'
+    description: ''
+  -
     name: Loans
     description: ''
   -
@@ -3544,6 +3547,194 @@ paths:
         required: true
         schema:
           type: string
+  /api/v1/realtime:
+    get:
+      summary: 'Live update settings'
+      operationId: liveUpdateSettings
+      description: "Where to open the WebSocket (Laravel Reverb, Pusher protocol 7) and which channels to join. With `enabled: false` the\napp keeps polling. Join `private-user.{id}` for your inbox and your M-Pesa prompts, and `private-group.{id}` for each\ngroup you are active in; sign each join with `POST broadcasting/auth`.\n\nEvents are signals: fetch the details through the API.\n- On `private-user.{id}`: `PaymentConfirmed` `{payment_id, group_id, status, amount_minor, receipt}`,\n  `PaymentFailed` `{payment_id, group_id, status, reason}`, and\n  `Illuminate\\Notifications\\Events\\BroadcastNotificationCreated` (a new inbox message, the same fields as\n  `me/notifications`).\n- On `private-group.{id}`: `MeetingUpdated` `{meeting_id, status, counts}` and `ContributionRecorded`\n  `{contribution_id, schedule_id, received_on}`."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'Live updates on'
+                    type: object
+                    example:
+                      data:
+                        enabled: true
+                        broadcaster: reverb
+                        key: chama-reverb-key
+                        host: chama.example
+                        port: 443
+                        scheme: https
+                        auth_endpoint: 'https://chama.example/api/v1/broadcasting/auth'
+                        user_channel: private-user.7
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          enabled:
+                            type: boolean
+                            example: true
+                          broadcaster:
+                            type: string
+                            example: reverb
+                          key:
+                            type: string
+                            example: chama-reverb-key
+                          host:
+                            type: string
+                            example: chama.example
+                          port:
+                            type: integer
+                            example: 443
+                          scheme:
+                            type: string
+                            example: https
+                          auth_endpoint:
+                            type: string
+                            example: 'https://chama.example/api/v1/broadcasting/auth'
+                          user_channel:
+                            type: string
+                            example: private-user.7
+                  -
+                    description: 'Live updates off: poll instead'
+                    type: object
+                    example:
+                      data:
+                        enabled: false
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          enabled:
+                            type: boolean
+                            example: false
+        401:
+          description: 'No token, or an expired one'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'Sign in to continue.'
+                  status: 401
+                  instance: /api/v1/me
+                  code: unauthenticated
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'Sign in to continue.'
+                  status:
+                    type: integer
+                    example: 401
+                  instance:
+                    type: string
+                    example: /api/v1/me
+                  code:
+                    type: string
+                    example: unauthenticated
+      tags:
+        - 'Live updates'
+  /api/v1/broadcasting/auth:
+    post:
+      summary: 'Sign a channel join'
+      operationId: signAChannelJoin
+      description: "Answers Reverb's channel sign-in for this connection. Only your own user channel and the groups you are active in are signed; anything else is a 403."
+      parameters: []
+      responses:
+        200:
+          description: 'Signed: send it with `pusher:subscribe`'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  auth: 'chama-reverb-key:4d0f6b1a2c9e3f5d7b8a0c1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a'
+                properties:
+                  auth:
+                    type: string
+                    example: 'chama-reverb-key:4d0f6b1a2c9e3f5d7b8a0c1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a'
+        401:
+          description: 'No token, or an expired one'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'Sign in to continue.'
+                  status: 401
+                  instance: /api/v1/me
+                  code: unauthenticated
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'Sign in to continue.'
+                  status:
+                    type: integer
+                    example: 401
+                  instance:
+                    type: string
+                    example: /api/v1/me
+                  code:
+                    type: string
+                    example: unauthenticated
+        403:
+          description: 'Not your channel, or not a group you are active in'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'This action is unauthorized.'
+                properties:
+                  message:
+                    type: string
+                    example: 'This action is unauthorized.'
+        404:
+          description: 'Live updates are off: keep polling'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Live updates are off.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Live updates are off.'
+      tags:
+        - 'Live updates'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                socket_id:
+                  type: string
+                  description: 'The socket id Reverb gave the connection (`pusher:connection_established`). Must match the regex /^\d+\.\d+$/.'
+                  example: '123456.7890123'
+                channel_name:
+                  type: string
+                  description: 'The channel to join: `private-user.{your id}` or `private-group.{group id}` for a group you are an active member of. Must match the regex /^private-(user|group)\.[0-9A-Za-z]{1,26}$/.'
+                  example: private-group.01JRGD8M0000000000000000G1
+              required:
+                - socket_id
+                - channel_name
   '/api/v1/groups/{group}/loan-products':
     get:
       summary: 'List loan products'
