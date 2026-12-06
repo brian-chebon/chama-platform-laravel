@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web\Groups\Meetings;
 
+use App\Domain\Ai\AiBudget;
+use App\Domain\Ai\Models\MinutesSummary;
 use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Groups\Enums\MembershipStatus;
 use App\Domain\Groups\Models\Membership;
@@ -15,6 +17,7 @@ use App\Domain\Shared\DomainRuleViolation;
 use App\Domain\Shared\Money;
 use App\Http\Controllers\Api\V1\Meetings\MeetingController as ApiMeetingController;
 use App\Http\Resources\V1\MeetingResource;
+use App\Http\Resources\V1\MinutesSummaryResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,7 +62,32 @@ final class MeetingController extends MeetingStepController
             'started' => $meeting->scheduled_at->isPast(),
             'timezone' => $this->currentGroup->get()->timezone,
             'live' => $this->liveBoard($meeting),
+            'ai' => fn (): ?array => $this->aiSummary($meeting, $me),
         ]);
+    }
+
+    /**
+     * For officials: whether the group has AI, what is left this month, and the meeting's summary if one was asked
+     * for (SPEC §20b). Members never see it.
+     *
+     * @return array{enabled: bool, remaining: int, cap: int, summary: array<string, mixed>|null}|null
+     */
+    private function aiSummary(Meeting $meeting, Membership $me): ?array
+    {
+        if (! MeetingPermissions::canRun($me)) {
+            return null;
+        }
+
+        $group = $this->currentGroup->get();
+        $budget = resolve(AiBudget::class);
+        $summary = MinutesSummary::query()->where('meeting_id', $meeting->getKey())->first();
+
+        return [
+            'enabled' => $budget->enabled($group),
+            'remaining' => $budget->remaining($group),
+            'cap' => $budget->cap(),
+            'summary' => $summary instanceof MinutesSummary ? new MinutesSummaryResource($summary)->resolve() : null,
+        ];
     }
 
     /**

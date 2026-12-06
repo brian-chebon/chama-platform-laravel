@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Domain\Ai\AiModel;
+use App\Domain\Ai\Data\AiReply;
+use App\Domain\Ai\Data\AiUsageData;
+use App\Domain\Ai\Data\MinutesSummaryContent;
+use App\Domain\Ai\Enums\AiOutcome;
 use App\Domain\Contributions\Actions\CreateSchedule;
 use App\Domain\Contributions\Actions\GeneratePeriods;
 use App\Domain\Contributions\Actions\RecordContribution;
@@ -21,6 +26,7 @@ use App\Domain\Loans\Actions\RecordLoanRepayment;
 use App\Domain\Loans\Actions\SaveLoanProduct;
 use App\Domain\Loans\Enums\InterestMethod;
 use App\Domain\Loans\Models\Loan;
+use App\Domain\Meetings\Models\Meeting;
 use App\Domain\MerryGoRound\Actions\PayOutSlot;
 use App\Domain\MerryGoRound\Actions\StartCycle;
 use App\Domain\MerryGoRound\Enums\OrderMethod;
@@ -30,11 +36,13 @@ use App\Domain\Payments\Gateway\FakeGateway;
 use App\Domain\Payments\Gateway\PaymentGateway;
 use App\Domain\Payments\Jobs\QueryStkStatus;
 use App\Domain\Shared\Money;
+use App\Features\Ai;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Laravel\Pennant\Feature;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 use Symfony\Component\Uid\Ulid;
@@ -279,6 +287,29 @@ it('matches every documented example response', function (): void {
     documentedExample('reports.income-statement', $this->getJson("{$reports}/income-statement?from=2026-01-01&to=2026-04-10")->assertOk());
     documentedExample('reports.balance-sheet', $this->getJson("{$reports}/balance-sheet?as_of=2026-04-10")->assertOk());
     documentedExample('reports.loan-portfolio', $this->getJson("{$reports}/loan-portfolio?as_of=2026-04-10")->assertOk());
+
+    // The AI summary of a meeting's notes (SPEC §20b), last so the ids above don't move. The answer is scripted, in
+    // both languages, since the fake driver doesn't translate.
+    Feature::for($group)->activate(Ai::class);
+    $may = Meeting::query()->withoutGlobalScopes()->where('title', 'May meeting')->value('id');
+    $this->putJson("{$meetings}/{$may}/minutes", [
+        'body' => "Agreed: contributions rise to KES 1,500 from June.\nTreasurer to open the group's bank account by 2026-05-20.",
+    ])->assertOk();
+    resolve(AiModel::class)->queue(new AiReply(AiOutcome::Answered, MinutesSummaryContent::fromArray([
+        'summary' => [
+            'en' => 'The group raised the monthly contribution and asked the treasurer to open a bank account.',
+            'sw' => 'Kikundi kiliongeza mchango wa mwezi na kumwomba mweka hazina afungue akaunti ya benki.',
+        ],
+        'decisions' => [['en' => 'The monthly contribution is KES 1,500 from June.', 'sw' => 'Mchango wa mwezi ni KES 1,500 kuanzia Juni.']],
+        'action_items' => [[
+            'task' => ['en' => "Open the group's bank account.", 'sw' => 'Kufungua akaunti ya benki ya kikundi.'],
+            'owner' => 'Treasurer',
+            'due' => '2026-05-20',
+        ]],
+        'amounts' => [['amount_kes' => 1500, 'about' => ['en' => 'The new monthly contribution.', 'sw' => 'Mchango mpya wa mwezi.']]],
+    ]), new AiUsageData('claude-opus-5-5', 1850, 420, 0, 0, 'end_turn', 'msg_01EXAMPLE')));
+    documentedExample('meetings.minutes.summary.store', $this->postJson("{$meetings}/{$may}/minutes/summary")->assertStatus(202));
+    documentedExample('meetings.minutes.summary', $this->getJson("{$meetings}/{$may}/minutes/summary")->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);
 });

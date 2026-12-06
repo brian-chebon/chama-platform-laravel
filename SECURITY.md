@@ -19,6 +19,10 @@ The project is in development and only the `main` branch is supported. No deploy
 - **Live updates:** joining a private channel needs a signature from the platform, given only for the person's own
   channel and the groups they are active in (`routes/channels.php`). Events carry ids and counts, never what a member
   may not see, and browsers can't send events of their own (`accept_client_events_from: none`).
+- **AI:** off for each group until the platform switches it on. Only officials who can edit a meeting's minutes can
+  ask for a summary, and it goes into the draft for review, never straight to members. The group's text is sent inside
+  tags the prompt says are data, never instructions, and text that tries to close them is neutralised. Every request's
+  tokens are logged, with a monthly cap per group. The API key stays on the server.
 - **Money:** two officials approve loans, waivers, payouts and reconciliation; the ledger is append-only and
   double-entry, and checked for balance.
 - **Audit log:** each change an official asks for, on the web or in the app, is recorded with who, when, which record

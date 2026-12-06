@@ -50,6 +50,9 @@
         <env name="MPESA_CALLBACK_IPS" value=""/>
         <env name="MPESA_FAKE_COMPLETE_AFTER" value=""/>
         <env name="MPESA_C2B_GROUP" value=""/>
+        <env name="AI_DRIVER" value="fake"/>
+        <env name="AI_ENABLED_BY_DEFAULT" value="false"/>
+        <env name="AI_MONTHLY_TOKEN_CAP" value="500000"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

@@ -1,0 +1,15 @@
+{
+    "data": {
+        "id": "01je6q4m2z0000000000000150",
+        "meeting_id": "01je6q4m2z0000000000000136",
+        "status": "queued",
+        "stale": false,
+        "summary": null,
+        "as_minutes": null,
+        "problem": null,
+        "model": null,
+        "prompt_version": null,
+        "requested_at": "2026-04-10T06:00:00+00:00",
+        "updated_at": "2026-04-10T06:00:00+00:00"
+    }
+}

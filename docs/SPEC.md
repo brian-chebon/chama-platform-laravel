@@ -535,6 +535,7 @@ Anything that needs two officials (loans, payouts, waivers, allocations) is onli
     (`{meeting_id, status, counts}`) and `ContributionRecorded` (`{contribution_id, schedule_id, received_on}`) to
     `group.{id}`. New inbox messages arrive on `user.{id}` as Laravel broadcast notifications (the inbox fields plus
     `id`). `ApprovalRequested` is that inbox message (`approval_needed`); `AiAnswerReady` comes with the AI work.
+    `MinutesSummaryReady` (`{meeting_id, status}`) goes to the official who asked for a minutes summary (§20).
   - Sent after commit, queued on `notifications`, and muted while seeding (`Notifier::live()`).
   - Clients get the public settings at run time: the web as the `realtime` page prop, the app from
     `GET /api/v1/realtime`. The app signs channel joins at `POST /api/v1/broadcasting/auth` with its token.
@@ -626,6 +627,12 @@ Load the `claude-api` skill before writing any of this. Use the official Anthrop
   - Citations can't be combined with structured outputs.
 - **(b) Minutes summary.** A transcript or typed minutes become decisions, action items with owners, and amounts
   mentioned, in English and Kiswahili. The secretary edits and approves before publishing.
+  - **Built (2026-12-06, ADR 0014):** from the saved draft notes. Officials who may edit the minutes ask on the meeting
+    page or at `POST /api/v1/groups/{group}/meetings/{meeting}/minutes/summary` (202, queued) and read it at `GET` on
+    the same path: `status` (`queued`, `ready`, `refused`, `failed`), `stale` when the notes changed since, `summary`
+    (both languages), `as_minutes` (`body` and `resolutions` ready for the draft), `problem`, `model` and
+    `prompt_version`. Asking again with the same notes costs nothing. "Use in the minutes" fills the editor; nothing is
+    saved until the secretary saves the draft.
 - **(c) Monthly member summary.** A plain-language note per member sent through the Message Batches API. Results come
   back in any order, so match them by `custom_id`.
 
@@ -642,6 +649,9 @@ Load the `claude-api` skill before writing any of this. Use the official Anthrop
   each prompt.
 - **Usage and limits:** log usage per request (input, output and cache tokens) in `ai_usage`, with a monthly token cap
   per group by plan. Set a spend limit in the Anthropic Console.
+  - Built: one cap for now (`AI_MONTHLY_TOKEN_CAP`, 500,000), counting input, output and cache-write tokens in the
+    group's own calendar month; checked when asked and again when the job runs. `php artisan ai:switch <slug> on|off`
+    flips the `ai` flag and prints the month's use.
 - **Tests and evals:** tests use the fake driver. Evals against a fictional constitution are run by hand (they cost
   money), never in CI.
 

@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\V1\Meetings\MeetingController;
 use App\Http\Controllers\Api\V1\Meetings\MeetingMinutesController;
 use App\Http\Controllers\Api\V1\Meetings\MinutesPublicationController;
 use App\Http\Controllers\Api\V1\Meetings\MinutesReviewController;
+use App\Http\Controllers\Api\V1\Meetings\MinutesSummaryController;
 use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\MemberStatementController;
 use App\Http\Controllers\Api\V1\MerryGoRound\MerryGoRoundController;
@@ -137,6 +138,9 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'
         Route::put('meetings/{meeting}/minutes', [MeetingMinutesController::class, 'update'])->whereUlid('meeting')->name('meetings.minutes');
         Route::post('meetings/{meeting}/minutes/review', MinutesReviewController::class)->whereUlid('meeting')->name('meetings.minutes.review');
         Route::post('meetings/{meeting}/minutes/publish', MinutesPublicationController::class)->whereUlid('meeting')->name('meetings.minutes.publish');
+        // The AI summary of the notes, for officials (SPEC §20b).
+        Route::get('meetings/{meeting}/minutes/summary', [MinutesSummaryController::class, 'show'])->whereUlid('meeting')->name('meetings.minutes.summary');
+        Route::post('meetings/{meeting}/minutes/summary', [MinutesSummaryController::class, 'store'])->whereUlid('meeting')->name('meetings.minutes.summary.store');
 
         // M-Pesa Express (SPEC §10).
         Route::post('payments/stk', StkPushController::class)->middleware('throttle:stk')->name('payments.stk');

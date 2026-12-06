@@ -56,7 +56,9 @@
 - **AWS:** `AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_SQS_TRANSCRIBE_QUEUE`. Locally use an AWS profile; in CI and
   production use roles.
 - **Mail:** `MAIL_MAILER` (smtp locally, ses in production).
-- **AI and transcription:** `ANTHROPIC_API_KEY`, `TRANSCRIPT_WEBHOOK_SECRET`.
+- **AI and transcription:** `AI_DRIVER` (`fake` by default: no key, no cost), `ANTHROPIC_API_KEY`, `AI_MODEL`,
+  `AI_EFFORT`, `AI_MONTHLY_TOKEN_CAP` (per group), `TRANSCRIPT_WEBHOOK_SECRET`. AI is off for each group until
+  `php artisan ai:switch <group-slug> on` (ADR 0014).
 - **Observability:** `SENTRY_LARAVEL_DSN`, `VITE_SENTRY_DSN`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS`.
 
 The platform-wide sandbox credentials live in `.env`. Each group's own M-Pesa credentials live in the database under

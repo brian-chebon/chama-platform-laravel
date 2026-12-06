@@ -28,6 +28,7 @@ use App\Http\Controllers\Web\Groups\Meetings\MeetingController;
 use App\Http\Controllers\Web\Groups\Meetings\MeetingMinutesController;
 use App\Http\Controllers\Web\Groups\Meetings\MinutesPublicationController;
 use App\Http\Controllers\Web\Groups\Meetings\MinutesReviewController;
+use App\Http\Controllers\Web\Groups\Meetings\MinutesSummaryController;
 use App\Http\Controllers\Web\Groups\MemberController;
 use App\Http\Controllers\Web\Groups\MemberImportController;
 use App\Http\Controllers\Web\Groups\MemberImportTemplateController;
@@ -122,6 +123,7 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::put('meetings/{meeting}/minutes', [MeetingMinutesController::class, 'update'])->whereUlid('meeting')->name('meetings.minutes.update');
         Route::post('meetings/{meeting}/minutes/review', MinutesReviewController::class)->whereUlid('meeting')->name('meetings.minutes.review');
         Route::post('meetings/{meeting}/minutes/publish', MinutesPublicationController::class)->whereUlid('meeting')->name('meetings.minutes.publish');
+        Route::post('meetings/{meeting}/minutes/summary', MinutesSummaryController::class)->whereUlid('meeting')->name('meetings.minutes.summary');
         Route::get('reconciliation', [ReconciliationController::class, 'index'])->name('reconciliation.index');
         Route::post('reconciliation/runs', [ReconciliationRunController::class, 'store'])->middleware('throttle:6,1')->name('reconciliation.runs.store');
         Route::post('reconciliation/issues/{issue}/allocation', [IssueAllocationController::class, 'store'])->whereUlid('issue')->name('reconciliation.allocation.store');

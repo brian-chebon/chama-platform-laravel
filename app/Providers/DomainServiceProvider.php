@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use Anthropic\Beta\Messages\BetaOutputConfig\Effort;
+use Anthropic\Client as AnthropicClient;
 use App\Demo\DemoMode;
+use App\Domain\Ai\AiModel;
+use App\Domain\Ai\Console\SwitchAiCommand;
+use App\Domain\Ai\Drivers\AnthropicModel;
+use App\Domain\Ai\Drivers\FakeModel;
 use App\Domain\Contributions\Console\GeneratePeriodsCommand;
 use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Contributions\Models\ContributionSchedule;
@@ -49,6 +55,7 @@ use App\Domain\Sync\Console\PruneSyncLogCommand;
 use App\Domain\Sync\SyncLog;
 use App\Models\PersonalAccessToken;
 use App\Models\User;
+use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Foundation\Application;
@@ -76,6 +83,7 @@ class DomainServiceProvider extends ServiceProvider
         $this->app->singleton(SmsSender::class, fn (Application $app): SmsSender => $this->smsSender($app));
         $this->app->singleton(PaymentGateway::class, fn (Application $app): PaymentGateway => $this->paymentGateway($app));
         $this->app->singleton(PushSender::class, fn (Application $app): PushSender => $this->pushSender($app));
+        $this->app->singleton(AiModel::class, fn (Application $app): AiModel => $this->aiModel($app));
     }
 
     public function boot(Router $router): void
@@ -143,8 +151,53 @@ class DomainServiceProvider extends ServiceProvider
                 PruneSyncLogCommand::class,
                 SuperAdminCommand::class,
                 ImportLegacyChamaCommand::class,
+                SwitchAiCommand::class,
             ]);
         }
+    }
+
+    /**
+     * Claude from AI_DRIVER (SPEC §20). The fake answers from the text and costs nothing; production refuses it unless
+     * it is the public demo, as it refuses the fake M-Pesa.
+     */
+    private function aiModel(Application $app): AiModel
+    {
+        $driver = config()->string('ai.driver');
+
+        if ($driver === 'fake') {
+            if ($app->isProduction() && ! $app->make(DemoMode::class)->enabled()) {
+                throw new RuntimeException('The fake AI driver is for development and the demo only. Set AI_DRIVER=anthropic.');
+            }
+
+            return new FakeModel;
+        }
+
+        if ($driver !== 'anthropic') {
+            throw new InvalidArgumentException("Unknown AI driver [{$driver}].");
+        }
+
+        $key = config('ai.anthropic.key');
+
+        if (! is_string($key) || $key === '') {
+            throw new RuntimeException('AI_DRIVER=anthropic needs ANTHROPIC_API_KEY.');
+        }
+
+        $effort = Effort::tryFrom(config()->string('ai.effort'))
+            ?? throw new InvalidArgumentException('Unknown AI effort ['.config()->string('ai.effort').'].');
+
+        return new AnthropicModel(
+            new AnthropicClient(apiKey: $key, requestOptions: [
+                // createStream() uses this client, not 'transporter'; without 'stream' the answer would arrive all at once.
+                'streamingTransporter' => new GuzzleClient([
+                    'stream' => true,
+                    'timeout' => config()->integer('ai.anthropic.timeout'),
+                    'read_timeout' => config()->integer('ai.anthropic.read_timeout'),
+                ]),
+            ]),
+            config()->string('ai.model'),
+            $effort,
+            config()->boolean('ai.fallbacks'),
+        );
     }
 
     /**

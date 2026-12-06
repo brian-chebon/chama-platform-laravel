@@ -69,12 +69,18 @@ Every name and amount in these screenshots is fictional demo data.
   CSV downloads; an audit log of officials' actions.
 - **Imports.** The 2022 Women-group-chama app's members and payments ([ADR 0012](docs/adr/0012-legacy-chama-import.md)),
   and a CSV member import that checks the whole file first.
+- **AI minutes summary.** Officials can turn a meeting's notes into decisions, action items with owners and dates, and
+  the amounts mentioned, in English and Kiswahili, with Claude (Opus 5.5, structured output). It is a suggestion copied
+  into the draft for the secretary to edit; every request's tokens are logged against a monthly cap per group, and AI
+  is off until a group is switched on. Tests and the demo use a fake driver
+  ([ADR 0014](docs/adr/0014-ai-is-a-suggestion-behind-a-driver.md)).
 - **Queues.** Redis queues worked by Laravel Horizon: payments, notifications, default, imports and AI, with the
   dashboard limited to super-admins with two-factor sign-in.
 - **Delivery.** CI on MySQL and PostgreSQL. Production images (php-fpm and nginx, amd64 and arm64) published to GHCR,
   and a tag-triggered deploy with a health check and rollback ([deploy/README.md](deploy/README.md)).
 
-**Planned** (see the roadmap): a back office, billing, AI answers with citations, a meeting-transcription worker on
+**Planned** (see the roadmap): a back office, billing, AI answers from the group's records with citations, monthly AI
+summaries, a meeting-transcription worker on
 AWS, and a WordPress plugin.
 
 ## Run it locally

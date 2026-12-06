@@ -21,9 +21,11 @@ use App\Domain\Meetings\Models\MeetingMinutes;
 use App\Domain\Payments\Enums\ReconciliationIssueType;
 use App\Domain\Payments\Models\ReconciliationIssue;
 use App\Domain\Payments\Models\ReconciliationRun;
+use App\Features\Ai;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoSeeder;
+use Laravel\Pennant\Feature;
 
 // Two months of history keeps these tests quick; `demo:reset` seeds 24.
 beforeEach(function (): void {
@@ -124,4 +126,15 @@ it('seeds three held meetings with published minutes and next month\'s, fining w
             ->and(Fine::query()->whereNotNull('meeting_id')->count())->toBe(MeetingAttendance::query()->where('status', AttendanceStatus::Absent)->count())
             ->and(resolve(LedgerVerifier::class)->drift())->toBe([]);
     });
+
+    // The sandbox leaves last month's minutes in draft, with AI on, so a visitor can try the summary (ADR 0014).
+    $sandbox = Group::query()->where('name', 'Sandbox Chama')->sole();
+    resolve(CurrentGroup::class)->run($sandbox, function (): void {
+        $draft = MeetingMinutes::query()->where('status', MinutesStatus::Draft)->sole();
+
+        expect(MeetingMinutes::query()->where('status', MinutesStatus::Published)->count())->toBe(2)
+            ->and($draft->body)->toContain('Agreed to raise the merry-go-round contribution to KES 1,200');
+    });
+    expect(Feature::for($sandbox)->active(Ai::class))->toBeTrue()
+        ->and(Feature::for(Group::query()->where('name', 'Umoja Women Group')->sole())->active(Ai::class))->toBeFalse();
 });

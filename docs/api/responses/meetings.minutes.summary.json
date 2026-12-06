@@ -1,0 +1,50 @@
+{
+    "data": {
+        "id": "01je6q4m2z0000000000000150",
+        "meeting_id": "01je6q4m2z0000000000000136",
+        "status": "ready",
+        "stale": false,
+        "summary": {
+            "summary": {
+                "en": "The group raised the monthly contribution and asked the treasurer to open a bank account.",
+                "sw": "Kikundi kiliongeza mchango wa mwezi na kumwomba mweka hazina afungue akaunti ya benki."
+            },
+            "decisions": [
+                {
+                    "en": "The monthly contribution is KES 1,500 from June.",
+                    "sw": "Mchango wa mwezi ni KES 1,500 kuanzia Juni."
+                }
+            ],
+            "action_items": [
+                {
+                    "task": {
+                        "en": "Open the group's bank account.",
+                        "sw": "Kufungua akaunti ya benki ya kikundi."
+                    },
+                    "owner": "Treasurer",
+                    "due": "2026-05-20"
+                }
+            ],
+            "amounts": [
+                {
+                    "amount_kes": 1500,
+                    "about": {
+                        "en": "The new monthly contribution.",
+                        "sw": "Mchango mpya wa mwezi."
+                    }
+                }
+            ]
+        },
+        "as_minutes": {
+            "body": "The group raised the monthly contribution and asked the treasurer to open a bank account.\n\nDecisions:\n- The monthly contribution is KES 1,500 from June.\n\nAction items:\n- Open the group's bank account. (Treasurer, by 2026-05-20)\n\nAmounts mentioned:\n- KES 1,500.00: The new monthly contribution.\n\n---\n\nKikundi kiliongeza mchango wa mwezi na kumwomba mweka hazina afungue akaunti ya benki.\n\nMaamuzi:\n- Mchango wa mwezi ni KES 1,500 kuanzia Juni.\n\nKazi za kufanya:\n- Kufungua akaunti ya benki ya kikundi. (Treasurer, kufikia 2026-05-20)\n\nKiasi kilichotajwa:\n- KES 1,500.00: Mchango mpya wa mwezi.",
+            "resolutions": [
+                "The monthly contribution is KES 1,500 from June. (Mchango wa mwezi ni KES 1,500 kuanzia Juni.)"
+            ]
+        },
+        "problem": null,
+        "model": "claude-opus-5-5",
+        "prompt_version": 1,
+        "requested_at": "2026-04-10T06:00:00+00:00",
+        "updated_at": "2026-04-10T06:00:00+00:00"
+    }
+}

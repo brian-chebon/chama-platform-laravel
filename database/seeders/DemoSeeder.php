@@ -51,6 +51,7 @@ use App\Domain\Payments\Actions\RecordC2bReceipt;
 use App\Domain\Payments\Enums\ReconciliationTrigger;
 use App\Domain\Payments\Gateway\C2bPayment;
 use App\Domain\Shared\Money;
+use App\Features\Ai;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -58,6 +59,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Laravel\Pennant\Feature;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
@@ -73,6 +75,14 @@ use Random\Randomizer;
  */
 final class DemoSeeder extends Seeder
 {
+    /** The sandbox's last meeting, as the secretary typed it: decisions, tasks and amounts for the AI summary to find. */
+    private const string DRAFT_NOTES = "The chairperson opened the meeting at 2 pm.\n"
+        ."Agreed to raise the merry-go-round contribution to KES 1,200 from next month.\n"
+        ."The treasurer will bank the cash collected today by Friday.\n"
+        ."Resolved that members who pay after the 20th pay a KES 100 late fee.\n"
+        ."The secretary will send every member the new contribution dates.\n"
+        .'The meeting closed at 4 pm.';
+
     private const int SEED = 2026;
 
     private const string TIMEZONE = 'Africa/Nairobi';
@@ -212,18 +222,23 @@ final class DemoSeeder extends Seeder
             ],
             habits: [$member->id => 'irregular', $treasurer->id => 'reliable'],
             exits: false,
+            lastMinutesInDraft: true,
         );
 
         $this->seedReconciliation($sandbox);
+
+        // Visitors can try the AI summary on last month's draft minutes; the demo runs the fake driver (ADR 0014).
+        Feature::for($sandbox)->activate(Ai::class);
     }
 
     /**
      * The last three monthly meetings, held and minuted, and next month's (SPEC §9). Most members come; a few are late,
-     * send an apology or stay away, and the absence rule fines those who stayed away.
+     * send an apology or stay away, and the absence rule fines those who stayed away. With $lastMinutesInDraft, last
+     * month's minutes are the secretary's notes, not yet reviewed.
      *
      * @param  list<array{membership: Membership, habit: string, leaves: CarbonImmutable|null, status: MembershipStatus}>  $members
      */
-    private function seedMeetings(array $members): void
+    private function seedMeetings(array $members, bool $lastMinutesInDraft = false): void
     {
         $byRole = collect($members)->map(fn (array $m): Membership => $m['membership'])->keyBy(fn (Membership $m): string => $m->role->value);
         $chair = $byRole->get(MembershipRole::Chairperson->value);
@@ -268,6 +283,12 @@ final class DemoSeeder extends Seeder
                     $this->payFine->handle($fine, $fine->remaining(), PaymentMethod::Cash, $at->addWeek(), $treasurer);
                 }
             }
+            if ($monthsAgo === 1 && $lastMinutesInDraft) {
+                $this->saveMinutes->handle($meeting, $secretary, self::DRAFT_NOTES);
+
+                continue;
+            }
+
             $this->saveMinutes->handle($meeting, $secretary, "The chairperson opened the meeting at 2 pm.\nThe treasurer read the month's contributions and loan repayments.\nMembers in arrears were reminded to pay before the next meeting.", ['Members in arrears pay by the 20th.']);
             $this->reviewMinutes->handle($meeting, $chair);
             $this->publishMinutes->handle($meeting, $chair);
@@ -325,12 +346,13 @@ final class DemoSeeder extends Seeder
         array $schedules,
         array $habits = [],
         bool $exits = true,
+        bool $lastMinutesInDraft = false,
     ): Group {
         $this->travelTo($this->start->setTime(10, 0));
         $group = $this->createGroup->handle($people[0], $name, $type, $locale);
 
-        $this->currentGroup->run($group, function (Group $group) use ($people, $schedules, $habits, $exits): void {
-            DB::transaction(function () use ($group, $people, $schedules, $habits, $exits): void {
+        $this->currentGroup->run($group, function (Group $group) use ($people, $schedules, $habits, $exits, $lastMinutesInDraft): void {
+            DB::transaction(function () use ($group, $people, $schedules, $habits, $exits, $lastMinutesInDraft): void {
                 $members = $this->addMembers($group, $people, $habits, $exits);
                 $treasurer = collect($members)->first(fn (array $m): bool => $m['membership']->role === MembershipRole::Treasurer);
 
@@ -346,7 +368,7 @@ final class DemoSeeder extends Seeder
 
                 $this->seedLoans($members);
                 $this->applyExits($members);
-                $this->seedMeetings($members);
+                $this->seedMeetings($members, $lastMinutesInDraft);
             });
         });
 

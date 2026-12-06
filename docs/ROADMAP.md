@@ -244,9 +244,15 @@ Section references (§) point to `docs/SPEC.md`.
 - [ ] Documents module, with text extraction at upload. Files to S3 in production (§9).
 - [ ] AI (§20):
   - "Ask the records" with citations;
-  - the minutes summary with a review step;
+  - [x] the minutes summary with a review step;
+    - 2026-12-06: `AiModel` interface with the Anthropic SDK driver (Opus 5.5, adaptive thinking, effort `medium`,
+      JSON-schema output, cached prompt, server-side fallbacks, streamed) and a fake driver for tests and the demo;
+      `resources/prompts/minutes-summary.md` v1; `ai_usage` per request and a monthly cap per group; Pennant flag `ai`
+      per group with `ai:switch`; `SummariseMinutes` on the `ai` queue, idempotent on the notes; the meeting page's
+      panel with "Use in the minutes"; API `GET|POST meetings/{id}/minutes/summary`; ADR 0014. The demo sandbox has
+      AI on and last month's minutes in draft.
   - monthly summaries via Message Batches;
-  - usage log and caps, and refusal handling.
+  - [x] usage log and caps, and refusal handling (built with the minutes summary).
 - [ ] Transcriber (§21):
   - Terraform: S3 → SQS + DLQ → Lambda, IAM, CloudWatch and a budget alarm;
   - the Python handler and tests;

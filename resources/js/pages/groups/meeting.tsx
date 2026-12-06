@@ -1,5 +1,5 @@
 import { Form, Head, router, usePage } from '@inertiajs/react';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import MeetingAttendanceController from '@/actions/App/Http/Controllers/Web/Groups/Meetings/MeetingAttendanceController';
 import MeetingCancellationController from '@/actions/App/Http/Controllers/Web/Groups/Meetings/MeetingCancellationController';
 import MeetingClosureController from '@/actions/App/Http/Controllers/Web/Groups/Meetings/MeetingClosureController';
@@ -8,6 +8,8 @@ import MinutesPublicationController from '@/actions/App/Http/Controllers/Web/Gro
 import MinutesReviewController from '@/actions/App/Http/Controllers/Web/Groups/Meetings/MinutesReviewController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import MinutesAiSummary from '@/components/minutes-ai-summary';
+import type { AiPanel } from '@/components/minutes-ai-summary';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +29,8 @@ type Props = {
     started: boolean;
     timezone: string;
     live: LiveBoard | null;
+    /** Officials only (SPEC §20b). */
+    ai: AiPanel | null;
 };
 
 type LiveBoard = {
@@ -48,12 +52,15 @@ export default function MeetingPage({
     started,
     timezone,
     live,
+    ai,
 }: Props) {
     const { currentGroup, locale, errors } = usePage<{
         errors: Record<string, string>;
     }>().props;
     const t = useTrans();
     const status = useLiveStatus();
+    const bodyRef = useRef<HTMLTextAreaElement>(null);
+    const resolutionsRef = useRef<HTMLTextAreaElement>(null);
     const refresh = useMemo(
         () => debounce(() => router.reload({ only: ['meeting', 'live'] }), 300),
         [],
@@ -374,6 +381,27 @@ export default function MeetingPage({
                             )}
                         </>
                     )}
+                    {ai &&
+                        meeting.status !== 'cancelled' &&
+                        minutes?.status !== 'published' && (
+                            <MinutesAiSummary
+                                group={group}
+                                meetingId={meeting.id}
+                                ai={ai}
+                                hasNotes={Boolean(minutes?.body)}
+                                onUse={({ body, resolutions }) => {
+                                    if (bodyRef.current) {
+                                        bodyRef.current.value = body;
+                                        bodyRef.current.focus();
+                                    }
+
+                                    if (resolutionsRef.current) {
+                                        resolutionsRef.current.value =
+                                            resolutions.join('\n');
+                                    }
+                                }}
+                            />
+                        )}
                     {me.canRun &&
                         meeting.status !== 'cancelled' &&
                         minutes?.status !== 'published' && (
@@ -391,6 +419,7 @@ export default function MeetingPage({
                                         </Label>
                                         <textarea
                                             id="body"
+                                            ref={bodyRef}
                                             name="body"
                                             rows={8}
                                             required
@@ -403,6 +432,7 @@ export default function MeetingPage({
                                         </Label>
                                         <textarea
                                             id="resolutions"
+                                            ref={resolutionsRef}
                                             name="resolutions"
                                             rows={3}
                                             defaultValue={(
