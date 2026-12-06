@@ -11195,3 +11195,235 @@ paths:
         required: true
         schema:
           type: string
+  '/api/v1/groups/{group}/reports/exports':
+    get:
+      summary: 'My exports'
+      operationId: myExports
+      description: 'Officials only. Your last 10 exports in this group, newest first. Each is kept for 7 days.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000177
+                      report: balance-sheet
+                      format: xlsx
+                      as_of: '2026-04-10'
+                      from: null
+                      to: null
+                      status: ready
+                      filename: umoja-women-group-balance-sheet-2026-04-10.xlsx
+                      size_bytes: 4810
+                      problem: null
+                      created_at: '2026-04-11T06:00:00+00:00'
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000177
+                        report: balance-sheet
+                        format: xlsx
+                        as_of: '2026-04-10'
+                        from: null
+                        to: null
+                        status: ready
+                        filename: umoja-women-group-balance-sheet-2026-04-10.xlsx
+                        size_bytes: 4810
+                        problem: null
+                        created_at: '2026-04-11T06:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000177
+                        report:
+                          type: string
+                          example: balance-sheet
+                        format:
+                          type: string
+                          example: xlsx
+                        as_of:
+                          type: string
+                          example: '2026-04-10'
+                        from:
+                          type: string
+                          example: null
+                          nullable: true
+                        to:
+                          type: string
+                          example: null
+                          nullable: true
+                        status:
+                          type: string
+                          example: ready
+                        filename:
+                          type: string
+                          example: umoja-women-group-balance-sheet-2026-04-10.xlsx
+                        size_bytes:
+                          type: integer
+                          example: 4810
+                        problem:
+                          type: string
+                          example: null
+                          nullable: true
+                        created_at:
+                          type: string
+                          example: '2026-04-11T06:00:00+00:00'
+      tags:
+        - Reports
+    post:
+      summary: 'Export a statement'
+      operationId: exportAStatement
+      description: 'Officials only. 202: the file is made in the background and you are notified (`export_ready`) when it can be downloaded.'
+      parameters: []
+      responses:
+        202:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01je6q4m2z0000000000000177
+                    report: balance-sheet
+                    format: xlsx
+                    as_of: '2026-04-10'
+                    from: null
+                    to: null
+                    status: queued
+                    filename: null
+                    size_bytes: null
+                    problem: null
+                    created_at: '2026-04-11T06:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01je6q4m2z0000000000000177
+                      report:
+                        type: string
+                        example: balance-sheet
+                      format:
+                        type: string
+                        example: xlsx
+                      as_of:
+                        type: string
+                        example: '2026-04-10'
+                      from:
+                        type: string
+                        example: null
+                        nullable: true
+                      to:
+                        type: string
+                        example: null
+                        nullable: true
+                      status:
+                        type: string
+                        example: queued
+                      filename:
+                        type: string
+                        example: null
+                        nullable: true
+                      size_bytes:
+                        type: string
+                        example: null
+                        nullable: true
+                      problem:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-11T06:00:00+00:00'
+      tags:
+        - Reports
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                report:
+                  type: string
+                  description: '`trial-balance`, `income-statement` or `balance-sheet`.'
+                  example: balance-sheet
+                  enum:
+                    - trial-balance
+                    - income-statement
+                    - balance-sheet
+                format:
+                  type: string
+                  description: '`xlsx` (amounts as numbers) or `pdf`.'
+                  example: xlsx
+                  enum:
+                    - xlsx
+                    - pdf
+                as_of:
+                  type: string
+                  description: 'Balances at the end of this day (trial balance, balance sheet). Default today. Must be a valid date in the format <code>Y-m-d</code>.'
+                  example: '2026-04-10'
+                from:
+                  type: string
+                  description: "Income statement: the first day. Default 1 January of `to`'s year. Must be a valid date in the format <code>Y-m-d</code>."
+                  example: '2026-01-01'
+                to:
+                  type: string
+                  description: 'Income statement: the last day. Default today. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>from</code>.'
+                  example: '2026-04-10'
+              required:
+                - report
+                - format
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/reports/exports/{export}/download':
+    get:
+      summary: 'Download an export'
+      operationId: downloadAnExport
+      description: 'Officials only, and only your own ready exports: the file itself.'
+      parameters: []
+      responses:
+        404:
+          description: 'Not one of your ready exports'
+          content:
+            application/json:
+              schema:
+                type: object
+                nullable: true
+      tags:
+        - Reports
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: export
+        description: 'The export.'
+        example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string

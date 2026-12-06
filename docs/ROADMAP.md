@@ -201,10 +201,13 @@ Section references (§) point to `docs/SPEC.md`.
   - 2026-12-05: the group home (web and `GET groups/{g}`) shows each contribution's next due date and the member's
     amount, and officials see the requests waiting for them as second official, by kind, linked to where each is
     decided. The app's home uses both.
-- [ ] Reports: trial balance, income statement, balance sheet. Queued Excel/PDF exports (§19).
+- [x] Reports: trial balance, income statement, balance sheet. Queued Excel/PDF exports (§19).
   - 2026-12-05: the statements and the loan portfolio with PAR30, read from the journal for any date or period (so
     reversals net out), for officials: API v1 `reports/*`, the Reports page, and CSV downloads a spreadsheet can add
-    up. Tests check that the trial balance and the balance sheet balance. Still to do: queued Excel/PDF exports.
+    up. Tests check that the trial balance and the balance sheet balance.
+  - 2026-12-06: Excel (spatie/simple-excel, amounts as numbers) and PDF (dompdf) exports, queued from the Reports page
+    or `POST reports/exports`, in the requester's language, from the same rows as the CSV. The requester is told in
+    their inbox, sees and downloads only their own, and exports are deleted with their files after 7 days.
 - [ ] Imports from Excel/CSV, plus the legacy importer with `--dry-run` (§19).
   - 2026-12-05: `import:legacy-chama {connection} {group} --as-of= --dry-run` brings the 2022 app's members and
     payments in as members `L-<number>` with opening savings, idempotent and checked for balance; loan types and

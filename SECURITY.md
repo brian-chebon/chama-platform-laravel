@@ -29,6 +29,9 @@ The project is in development and only the `main` branch is supported. No deploy
 - **Documents:** files are stored on a private disk and only served through a download that checks the person is an
   active member of the group; another group's document is a 404. Only officials upload, and only PDF, text or
   Markdown. The shared demo logins can't upload at all.
+- **Exports:** a statement exported as Excel or PDF is kept on the same private disk, downloaded only by the official
+  who asked for it (anyone else's is a 404), and deleted with its file after 7 days, so copies of the books don't
+  pile up on the server.
 - **Money:** two officials approve loans, waivers, payouts and reconciliation; the ledger is append-only and
   double-entry, and checked for balance.
 - **Audit log:** each change an official asks for, on the web or in the app, is recorded with who, when, which record

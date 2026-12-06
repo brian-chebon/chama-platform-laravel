@@ -68,7 +68,8 @@ Every name and amount in these screenshots is fictional demo data.
   ([ADR 0013](docs/adr/0013-live-updates-are-signals.md)).
 - **Notifications.** Inbox, SMS (Africa's Talking), push (FCM) and email, per kind and in the person's language.
 - **Reports.** Trial balance, income statement, balance sheet and the loan portfolio with PAR30, as of any date, with
-  CSV downloads; an audit log of officials' actions.
+  CSV downloads, and Excel or PDF made in the background (the official is told when it is ready, and it is deleted
+  after a week); an audit log of officials' actions.
 - **Imports.** The 2022 Women-group-chama app's members and payments ([ADR 0012](docs/adr/0012-legacy-chama-import.md)),
   and a CSV member import that checks the whole file first.
 - **AI minutes summary.** Officials can turn a meeting's notes into decisions, action items with owners and dates, and
@@ -168,7 +169,7 @@ Everything runs through Sail (`./vendor/bin/sail`, or alias it to `sail`):
 ## Stack
 
 **In use:** Laravel 13 · PHP 8.4 · MySQL 8.4 (CI also runs PostgreSQL) · Redis · Horizon · Reverb (WebSockets) · Sanctum · Fortify (2FA, passkeys) ·
-Inertia + React 19 + TypeScript + Tailwind 4 · dompdf · Scribe · Pest · Larastan · Rector · Pint · Vite+ (Oxlint,
+Inertia + React 19 + TypeScript + Tailwind 4 · dompdf · spatie/simple-excel · Scribe · Pest · Larastan · Rector · Pint · Vite+ (Oxlint,
 Oxfmt, Vitest) · Playwright · Docker · GitHub Actions
 
 **Planned:** Pennant · Cashier · Filament · Sentry · OpenTelemetry · AWS (Lambda, SQS, S3, SES) ·

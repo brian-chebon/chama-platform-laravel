@@ -1,15 +1,37 @@
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, Head, router, usePage, usePoll } from '@inertiajs/react';
+import { useEffect } from 'react';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useLiveInbox } from '@/hooks/use-live';
 import { useTrans } from '@/hooks/use-trans';
 import { moneyTone } from '@/lib/money';
 import { exportMethod, index } from '@/routes/groups/reports';
+import {
+    download as downloadExport,
+    store as storeExport,
+} from '@/routes/groups/reports/exports';
 import type { Money } from '@/types';
 
 type Row = { code: string; name: string; amount: Money };
+
+type ReportKind = 'trial-balance' | 'income-statement' | 'balance-sheet';
+
+type Export = {
+    id: string;
+    report: ReportKind;
+    format: 'xlsx' | 'pdf';
+    as_of: string | null;
+    from: string | null;
+    to: string | null;
+    status: 'queued' | 'ready' | 'failed';
+    filename: string | null;
+    size_bytes: number | null;
+    problem: string | null;
+    created_at: string | null;
+};
 
 type Props = {
     trialBalance: {
@@ -45,6 +67,7 @@ type Props = {
         at_risk: Money;
         par30_bp: number;
     };
+    exports: Export[];
 };
 
 function Lines({ rows }: { rows: Row[] }) {
@@ -65,6 +88,73 @@ function Lines({ rows }: { rows: Row[] }) {
     );
 }
 
+/**
+ * A statement's downloads: CSV at once, Excel and PDF made in the background (SPEC §19) and listed under My exports.
+ */
+function Downloads({
+    group,
+    report,
+    dates,
+}: {
+    group: string;
+    report: ReportKind;
+    dates: Record<string, string>;
+}) {
+    const t = useTrans();
+
+    return (
+        <span className="flex flex-wrap items-center gap-3 text-sm">
+            <a
+                href={exportMethod.url({ group, report }, { query: dates })}
+                className="underline underline-offset-4"
+            >
+                {t('Download CSV')}
+            </a>
+            {(['xlsx', 'pdf'] as const).map((format) => (
+                <Form
+                    key={format}
+                    {...storeExport.form(group)}
+                    options={{ preserveScroll: true }}
+                >
+                    {({ processing }) => (
+                        <>
+                            <input type="hidden" name="report" value={report} />
+                            <input type="hidden" name="format" value={format} />
+                            {Object.entries(dates).map(([name, value]) => (
+                                <input
+                                    key={name}
+                                    type="hidden"
+                                    name={name}
+                                    value={value}
+                                />
+                            ))}
+                            <Button
+                                type="submit"
+                                variant="outline"
+                                size="sm"
+                                disabled={processing}
+                            >
+                                {format === 'xlsx' ? t('Excel') : t('PDF')}
+                            </Button>
+                        </>
+                    )}
+                </Form>
+            ))}
+        </span>
+    );
+}
+
+function reportLabel(report: ReportKind, t: ReturnType<typeof useTrans>) {
+    switch (report) {
+        case 'trial-balance':
+            return t('Trial balance');
+        case 'income-statement':
+            return t('Income statement');
+        case 'balance-sheet':
+            return t('Balance sheet');
+    }
+}
+
 function Total({ label, amount }: { label: string; amount: Money }) {
     return (
         <tr className="border-t font-medium">
@@ -82,9 +172,26 @@ export default function Reports({
     incomeStatement,
     balanceSheet,
     loanPortfolio,
+    exports,
 }: Props) {
     const { currentGroup } = usePage().props;
     const t = useTrans();
+    const making = exports.some((e) => e.status === 'queued');
+
+    // Ready when the inbox says so; a slow poll covers a missed message while one is being made.
+    useLiveInbox<{ type?: string }>((message) => {
+        if (message.type === 'export_ready') {
+            router.reload({ only: ['exports'] });
+        }
+    });
+    const poll = usePoll(5000, { only: ['exports'] }, { autoStart: false });
+    useEffect(() => {
+        if (making) {
+            poll.start();
+        } else {
+            poll.stop();
+        }
+    }, [making, poll]);
 
     if (!currentGroup) {
         return null;
@@ -92,8 +199,6 @@ export default function Reports({
 
     const group = currentGroup.id;
     const balanced = trialBalance.debit.minor === trialBalance.credit.minor;
-    const csv = (report: string, query: Record<string, string>) =>
-        exportMethod.url({ group, report }, { query });
 
     return (
         <>
@@ -157,6 +262,60 @@ export default function Reports({
                     />
                 </section>
 
+                {exports.length > 0 && (
+                    <section className="space-y-2" aria-live="polite">
+                        <Heading
+                            variant="small"
+                            title={t('My exports')}
+                            description={t(
+                                'Excel and PDF files are made in the background and kept for 7 days. Only you see yours.',
+                            )}
+                        />
+                        <ul className="divide-y rounded-md border text-sm">
+                            {exports.map((e) => (
+                                <li
+                                    key={e.id}
+                                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+                                >
+                                    <span>
+                                        {reportLabel(e.report, t)}
+                                        {', '}
+                                        {e.as_of ??
+                                            t(':from to :to', {
+                                                from: e.from ?? '',
+                                                to: e.to ?? '',
+                                            })}
+                                        <span className="ml-2 text-muted-foreground uppercase">
+                                            {e.format}
+                                        </span>
+                                    </span>
+                                    {e.status === 'ready' && (
+                                        <a
+                                            href={downloadExport.url({
+                                                group,
+                                                export: e.id,
+                                            })}
+                                            className="underline underline-offset-4"
+                                        >
+                                            {t('Download')}
+                                        </a>
+                                    )}
+                                    {e.status === 'queued' && (
+                                        <span className="text-muted-foreground">
+                                            {t('Making the file…')}
+                                        </span>
+                                    )}
+                                    {e.status === 'failed' && (
+                                        <span className="text-destructive">
+                                            {e.problem}
+                                        </span>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+
                 <section className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <Heading
@@ -166,15 +325,14 @@ export default function Reports({
                                 to: incomeStatement.to,
                             })}
                         />
-                        <a
-                            href={csv('income-statement', {
+                        <Downloads
+                            group={group}
+                            report="income-statement"
+                            dates={{
                                 from: incomeStatement.from,
                                 to: incomeStatement.to,
-                            })}
-                            className="text-sm underline underline-offset-4"
-                        >
-                            {t('Download CSV')}
-                        </a>
+                            }}
+                        />
                     </div>
                     <table className="w-full text-sm">
                         <tbody>
@@ -204,14 +362,11 @@ export default function Reports({
                                 date: balanceSheet.as_of,
                             })}
                         />
-                        <a
-                            href={csv('balance-sheet', {
-                                as_of: balanceSheet.as_of,
-                            })}
-                            className="text-sm underline underline-offset-4"
-                        >
-                            {t('Download CSV')}
-                        </a>
+                        <Downloads
+                            group={group}
+                            report="balance-sheet"
+                            dates={{ as_of: balanceSheet.as_of }}
+                        />
                     </div>
                     <table className="w-full text-sm">
                         <tbody>
@@ -250,14 +405,11 @@ export default function Reports({
                             >
                                 {balanced ? t('Balanced') : t('Out of balance')}
                             </Badge>
-                            <a
-                                href={csv('trial-balance', {
-                                    as_of: trialBalance.as_of,
-                                })}
-                                className="text-sm underline underline-offset-4"
-                            >
-                                {t('Download CSV')}
-                            </a>
+                            <Downloads
+                                group={group}
+                                report="trial-balance"
+                                dates={{ as_of: trialBalance.as_of }}
+                            />
                         </span>
                     </div>
                     <table className="w-full text-sm">

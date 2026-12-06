@@ -56,6 +56,7 @@ use App\Domain\Payments\Models\MpesaStkRequest;
 use App\Domain\Payments\Models\ReconciliationIssue;
 use App\Domain\Payments\Policies\MpesaStkRequestPolicy;
 use App\Domain\Payments\Policies\ReconciliationIssuePolicy;
+use App\Domain\Reports\Console\PruneExportsCommand;
 use App\Domain\Sync\Console\PruneSyncLogCommand;
 use App\Domain\Sync\SyncLog;
 use App\Models\PersonalAccessToken;
@@ -171,6 +172,7 @@ class DomainServiceProvider extends ServiceProvider
                 SwitchAiCommand::class,
                 MonthlyNotesCommand::class,
                 CollectBatchesCommand::class,
+                PruneExportsCommand::class,
             ]);
         }
     }

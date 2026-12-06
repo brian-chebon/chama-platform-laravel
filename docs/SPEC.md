@@ -617,6 +617,15 @@ The back office covers:
 - **Reports:** trial balance, income statement, balance sheet, member statement, arrears, loan portfolio with PAR30
   (share of loan balance more than 30 days overdue), and cash position.
 - **Exports:** Excel/PDF exports are queued, and the user is notified when one is ready.
+  - **Built (2026-12-06):** an official asks for the trial balance, income statement or balance sheet as `xlsx` or `pdf`
+    from the Reports page or at `POST /api/v1/groups/{group}/reports/exports {report, format, as_of | from, to}` (202,
+    10 a minute). `BuildExport` (queue `default`, 3 tries) makes it from the same rows as the CSV download (`ReportRows`),
+    with the headings in the requester's language: a workbook through spatie/simple-excel (amounts as numbers, header
+    and totals in bold) or a PDF through dompdf. The file goes on the documents disk; the requester gets `export_ready`
+    in their inbox only (no push or text: the file is for the web). `GET reports/exports` lists the requester's last
+    10; `GET reports/exports/{id}/download` serves only their own ready file (anyone else's is a 404). A job that runs
+    out of tries marks the export failed. `reports:prune-exports` (daily 04:20) deletes exports older than 7 days with
+    their files.
 - **Imports:** Excel/CSV templates for members, opening balances and historical contributions.
   - Chunked, queued and validated, with a downloadable error report.
 - **Legacy importer:** `php artisan import:legacy-chama {connection} --dry-run` reads the owner's 2022 plain-PHP chama

@@ -3269,6 +3269,135 @@
                             "name": ""
                         }
                     ]
+                },
+                {
+                    "name": "My exports",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/reports\/exports",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/reports\/exports",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Officials only. Your last 10 exports in this group, newest first. Each is kept for 7 days."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01je6q4m2z0000000000000177\",\n            \"report\": \"balance-sheet\",\n            \"format\": \"xlsx\",\n            \"as_of\": \"2026-04-10\",\n            \"from\": null,\n            \"to\": null,\n            \"status\": \"ready\",\n            \"filename\": \"umoja-women-group-balance-sheet-2026-04-10.xlsx\",\n            \"size_bytes\": 4810,\n            \"problem\": null,\n            \"created_at\": \"2026-04-11T06:00:00+00:00\"\n        }\n    ]\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Export a statement",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/reports\/exports",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/reports\/exports",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"report\":\"balance-sheet\",\"format\":\"xlsx\",\"as_of\":\"2026-04-10\",\"from\":\"2026-01-01\",\"to\":\"2026-04-10\"}"
+                        },
+                        "description": "Officials only. 202: the file is made in the background and you are notified (`export_ready`) when it can be downloaded."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 202,
+                            "body": "{\n    \"data\": {\n        \"id\": \"01je6q4m2z0000000000000177\",\n        \"report\": \"balance-sheet\",\n        \"format\": \"xlsx\",\n        \"as_of\": \"2026-04-10\",\n        \"from\": null,\n        \"to\": null,\n        \"status\": \"queued\",\n        \"filename\": null,\n        \"size_bytes\": null,\n        \"problem\": null,\n        \"created_at\": \"2026-04-11T06:00:00+00:00\"\n    }\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Download an export",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/reports\/exports\/:export\/download",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/reports\/exports\/:export\/download",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "export",
+                                    "key": "export",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The export."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Officials only, and only your own ready exports: the file itself."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": null,
+                            "name": "Not one of your ready exports"
+                        }
+                    ]
                 }
             ]
         }

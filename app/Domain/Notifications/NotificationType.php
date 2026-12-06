@@ -26,6 +26,9 @@ enum NotificationType: string
     /** The member's note on last month is ready (SPEC §20c). */
     case MonthlyNote = 'monthly_note';
 
+    /** A statement the official asked to export is ready (SPEC §19). The inbox only: it is for the web page. */
+    case ExportReady = 'export_ready';
+
     /**
      * @return list<Channel>
      */
@@ -35,6 +38,7 @@ enum NotificationType: string
             self::PaymentConfirmed, self::ContributionReminder, self::MeetingScheduled => [Channel::Push, Channel::Sms],
             self::ApprovalNeeded => [Channel::Push, Channel::Mail],
             self::FineCharged, self::MonthlyNote => [Channel::Push],
+            self::ExportReady => [],
         };
     }
 }

@@ -26,7 +26,8 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
-        "smalot/pdfparser": "^2.14"
+        "smalot/pdfparser": "^2.14",
+        "spatie/simple-excel": "^3.11"
     },
     "require-dev": {
         "driftingly/rector-laravel": "^2.7",

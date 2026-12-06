@@ -50,6 +50,8 @@ use App\Http\Controllers\Api\V1\Payments\StkPushController;
 use App\Http\Controllers\Api\V1\Realtime\BroadcastAuthController;
 use App\Http\Controllers\Api\V1\Realtime\RealtimeController;
 use App\Http\Controllers\Api\V1\Reports\BalanceSheetController;
+use App\Http\Controllers\Api\V1\Reports\ExportController;
+use App\Http\Controllers\Api\V1\Reports\ExportDownloadController;
 use App\Http\Controllers\Api\V1\Reports\IncomeStatementController;
 use App\Http\Controllers\Api\V1\Reports\LoanPortfolioController;
 use App\Http\Controllers\Api\V1\Reports\TrialBalanceController;
@@ -126,6 +128,9 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', SetLocale::cla
         Route::get('reports/income-statement', IncomeStatementController::class)->name('reports.income-statement');
         Route::get('reports/balance-sheet', BalanceSheetController::class)->name('reports.balance-sheet');
         Route::get('reports/loan-portfolio', LoanPortfolioController::class)->name('reports.loan-portfolio');
+        Route::get('reports/exports', [ExportController::class, 'index'])->name('reports.exports.index');
+        Route::post('reports/exports', [ExportController::class, 'store'])->middleware('throttle:10,1')->name('reports.exports.store');
+        Route::get('reports/exports/{export}/download', ExportDownloadController::class)->whereUlid('export')->name('reports.exports.download');
 
         // Fines (SPEC §6). Waivers take two officials.
         Route::get('fines', [FineController::class, 'index'])->name('fines.index');

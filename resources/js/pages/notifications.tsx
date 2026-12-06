@@ -29,6 +29,8 @@ function webPath(message: Message): string {
             return `${group}/meetings`;
         case '/loans':
             return `${group}/loans`;
+        case '/reports':
+            return `${group}/reports`;
         default:
             return group;
     }

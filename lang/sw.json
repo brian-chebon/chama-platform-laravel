@@ -708,5 +708,20 @@
     "My month: :month": "Mwezi wangu: :month",
     "Written by AI from the figures below, which come from the group’s books. If they disagree, the figures are right.": "Umeandikwa na AI kutoka kwa takwimu zilizo hapa chini, ambazo zinatoka kwenye vitabu vya kikundi. Zikitofautiana, takwimu ndizo sahihi.",
     "The figures": "Takwimu",
-    "My monthly note": "Ujumbe wangu wa mwezi"
+    "My monthly note": "Ujumbe wangu wa mwezi",
+    "Trial balance": "Mizani ya majaribio",
+    "Income statement": "Taarifa ya mapato",
+    "Balance sheet": "Mizania",
+    ":from to :to": ":from hadi :to",
+    "On :date": "Tarehe :date",
+    "Excel": "Excel",
+    "PDF": "PDF",
+    "My exports": "Faili zangu",
+    "Excel and PDF files are made in the background and kept for 7 days. Only you see yours.": "Faili za Excel na PDF hutengenezwa chinichini na huhifadhiwa kwa siku 7. Ni wewe tu unayeziona zako.",
+    "Making the file…": "Faili linatengenezwa…",
+    "Making the file. It will appear below, and you will be told when it is ready.": "Faili linatengenezwa. Litaonekana hapa chini, na utaarifiwa likiwa tayari.",
+    ":report is ready to download": ":report iko tayari kupakuliwa",
+    "Download it from Reports within :days days.": "Ipakue kutoka Ripoti ndani ya siku :days.",
+    "The file could not be made. Try again.": "Faili halikuweza kutengenezwa. Jaribu tena.",
+    "Made by :app on :date. Amounts in KES.": "Imetengenezwa na :app tarehe :date. Kiasi kwa KES."
 }

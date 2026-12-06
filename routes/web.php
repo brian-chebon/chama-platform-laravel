@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Reports\ExportDownloadController;
 use App\Http\Controllers\Web\AssetLinksController;
 use App\Http\Controllers\Web\ConfirmEmailController;
 use App\Http\Controllers\Web\DashboardController;
@@ -42,6 +43,7 @@ use App\Http\Controllers\Web\Groups\Reconciliation\IssueAllocationController;
 use App\Http\Controllers\Web\Groups\Reconciliation\IssueResolutionController;
 use App\Http\Controllers\Web\Groups\Reconciliation\ReconciliationController;
 use App\Http\Controllers\Web\Groups\Reconciliation\ReconciliationRunController;
+use App\Http\Controllers\Web\Groups\Reports\QueuedExportController;
 use App\Http\Controllers\Web\Groups\Reports\ReportController;
 use App\Http\Controllers\Web\Groups\Reports\ReportExportController;
 use App\Http\Controllers\Web\JoinController;
@@ -110,6 +112,8 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/{report}.csv', ReportExportController::class)->whereIn('report', ['trial-balance', 'income-statement', 'balance-sheet'])->name('reports.export');
+        Route::post('reports/exports', [QueuedExportController::class, 'store'])->middleware('throttle:10,1')->name('reports.exports.store');
+        Route::get('reports/exports/{export}/download', ExportDownloadController::class)->whereUlid('export')->name('reports.exports.download');
         Route::get('fines', [FineController::class, 'index'])->name('fines.index');
         Route::post('fines', [FineController::class, 'store'])->name('fines.store');
         Route::post('fines/{fine}/payments', [FinePaymentController::class, 'store'])->whereUlid('fine')->name('fines.payments.store');

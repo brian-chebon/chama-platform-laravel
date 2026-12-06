@@ -337,6 +337,11 @@ it('matches every documented example response', function (): void {
     $this->artisan('ai:collect-batches')->assertSuccessful();
     documentedExample('monthly-notes.index', $this->getJson("/api/v1/groups/{$group->id}/monthly-notes")->assertOk());
 
+    // A statement exported as Excel (SPEC §19) by the treasurer, after the AI examples so their ids don't move. It is
+    // made at once here (the tests' queue is synchronous), so the list shows it ready.
+    documentedExample('reports.exports.store', $this->postJson("{$reports}/exports", ['report' => 'balance-sheet', 'format' => 'xlsx', 'as_of' => '2026-04-10'])->assertAccepted());
+    documentedExample('reports.exports.index', $this->getJson("{$reports}/exports")->assertOk());
+
     // The app's language choice (SPEC §16), last for the same reason, and after the documents and answers so they read
     // in English.
     documentedExample('me.locale', $this->putJson('/api/v1/me/locale', ['locale' => 'sw'])->assertOk());
