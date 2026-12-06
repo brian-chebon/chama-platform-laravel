@@ -16,8 +16,8 @@ FROM --platform=$BUILDPLATFORM alpine:${ALPINE_VERSION} AS build
 
 RUN apk add --no-cache \
         php84 php84-ctype php84-curl php84-dom php84-fileinfo php84-iconv php84-intl php84-mbstring php84-openssl \
-        php84-phar php84-session php84-simplexml php84-tokenizer php84-xml php84-xmlwriter php84-zip php84-bcmath \
-        php84-pdo php84-sodium php84-pcntl php84-posix \
+        php84-phar php84-session php84-simplexml php84-tokenizer php84-xml php84-xmlreader php84-xmlwriter php84-zip \
+        php84-bcmath php84-pdo php84-sodium php84-pcntl php84-posix \
         nodejs npm unzip \
     && ln -s /usr/bin/php84 /usr/bin/php
 
@@ -52,7 +52,7 @@ RUN apk add --no-cache \
         php84 php84-fpm php84-opcache \
         php84-bcmath php84-ctype php84-curl php84-dom php84-fileinfo php84-gd php84-iconv php84-intl php84-mbstring \
         php84-openssl php84-pcntl php84-pdo php84-pdo_mysql php84-pdo_pgsql php84-pecl-redis php84-posix \
-        php84-session php84-simplexml php84-sodium php84-tokenizer php84-xml php84-xmlwriter php84-zip \
+        php84-session php84-simplexml php84-sodium php84-tokenizer php84-xml php84-xmlreader php84-xmlwriter php84-zip \
         tini \
     && ln -s /usr/bin/php84 /usr/bin/php \
     && (getent group www-data || addgroup -g 82 -S www-data) \
