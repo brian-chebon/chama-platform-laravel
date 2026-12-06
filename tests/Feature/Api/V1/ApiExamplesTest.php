@@ -13,6 +13,8 @@ use App\Domain\Contributions\Actions\RecordContribution;
 use App\Domain\Contributions\Enums\Frequency;
 use App\Domain\Contributions\Enums\PaymentMethod;
 use App\Domain\Contributions\Models\ContributionSchedule;
+use App\Domain\Documents\Actions\UploadDocument;
+use App\Domain\Documents\Enums\DocumentKind;
 use App\Domain\Fines\Actions\CreateFineRule;
 use App\Domain\Fines\Enums\FineRuleType;
 use App\Domain\Fines\Models\FineRule;
@@ -39,7 +41,9 @@ use App\Domain\Shared\Money;
 use App\Features\Ai;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Laravel\Pennant\Feature;
@@ -311,7 +315,18 @@ it('matches every documented example response', function (): void {
     documentedExample('meetings.minutes.summary.store', $this->postJson("{$meetings}/{$may}/minutes/summary")->assertStatus(202));
     documentedExample('meetings.minutes.summary', $this->getJson("{$meetings}/{$may}/minutes/summary")->assertOk());
 
-    // The app's language choice (SPEC §16), last for the same reason.
+    // The group's documents (SPEC §9), after the AI for the same reason: the constitution in two versions, then the by-laws.
+    Storage::fake('local');
+    resolve(CurrentGroup::class)->run($group, function () use ($chair): void {
+        $upload = resolve(UploadDocument::class);
+        $upload->handle($chair, DocumentKind::Constitution, 'Constitution', UploadedFile::fake()->createWithContent('constitution-2025.txt', 'Clause 4. Each member saves KES 1,000 a month.'));
+        $this->travel(1)->days();
+        $upload->handle($chair, DocumentKind::Constitution, 'Constitution', UploadedFile::fake()->createWithContent('constitution-2026.txt', 'Clause 4. Each member saves KES 1,500 a month.'));
+        $upload->handle($chair, DocumentKind::Bylaws, 'Fines and lateness', UploadedFile::fake()->createWithContent('fines.md', "# Fines\n\nKES 100 for coming late."));
+    });
+    documentedExample('documents.index', $this->getJson("/api/v1/groups/{$group->id}/documents")->assertOk());
+
+    // The app's language choice (SPEC §16), last for the same reason, and after the documents so they are listed in English.
     documentedExample('me.locale', $this->putJson('/api/v1/me/locale', ['locale' => 'sw'])->assertOk());
 
     expect($chair->role)->toBe(MembershipRole::Chairperson);

@@ -9,6 +9,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Console\Migrations\FreshCommand;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 it('refuses to run outside demo mode', function (): void {
     config()->set('demo.enabled', false);
@@ -52,6 +53,7 @@ function fakeMigrateFresh(int $result = Command::SUCCESS): FreshCommand
 describe('in demo mode', function (): void {
     beforeEach(function (): void {
         config()->set(['demo.enabled' => true, 'demo.history_months' => 1]);
+        Storage::fake('local');
     });
 
     afterEach(function (): void {
@@ -65,6 +67,18 @@ describe('in demo mode', function (): void {
 
         expect($fresh->runs)->toBe(1)
             ->and(Group::query()->count())->toBe(4);
+    });
+
+    it("deletes the wiped groups' documents; the sandbox's are uploaded again", function (): void {
+        fakeMigrateFresh();
+        Storage::disk('local')->put('groups/01OLDGROUP/documents/old.pdf', 'yesterday');
+        Storage::disk('local')->put('statements/keep.txt', 'not a group document');
+
+        $this->artisan('demo:reset', ['--force' => true])->assertSuccessful();
+
+        Storage::disk('local')->assertMissing('groups/01OLDGROUP/documents/old.pdf');
+        Storage::disk('local')->assertExists('statements/keep.txt');
+        expect(Storage::disk('local')->allFiles('groups'))->toHaveCount(3);
     });
 
     it('still runs where destructive commands are banned, as on the production demo server', function (): void {

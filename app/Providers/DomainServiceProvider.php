@@ -16,6 +16,8 @@ use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Contributions\Models\ContributionSchedule;
 use App\Domain\Contributions\Policies\ContributionPolicy;
 use App\Domain\Contributions\Policies\ContributionSchedulePolicy;
+use App\Domain\Documents\Models\Document;
+use App\Domain\Documents\Policies\DocumentPolicy;
 use App\Domain\Fines\Console\ApplyFinesCommand;
 use App\Domain\Fines\Models\Fine;
 use App\Domain\Fines\Policies\FinePolicy;
@@ -96,6 +98,7 @@ class DomainServiceProvider extends ServiceProvider
         Route::model('payment', MpesaStkRequest::class);
 
         Gate::policy(Membership::class, MembershipPolicy::class);
+        Gate::policy(Document::class, DocumentPolicy::class);
         Gate::policy(Contribution::class, ContributionPolicy::class);
         Gate::policy(ContributionSchedule::class, ContributionSchedulePolicy::class);
         Gate::policy(MpesaStkRequest::class, MpesaStkRequestPolicy::class);

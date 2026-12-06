@@ -29,6 +29,9 @@ tags:
     name: 'Offline sync'
     description: ''
   -
+    name: Documents
+    description: ''
+  -
     name: Fines
     description: ''
   -
@@ -2672,6 +2675,153 @@ paths:
         name: group
         description: "The group's ID (a ULID)."
         example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/documents':
+    get:
+      summary: "List the group's documents"
+      operationId: listTheGroupsDocuments
+      description: "The current version of each document: the constitution first, then the by-laws, then the rest by title. `version` counts the uploads with that title; `readable` says whether its text could be read for the AI (a scanned PDF can't)."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 01je6q4m2z0000000000000156
+                      kind: constitution
+                      kind_label: Constitution
+                      title: Constitution
+                      version: 2
+                      filename: constitution-2026.txt
+                      size_bytes: 46
+                      readable: true
+                      text_status: ready
+                      uploaded_by: 'Neema Mfano'
+                      uploaded_at: '2026-04-11T06:00:00+00:00'
+                    -
+                      id: 01je6q4m2z0000000000000158
+                      kind: bylaws
+                      kind_label: By-laws
+                      title: 'Fines and lateness'
+                      version: 1
+                      filename: fines.md
+                      size_bytes: 33
+                      readable: true
+                      text_status: ready
+                      uploaded_by: 'Neema Mfano'
+                      uploaded_at: '2026-04-11T06:00:00+00:00'
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 01je6q4m2z0000000000000156
+                        kind: constitution
+                        kind_label: Constitution
+                        title: Constitution
+                        version: 2
+                        filename: constitution-2026.txt
+                        size_bytes: 46
+                        readable: true
+                        text_status: ready
+                        uploaded_by: 'Neema Mfano'
+                        uploaded_at: '2026-04-11T06:00:00+00:00'
+                      -
+                        id: 01je6q4m2z0000000000000158
+                        kind: bylaws
+                        kind_label: By-laws
+                        title: 'Fines and lateness'
+                        version: 1
+                        filename: fines.md
+                        size_bytes: 33
+                        readable: true
+                        text_status: ready
+                        uploaded_by: 'Neema Mfano'
+                        uploaded_at: '2026-04-11T06:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 01je6q4m2z0000000000000156
+                        kind:
+                          type: string
+                          example: constitution
+                        kind_label:
+                          type: string
+                          example: Constitution
+                        title:
+                          type: string
+                          example: Constitution
+                        version:
+                          type: integer
+                          example: 2
+                        filename:
+                          type: string
+                          example: constitution-2026.txt
+                        size_bytes:
+                          type: integer
+                          example: 46
+                        readable:
+                          type: boolean
+                          example: true
+                        text_status:
+                          type: string
+                          example: ready
+                        uploaded_by:
+                          type: string
+                          example: 'Neema Mfano'
+                        uploaded_at:
+                          type: string
+                          example: '2026-04-11T06:00:00+00:00'
+      tags:
+        - Documents
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+  '/api/v1/groups/{group}/documents/{document}/download':
+    get:
+      summary: 'Download a document'
+      operationId: downloadADocument
+      description: 'The file as it was uploaded (PDF, text or Markdown), as an attachment with its original name. Any version can be downloaded.'
+      parameters: []
+      responses:
+        404:
+          description: 'Not a document of this group'
+          content:
+            application/json:
+              schema:
+                type: object
+                nullable: true
+      tags:
+        - Documents
+    parameters:
+      -
+        in: path
+        name: group
+        description: "The group's ID (a ULID)."
+        example: 01je6q4m2z8xkx7yv3b9n5t0ra
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: document
+        description: 'The document ULID.'
+        example: 01je6q4m2z0000000000000156
         required: true
         schema:
           type: string

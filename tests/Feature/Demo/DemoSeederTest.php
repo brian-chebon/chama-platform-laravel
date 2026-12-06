@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Domain\Contributions\Models\Contribution;
+use App\Domain\Documents\Enums\TextStatus;
+use App\Domain\Documents\Models\Document;
 use App\Domain\Fines\Models\Fine;
 use App\Domain\Groups\Enums\MembershipRole;
 use App\Domain\Groups\Models\Group;
@@ -25,11 +27,13 @@ use App\Features\Ai;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Pennant\Feature;
 
 // Two months of history keeps these tests quick; `demo:reset` seeds 24.
 beforeEach(function (): void {
     config()->set('demo.history_months', 2);
+    Storage::fake('local');
 });
 
 it('seeds the groups from the spec with made-up people, balanced ledgers and a history', function (): void {
@@ -137,4 +141,19 @@ it('seeds three held meetings with published minutes and next month\'s, fining w
     });
     expect(Feature::for($sandbox)->active(Ai::class))->toBeTrue()
         ->and(Feature::for(Group::query()->where('name', 'Umoja Women Group')->sole())->active(Ai::class))->toBeFalse();
+});
+
+it('gives the sandbox a constitution in two versions and a fines by-law, read for the AI', function (): void {
+    $this->seed(DemoSeeder::class);
+
+    $documents = resolve(CurrentGroup::class)->run(Group::query()->where('name', 'Sandbox Chama')->sole(), fn (): array => Document::query()->oldest()->get()->map(fn (Document $d): array => [$d->title, $d->version, $d->text_status, Storage::disk('local')->exists($d->path)])->all());
+
+    expect($documents)->toBe([
+        ['Constitution', 1, TextStatus::Ready, true],
+        ['Constitution', 2, TextStatus::Ready, true],
+        ['Fines', 1, TextStatus::Ready, true],
+    ]);
+    // The amended constitution has the emergency loan; the other groups have no documents.
+    expect(Document::query()->withoutGlobalScopes()->where('version', 2)->sole()->text)->toContain('6.4 A member of at least 3 months may take an emergency loan')
+        ->and(Document::query()->withoutGlobalScopes()->count())->toBe(3);
 });

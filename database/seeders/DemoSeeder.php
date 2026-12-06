@@ -13,6 +13,9 @@ use App\Domain\Contributions\Enums\Frequency;
 use App\Domain\Contributions\Enums\PaymentMethod;
 use App\Domain\Contributions\Models\ContributionPeriod;
 use App\Domain\Contributions\Models\ContributionSchedule;
+use App\Domain\Documents\Actions\UploadDocument;
+use App\Domain\Documents\Enums\DocumentKind;
+use App\Domain\Documents\Jobs\ExtractDocumentText;
 use App\Domain\Fines\Actions\CreateFineRule;
 use App\Domain\Fines\Actions\PayFine;
 use App\Domain\Fines\Enums\FineRuleType;
@@ -55,6 +58,7 @@ use App\Features\Ai;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -157,6 +161,7 @@ final class DemoSeeder extends Seeder
         private readonly ReviewMinutes $reviewMinutes,
         private readonly PublishMinutes $publishMinutes,
         private readonly PayFine $payFine,
+        private readonly UploadDocument $uploadDocument,
     ) {}
 
     public function run(): void
@@ -226,9 +231,33 @@ final class DemoSeeder extends Seeder
         );
 
         $this->seedReconciliation($sandbox);
+        $this->seedDocuments($sandbox);
 
         // Visitors can try the AI summary on last month's draft minutes; the demo runs the fake driver (ADR 0014).
         Feature::for($sandbox)->activate(Ai::class);
+    }
+
+    /**
+     * The sandbox's documents (SPEC §9), all fictional: the constitution as adopted and as amended a year later, and
+     * the fines by-law made when the absence fine started. Their text is read at once, so the demo's AI has it.
+     */
+    private function seedDocuments(Group $group): void
+    {
+        $this->currentGroup->run($group, function (): void {
+            $secretary = Membership::query()->where('role', MembershipRole::Secretary)->sole();
+            $files = [
+                [24, DocumentKind::Constitution, 'Constitution', 'constitution-v1.md'],
+                [12, DocumentKind::Constitution, 'Constitution', 'constitution-v2.md'],
+                [4, DocumentKind::Bylaws, 'Fines', 'fines.md'],
+            ];
+
+            foreach ($files as [$monthsAgo, $kind, $title, $file]) {
+                $this->travelTo($this->today->subMonthsNoOverflow($monthsAgo)->setTime(11, 0));
+                $path = database_path("seeders/demo/{$file}");
+                $document = $this->uploadDocument->handle($secretary, $kind, $title, new UploadedFile($path, $file, 'text/markdown', test: true));
+                dispatch_sync(new ExtractDocumentText($document->id, $document->group_id));
+            }
+        });
     }
 
     /**

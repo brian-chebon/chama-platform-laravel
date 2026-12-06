@@ -7,6 +7,8 @@ use App\Http\Controllers\Web\GroupController;
 use App\Http\Controllers\Web\Groups\Audit\AuditLogController;
 use App\Http\Controllers\Web\Groups\ContributionController;
 use App\Http\Controllers\Web\Groups\ContributionScheduleController;
+use App\Http\Controllers\Web\Groups\DocumentController;
+use App\Http\Controllers\Web\Groups\DocumentDownloadController;
 use App\Http\Controllers\Web\Groups\Fines\FineController;
 use App\Http\Controllers\Web\Groups\Fines\FinePaymentController;
 use App\Http\Controllers\Web\Groups\Fines\FineRuleController;
@@ -124,6 +126,10 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::post('meetings/{meeting}/minutes/review', MinutesReviewController::class)->whereUlid('meeting')->name('meetings.minutes.review');
         Route::post('meetings/{meeting}/minutes/publish', MinutesPublicationController::class)->whereUlid('meeting')->name('meetings.minutes.publish');
         Route::post('meetings/{meeting}/minutes/summary', MinutesSummaryController::class)->whereUlid('meeting')->name('meetings.minutes.summary');
+        // Documents (SPEC §9).
+        Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
+        Route::post('documents', [DocumentController::class, 'store'])->middleware('throttle:20,1')->name('documents.store');
+        Route::get('documents/{document}/download', DocumentDownloadController::class)->whereUlid('document')->name('documents.download');
         Route::get('reconciliation', [ReconciliationController::class, 'index'])->name('reconciliation.index');
         Route::post('reconciliation/runs', [ReconciliationRunController::class, 'store'])->middleware('throttle:6,1')->name('reconciliation.runs.store');
         Route::post('reconciliation/issues/{issue}/allocation', [IssueAllocationController::class, 'store'])->whereUlid('issue')->name('reconciliation.allocation.store');

@@ -16,6 +16,7 @@ final class AuditAction
 
     private const array LABELS = [
         'contributions.store' => 'Recorded a contribution',
+        'documents.store' => 'Uploaded a document',
         'members.import.store' => 'Imported members from a spreadsheet',
         'fine-rules.store' => 'Added a fine rule',
         'fine-rules.update' => 'Changed a fine rule',
@@ -41,6 +42,7 @@ final class AuditAction
         'meetings.minutes.update' => 'Saved minutes',
         'meetings.minutes.publish' => 'Published minutes',
         'meetings.minutes.review' => 'Reviewed minutes',
+        'meetings.minutes.summary' => 'Asked the AI to summarise minutes',
         'meetings.store' => 'Scheduled a meeting',
         'members.store' => 'Added a member',
         'merry-go-round.payout.store' => 'Asked for a merry-go-round payout',

@@ -11,6 +11,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Console\ConfirmableTrait;
 use Illuminate\Database\Console\Migrations\FreshCommand;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
@@ -53,6 +54,9 @@ final class ResetDemoCommand extends Command
 
             return self::FAILURE;
         }
+
+        // The wiped groups' documents (SPEC §9); the seeder uploads the sandbox's again.
+        Storage::disk(config()->string('documents.disk'))->deleteDirectory('groups');
 
         if ($this->call('db:seed', ['--class' => DemoSeeder::class, '--force' => true]) !== self::SUCCESS) {
             return self::FAILURE;

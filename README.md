@@ -60,6 +60,8 @@ Every name and amount in these screenshots is fictional demo data.
   two-official payouts.
 - **Meetings.** Scheduling, attendance (offline in the app too), closing with fines, minutes from draft to published,
   and a live board on the day.
+- **Documents.** The constitution, by-laws and other papers, versioned, uploaded by officials and read by every member
+  on the web and in the app. Downloads check membership; the text is read at upload for the AI.
 - **Live updates.** Laravel Reverb over WebSockets: private group and user channels, signed per member. The pay
   screen hears when the money arrives, the meeting board and the contributions grid update as officials work, and new
   inbox messages appear at once. Events carry ids and counts only; pages fetch the details

@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\V1\Auth\VerifyOtpController;
 use App\Http\Controllers\Api\V1\CloseMyAccountController;
 use App\Http\Controllers\Api\V1\ContributionController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\Documents\DocumentController;
+use App\Http\Controllers\Api\V1\Documents\DocumentDownloadController;
 use App\Http\Controllers\Api\V1\Fines\FineController;
 use App\Http\Controllers\Api\V1\Fines\FinePaymentController;
 use App\Http\Controllers\Api\V1\Fines\FineRuleController;
@@ -133,6 +135,8 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', SetLocale::cla
         Route::put('fine-rules/{rule}', [FineRuleController::class, 'update'])->whereUlid('rule')->name('fine-rules.update');
 
         // Meetings, attendance and minutes (SPEC §9).
+        Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
+        Route::get('documents/{document}/download', DocumentDownloadController::class)->whereUlid('document')->name('documents.download');
         Route::get('meetings', [MeetingController::class, 'index'])->name('meetings.index');
         Route::post('meetings', [MeetingController::class, 'store'])->name('meetings.store');
         Route::get('meetings/{meeting}', [MeetingController::class, 'show'])->whereUlid('meeting')->name('meetings.show');

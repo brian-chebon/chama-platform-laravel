@@ -3,6 +3,7 @@ import {
     Bell,
     BookOpen,
     CalendarDays,
+    FileText,
     ScrollText,
     ChartColumn,
     Gavel,
@@ -36,6 +37,7 @@ import { show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
 import { index as fines } from '@/routes/groups/fines';
 import { index as loans } from '@/routes/groups/loans';
+import { index as documents } from '@/routes/groups/documents';
 import { index as meetings } from '@/routes/groups/meetings';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
@@ -105,6 +107,11 @@ export function AppSidebar() {
                   title: t('Meetings'),
                   href: meetings(currentGroup.id),
                   icon: CalendarDays,
+              },
+              {
+                  title: t('Documents'),
+                  href: documents(currentGroup.id),
+                  icon: FileText,
               },
               // Reconciliation is the officials' work (SPEC §10).
               ...(currentGroup.is_official

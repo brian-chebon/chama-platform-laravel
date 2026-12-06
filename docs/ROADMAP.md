@@ -241,7 +241,12 @@ Section references (§) point to `docs/SPEC.md`.
 
 ## Phase 4: AI, integrations, operations
 
-- [ ] Documents module, with text extraction at upload. Files to S3 in production (§9).
+- [x] Documents module, with text extraction at upload (§9).
+  - 2026-12-06: versioned uploads by officials (PDF, text, Markdown), a Documents page for every member with older
+    versions, private downloads, `GET documents` and downloads in the API, text read on the `imports` queue
+    (smalot/pdfparser), scanned PDFs marked unreadable, audit lines, and the demo sandbox's fictional constitution.
+  - [ ] Files to S3 in production: add `league/flysystem-aws-s3-v3` and set `DOCUMENTS_DISK=s3` once the host has a
+    bucket. Until then they live on the shared `storage` volume.
 - [ ] AI (§20):
   - "Ask the records" with citations;
   - [x] the minutes summary with a review step;

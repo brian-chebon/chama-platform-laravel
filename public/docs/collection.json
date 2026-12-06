@@ -1014,6 +1014,98 @@
             ]
         },
         {
+            "name": "Documents",
+            "description": "",
+            "item": [
+                {
+                    "name": "List the group's documents",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/documents",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/documents",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The current version of each document: the constitution first, then the by-laws, then the rest by title. `version` counts the uploads with that title; `readable` says whether its text could be read for the AI (a scanned PDF can't)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": \"01je6q4m2z0000000000000156\",\n            \"kind\": \"constitution\",\n            \"kind_label\": \"Constitution\",\n            \"title\": \"Constitution\",\n            \"version\": 2,\n            \"filename\": \"constitution-2026.txt\",\n            \"size_bytes\": 46,\n            \"readable\": true,\n            \"text_status\": \"ready\",\n            \"uploaded_by\": \"Neema Mfano\",\n            \"uploaded_at\": \"2026-04-11T06:00:00+00:00\"\n        },\n        {\n            \"id\": \"01je6q4m2z0000000000000158\",\n            \"kind\": \"bylaws\",\n            \"kind_label\": \"By-laws\",\n            \"title\": \"Fines and lateness\",\n            \"version\": 1,\n            \"filename\": \"fines.md\",\n            \"size_bytes\": 33,\n            \"readable\": true,\n            \"text_status\": \"ready\",\n            \"uploaded_by\": \"Neema Mfano\",\n            \"uploaded_at\": \"2026-04-11T06:00:00+00:00\"\n        }\n    ]\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Download a document",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/groups\/:group\/documents\/:document\/download",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/groups\/:group\/documents\/:document\/download",
+                            "variable": [
+                                {
+                                    "id": "group",
+                                    "key": "group",
+                                    "value": "01je6q4m2z8xkx7yv3b9n5t0ra",
+                                    "description": "The group's ID (a ULID)."
+                                },
+                                {
+                                    "id": "document",
+                                    "key": "document",
+                                    "value": "01je6q4m2z0000000000000156",
+                                    "description": "The document ULID."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The file as it was uploaded (PDF, text or Markdown), as an attachment with its original name. Any version can be downloaded."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": null,
+                            "name": "Not a document of this group"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Fines",
             "description": "",
             "item": [

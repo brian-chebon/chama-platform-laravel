@@ -266,6 +266,13 @@ twice: against the calculator, and on the installments of a loan actually disbur
   - Resolutions are recorded with them.
 - **Documents:** constitution, by-laws and others, versioned. Text is extracted at upload for the AI (§20). Files go to
   local storage in dev and S3 in production.
+  - 2026-12-06: built. Officials upload PDF, text or Markdown up to 10 MB (`DOCUMENTS_MAX_KB`); a title already used
+    makes the next version, and every version stays downloadable. Every member reads them on the web (Documents) and in
+    the app (`GET documents`). Files sit on a private disk under the group's folder and are only served through a
+    download that checks membership. `ExtractDocumentText` reads the text on the `imports` queue (smalot/pdfparser for
+    PDFs), tidied and capped at 200,000 characters; a scanned PDF has no text, so it is marked unreadable and the page
+    says so. The disk is `DOCUMENTS_DISK`: `local` for now, which in production is the `storage` volume the app, Horizon
+    and the scheduler share; S3 needs the Flysystem S3 adapter first (ROADMAP).
 
 ## 10. Payments: M-Pesa Daraja (sandbox first)
 
@@ -468,6 +475,7 @@ twice: against the calculator, and on the installments of a loan actually disbur
 | Payments | `POST groups/{g}/payments/stk {schedule_id, amount_minor, phone?}` (202 + payment, `pending`; your own contribution, to your own phone unless `phone` is given), `GET groups/{g}/payments/{p}` (members see their own, officials everyone's; 503 `payment_gateway_unavailable` when Safaricom can't be reached) |
 | Loans | `GET groups/{g}/loan-products`, `GET/POST groups/{g}/loans`, `GET groups/{g}/loans/{l}` (+ schedule), `POST groups/{g}/loans/{l}/approve\|reject\|disburse` |
 | Merry-go-round | `GET groups/{g}/merry-go-round` |
+| Documents | `GET groups/{g}/documents` (the current version of each, constitution first), `GET groups/{g}/documents/{d}/download` (any version; uploads are on the web) |
 | Meetings | `GET groups/{g}/meetings`, `POST groups/{g}/meetings/{mt}/attendance`, `POST groups/{g}/meetings/{mt}/minutes/audio` (pre-signed upload), `GET groups/{g}/meetings/{mt}/minutes` |
 | AI | `POST groups/{g}/ask` (202; the answer arrives over Reverb or `GET groups/{g}/ai-requests/{id}`) |
 | Sync | `POST groups/{g}/sync/push`, `GET groups/{g}/sync/pull?cursor=` (§14) |
@@ -743,5 +751,7 @@ The plugin is for a SACCO's or group's own WordPress site. The product name is s
 - **Seed data:** `php artisan demo:reset` seeds fictional groups ("Umoja Women Group", "Bidii Welfare", "Tumaini SACCO")
   with two years of history.
 - **Public demo logins:** a demo member and a demo treasurer in a sandbox group, reset nightly at 03:00 EAT.
+- **Documents in the demo** (2026-12-06): the sandbox has a fictional constitution in two versions and a fines by-law.
+  The demo logins can't upload, since every visitor would see the file; the nightly reset deletes the old files.
 - **Banner:** a site banner says the data is fictional.
 - **Payments in the demo:** the fake gateway, or the Daraja sandbox. Never real money.

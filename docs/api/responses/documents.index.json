@@ -1,0 +1,30 @@
+{
+    "data": [
+        {
+            "id": "01je6q4m2z0000000000000156",
+            "kind": "constitution",
+            "kind_label": "Constitution",
+            "title": "Constitution",
+            "version": 2,
+            "filename": "constitution-2026.txt",
+            "size_bytes": 46,
+            "readable": true,
+            "text_status": "ready",
+            "uploaded_by": "Neema Mfano",
+            "uploaded_at": "2026-04-11T06:00:00+00:00"
+        },
+        {
+            "id": "01je6q4m2z0000000000000158",
+            "kind": "bylaws",
+            "kind_label": "By-laws",
+            "title": "Fines and lateness",
+            "version": 1,
+            "filename": "fines.md",
+            "size_bytes": 33,
+            "readable": true,
+            "text_status": "ready",
+            "uploaded_by": "Neema Mfano",
+            "uploaded_at": "2026-04-11T06:00:00+00:00"
+        }
+    ]
+}
