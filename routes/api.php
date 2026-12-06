@@ -36,6 +36,7 @@ use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\MemberStatementController;
 use App\Http\Controllers\Api\V1\MerryGoRound\MerryGoRoundController;
 use App\Http\Controllers\Api\V1\MyEmailController;
+use App\Http\Controllers\Api\V1\MyLocaleController;
 use App\Http\Controllers\Api\V1\Notifications\NotificationController;
 use App\Http\Controllers\Api\V1\Notifications\NotificationPreferenceController;
 use App\Http\Controllers\Api\V1\Notifications\NotificationReadController;
@@ -52,6 +53,7 @@ use App\Http\Controllers\Api\V1\Sync\SyncPushController;
 use App\Http\Controllers\Webhooks\C2bConfirmationController;
 use App\Http\Controllers\Webhooks\C2bValidationController;
 use App\Http\Controllers\Webhooks\MpesaStkCallbackController;
+use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\VerifyMpesaWebhook;
 use Illuminate\Support\Facades\Route;
 
@@ -67,13 +69,15 @@ Route::prefix('v1/auth/otp')->name('api.v1.auth.otp.')->middleware('throttle:otp
     Route::post('verify', VerifyOtpController::class)->name('verify');
 });
 
-Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
+// SetLocale after sign-in, so refusals and messages come back in the person's language (SPEC §16).
+Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum', SetLocale::class, 'throttle:api'])->group(function (): void {
     Route::post('auth/logout', LogoutController::class)->name('auth.logout');
     Route::get('me', MeController::class)->name('me');
     Route::get('realtime', RealtimeController::class)->name('realtime');
     Route::post('broadcasting/auth', BroadcastAuthController::class)->name('broadcasting.auth');
     Route::delete('me', CloseMyAccountController::class)->middleware('throttle:otp')->name('me.destroy');
     Route::put('me/email', MyEmailController::class)->name('me.email.update');
+    Route::put('me/locale', MyLocaleController::class)->name('me.locale.update');
 
     Route::get('me/notifications', [NotificationController::class, 'index'])->name('me.notifications.index');
     Route::post('me/notifications/read', NotificationReadController::class)->name('me.notifications.read');

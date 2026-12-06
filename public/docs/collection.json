@@ -373,6 +373,47 @@
                     ]
                 },
                 {
+                    "name": "Set my language",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/me\/locale",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/me\/locale"
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"locale\":\"sw\"}"
+                        },
+                        "description": "Saves `en` or `sw` as your language and answers with your account. Texts, emails, statements and the messages in this API follow it from the next request."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": 5,\n        \"name\": \"Jabali Mfano\",\n        \"phone\": \"+2547XXXXXXXX\",\n        \"email\": \"jabali@example.com\",\n        \"pending_email\": null,\n        \"locale\": \"sw\"\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"The request has invalid fields.\",\n    \"status\": 422,\n    \"detail\": \"That code is wrong or has expired. Ask for a new one.\",\n    \"instance\": \"\/api\/v1\/auth\/otp\/verify\",\n    \"code\": \"validation_failed\",\n    \"errors\": {\n        \"code\": [\n            \"That code is wrong or has expired. Ask for a new one.\"\n        ]\n    }\n}\n",
+                            "name": "Not en or sw"
+                        }
+                    ]
+                },
+                {
                     "name": "My groups",
                     "request": {
                         "url": {

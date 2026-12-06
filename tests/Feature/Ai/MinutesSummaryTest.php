@@ -129,6 +129,14 @@ it('is for officials only, and only while there are notes to summarise and minut
     expect($this->fake->minutesAsked)->toBe([]);
 });
 
+it('refuses in the language the person chose, on the API too', function (): void {
+    Feature::for($this->group)->deactivate(Ai::class);
+    $this->chair->user->forceFill(['locale' => 'sw'])->save();
+    Sanctum::actingAs($this->chair->user);
+
+    $this->postJson($this->url)->assertUnprocessable()->assertJsonPath('detail', 'AI haijawashwa kwa kikundi hiki.');
+});
+
 it('needs the group to have AI turned on', function (): void {
     Feature::for($this->group)->deactivate(Ai::class);
     Sanctum::actingAs($this->chair->user);

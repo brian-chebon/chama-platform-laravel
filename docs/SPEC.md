@@ -577,6 +577,10 @@ Anything that needs two officials (loans, payouts, waivers, allocations) is onli
   is in the user menu and on the sign-in pages. A test fails if a page passes `t()` a string with no Kiswahili entry.
   The starter kit's own pages (sign-in, settings) and domain error messages are still English only. The translations
   want a native speaker's check before launch.
+  - 2026-12-06: the API follows `users.locale` too (`SetLocale` runs after `auth:sanctum`), so the app gets refusals
+    that have a Kiswahili entry in Kiswahili. The app saves the person's choice with `PUT /api/v1/me/locale` (`en` or
+    `sw`); the shared demo logins keep theirs, as on the web. Sign-in by code (before there is a person) stays
+    English.
 - **Standards:**
   - WCAG 2.2 AA, responsive, EN/SW switch.
   - Skeleton loaders and empty/error states.

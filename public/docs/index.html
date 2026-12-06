@@ -106,6 +106,9 @@
                                                                                 <li class="tocify-item level-2" data-unique="you-and-your-groups-PUTapi-v1-me-email">
                                 <a href="#you-and-your-groups-PUTapi-v1-me-email">Add or change my email</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="you-and-your-groups-PUTapi-v1-me-locale">
+                                <a href="#you-and-your-groups-PUTapi-v1-me-locale">Set my language</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="you-and-your-groups-GETapi-v1-groups">
                                 <a href="#you-and-your-groups-GETapi-v1-groups">My groups</a>
                             </li>
@@ -1749,6 +1752,171 @@ You can check the Dev Tools console for debugging information.</code></pre>
                data-component="body">
     <br>
 <p>The address to add. It becomes your email only once you open the link sent to it. Must be a valid email address. Must not be greater than 255 characters. Example: <code>amani@example.com</code></p>
+        </div>
+        </form>
+
+                    <h2 id="you-and-your-groups-PUTapi-v1-me-locale">Set my language</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Saves <code>en</code> or <code>sw</code> as your language and answers with your account. Texts, emails, statements and the messages in this API follow it from the next request.</p>
+
+<span id="example-requests-PUTapi-v1-me-locale">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost/api/v1/me/locale" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"locale\": \"sw\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/me/locale"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "locale": "sw"
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-me-locale">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 5,
+        &quot;name&quot;: &quot;Jabali Mfano&quot;,
+        &quot;phone&quot;: &quot;+2547XXXXXXXX&quot;,
+        &quot;email&quot;: &quot;jabali@example.com&quot;,
+        &quot;pending_email&quot;: null,
+        &quot;locale&quot;: &quot;sw&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Not en or sw):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;about:blank&quot;,
+    &quot;title&quot;: &quot;The request has invalid fields.&quot;,
+    &quot;status&quot;: 422,
+    &quot;detail&quot;: &quot;That code is wrong or has expired. Ask for a new one.&quot;,
+    &quot;instance&quot;: &quot;/api/v1/auth/otp/verify&quot;,
+    &quot;code&quot;: &quot;validation_failed&quot;,
+    &quot;errors&quot;: {
+        &quot;code&quot;: [
+            &quot;That code is wrong or has expired. Ask for a new one.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PUTapi-v1-me-locale" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-me-locale"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-me-locale"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-me-locale" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-me-locale">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-me-locale" data-method="PUT"
+      data-path="api/v1/me/locale"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-me-locale', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/me/locale</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="PUTapi-v1-me-locale"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-me-locale"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-me-locale"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="PUTapi-v1-me-locale"
+               value="sw"
+               data-component="body">
+    <br>
+<p>en or sw. Example: <code>sw</code></p>
         </div>
         </form>
 

@@ -311,6 +311,9 @@ it('matches every documented example response', function (): void {
     documentedExample('meetings.minutes.summary.store', $this->postJson("{$meetings}/{$may}/minutes/summary")->assertStatus(202));
     documentedExample('meetings.minutes.summary', $this->getJson("{$meetings}/{$may}/minutes/summary")->assertOk());
 
+    // The app's language choice (SPEC §16), last for the same reason.
+    documentedExample('me.locale', $this->putJson('/api/v1/me/locale', ['locale' => 'sw'])->assertOk());
+
     expect($chair->role)->toBe(MembershipRole::Chairperson);
 });
 

@@ -773,6 +773,109 @@ paths:
                   example: amani@example.com
               required:
                 - email
+  /api/v1/me/locale:
+    put:
+      summary: 'Set my language'
+      operationId: setMyLanguage
+      description: 'Saves `en` or `sw` as your language and answers with your account. Texts, emails, statements and the messages in this API follow it from the next request.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 5
+                    name: 'Jabali Mfano'
+                    phone: +2547XXXXXXXX
+                    email: jabali@example.com
+                    pending_email: null
+                    locale: sw
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 5
+                      name:
+                        type: string
+                        example: 'Jabali Mfano'
+                      phone:
+                        type: string
+                        example: +2547XXXXXXXX
+                      email:
+                        type: string
+                        example: jabali@example.com
+                      pending_email:
+                        type: string
+                        example: null
+                        nullable: true
+                      locale:
+                        type: string
+                        example: sw
+        422:
+          description: 'Not en or sw'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  type: 'about:blank'
+                  title: 'The request has invalid fields.'
+                  status: 422
+                  detail: 'That code is wrong or has expired. Ask for a new one.'
+                  instance: /api/v1/auth/otp/verify
+                  code: validation_failed
+                  errors:
+                    code:
+                      - 'That code is wrong or has expired. Ask for a new one.'
+                properties:
+                  type:
+                    type: string
+                    example: 'about:blank'
+                  title:
+                    type: string
+                    example: 'The request has invalid fields.'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'That code is wrong or has expired. Ask for a new one.'
+                  instance:
+                    type: string
+                    example: /api/v1/auth/otp/verify
+                  code:
+                    type: string
+                    example: validation_failed
+                  errors:
+                    type: object
+                    properties:
+                      code:
+                        type: array
+                        example:
+                          - 'That code is wrong or has expired. Ask for a new one.'
+                        items:
+                          type: string
+      tags:
+        - 'You and your groups'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locale:
+                  type: string
+                  description: 'en or sw.'
+                  example: sw
+              required:
+                - locale
   /api/v1/groups:
     get:
       summary: 'My groups'
