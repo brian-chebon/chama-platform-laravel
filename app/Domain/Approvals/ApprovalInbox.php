@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Approvals;
 
+use App\Domain\Approvals\Enums\ApprovalAction;
 use App\Domain\Approvals\Enums\ApprovalStatus;
 use App\Domain\Approvals\Models\Approval;
 use App\Domain\Fines\Models\Fine;
@@ -83,7 +84,8 @@ final readonly class ApprovalInbox
         $subject = $approval->subject;
 
         return match (true) {
-            $subject instanceof Loan => [$subject->member->user->name, $subject->principal_minor, null],
+            // A write-off is about the principal still owed; an approval, the principal asked for.
+            $subject instanceof Loan => [$subject->member->user->name, $approval->action === ApprovalAction::LoanWriteOff ? $subject->loadMissing('installments')->principalOutstanding() : $subject->principal_minor, null],
             $subject instanceof Fine => [$subject->member->user->name, $subject->amount_minor->minus($subject->paid_minor), null],
             $subject instanceof MgrSlot => [$subject->member->user->name, $subject->amount_minor, null],
             $subject instanceof ReconciliationIssue => [null, null, $subject->type->value],

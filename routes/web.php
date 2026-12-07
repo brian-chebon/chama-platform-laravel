@@ -20,12 +20,15 @@ use App\Http\Controllers\Web\Groups\GroupHomeController;
 use App\Http\Controllers\Web\Groups\Loans\LoanCancellationController;
 use App\Http\Controllers\Web\Groups\Loans\LoanController;
 use App\Http\Controllers\Web\Groups\Loans\LoanDecisionController;
+use App\Http\Controllers\Web\Groups\Loans\LoanDefaultController;
 use App\Http\Controllers\Web\Groups\Loans\LoanDisbursementController;
 use App\Http\Controllers\Web\Groups\Loans\LoanGuaranteeController;
 use App\Http\Controllers\Web\Groups\Loans\LoanProductController;
 use App\Http\Controllers\Web\Groups\Loans\LoanRecommendationController;
 use App\Http\Controllers\Web\Groups\Loans\LoanRepaymentController;
 use App\Http\Controllers\Web\Groups\Loans\LoanSubmissionController;
+use App\Http\Controllers\Web\Groups\Loans\LoanWriteOffController;
+use App\Http\Controllers\Web\Groups\Loans\LoanWriteOffDecisionController;
 use App\Http\Controllers\Web\Groups\Meetings\MeetingAttendanceController;
 use App\Http\Controllers\Web\Groups\Meetings\MeetingCancellationController;
 use App\Http\Controllers\Web\Groups\Meetings\MeetingClosureController;
@@ -103,6 +106,9 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::post('loans/{loan}/decision', LoanDecisionController::class)->whereUlid('loan')->name('loans.decision');
         Route::post('loans/{loan}/disburse', LoanDisbursementController::class)->whereUlid('loan')->name('loans.disburse');
         Route::post('loans/{loan}/repayments', [LoanRepaymentController::class, 'store'])->whereUlid('loan')->name('loans.repayments.store');
+        Route::post('loans/{loan}/default', LoanDefaultController::class)->whereUlid('loan')->name('loans.default');
+        Route::post('loans/{loan}/write-off', LoanWriteOffController::class)->whereUlid('loan')->name('loans.write-off.store');
+        Route::post('loans/{loan}/write-off/decision', LoanWriteOffDecisionController::class)->whereUlid('loan')->name('loans.write-off.decision');
         // Merry-go-round (SPEC §8).
         Route::get('merry-go-round', [MerryGoRoundController::class, 'index'])->name('merry-go-round.index');
         Route::post('merry-go-round', [MerryGoRoundController::class, 'store'])->name('merry-go-round.store');

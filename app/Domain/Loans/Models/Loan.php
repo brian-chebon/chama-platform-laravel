@@ -13,6 +13,7 @@ use App\Domain\Loans\Enums\InterestMethod;
 use App\Domain\Loans\Enums\LoanStatus;
 use App\Domain\Shared\Casts\MoneyCast;
 use App\Domain\Shared\Money;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -47,6 +48,10 @@ use Illuminate\Support\Carbon;
  * @property string|null $fee_entry_id
  * @property Carbon|null $repaid_at
  * @property Carbon|null $cancelled_at
+ * @property Carbon|null $defaulted_on
+ * @property Carbon|null $written_off_on
+ * @property Money|null $recovered_minor
+ * @property Money|null $written_off_minor
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read LoanProduct $product
@@ -80,6 +85,10 @@ class Loan extends Model
             'disbursement_method' => PaymentMethod::class,
             'repaid_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'defaulted_on' => 'date',
+            'written_off_on' => 'date',
+            'recovered_minor' => MoneyCast::class,
+            'written_off_minor' => MoneyCast::class,
         ];
     }
 
@@ -168,6 +177,19 @@ class Loan extends Model
     public function outstanding(): Money
     {
         return $this->installments->reduce(fn (Money $sum, LoanInstallment $i): Money => $sum->plus($i->owed()), Money::zero());
+    }
+
+    /**
+     * How many days the oldest unpaid installment is late on $today; 0 when none is.
+     */
+    public function daysLate(CarbonImmutable $today): int
+    {
+        $oldest = $this->installments
+            ->filter(fn (LoanInstallment $i): bool => $i->paid_on === null)
+            ->min(fn (LoanInstallment $i): string => $i->due_on->toDateString());
+
+        // Calendar days in $today's timezone: a due date read as UTC midnight would be a few hours off in Nairobi.
+        return $oldest === null ? 0 : max(0, (int) CarbonImmutable::parse($oldest, $today->getTimezone())->diffInDays($today->startOfDay(), false));
     }
 
     /**

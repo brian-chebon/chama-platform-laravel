@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web\Groups\Loans;
 
+use App\Domain\Approvals\Enums\ApprovalAction;
 use App\Domain\Approvals\Models\Approval;
 use App\Domain\Groups\Enums\MembershipStatus;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Loans\Actions\ApplyForLoan;
+use App\Domain\Loans\Actions\MarkLoanDefaulted;
 use App\Domain\Loans\Enums\LoanStatus;
 use App\Domain\Loans\LoanEligibility;
 use App\Domain\Loans\Models\Loan;
 use App\Domain\Loans\Models\LoanProduct;
 use App\Domain\Shared\DomainRuleViolation;
+use App\Domain\Shared\Money;
 use App\Http\Controllers\Api\V1\Loans\LoanController as ApiLoanController;
 use App\Http\Requests\Web\LoanFormRequest;
 use App\Http\Resources\V1\LoanProductResource;
@@ -114,16 +117,32 @@ final class LoanController extends LoanStepController
         abort_unless(Gate::allows('view', $loan), 404);
         $me = $this->currentGroup->membership();
         $loan->load(ApiLoanController::DETAIL);
-        $pending = $loan->approvals->first(fn (Approval $a): bool => $a->isPending());
+        $pending = $loan->approvals->first(fn (Approval $a): bool => $a->isPending() && $a->action === ApprovalAction::LoanApproval);
+        $writeOff = $loan->approvals->first(fn (Approval $a): bool => $a->isPending() && $a->action === ApprovalAction::LoanWriteOff);
         $today = CarbonImmutable::now($this->currentGroup->get()->timezone)->startOfDay();
         $isBorrower = $loan->member_id === $me->id;
         $myPledge = $loan->guarantors->firstWhere('guarantor_id', $me->id);
+        $officialNotBorrower = ! $isBorrower && Gate::allows('decide', $loan);
+        $daysLate = $loan->isStatus(LoanStatus::Active, LoanStatus::Defaulted) ? $loan->daysLate($today) : 0;
 
         return Inertia::render('groups/loan', [
             'loan' => new LoanResource($loan)->resolve(),
             'today' => $today->toDateString(),
             // What stands in the way now, for drafts and loans waiting for a decision.
             'problems' => $loan->isStatus(LoanStatus::Draft, LoanStatus::Submitted) ? $eligibility->problems($loan, $today) : [],
+            'days_late' => $daysLate,
+            // A write-off waiting for a second official: who asked, why, and whether the guarantors pay first.
+            'write_off' => $writeOff === null ? null : [
+                'maker' => $writeOff->maker->user->name,
+                'reason' => $writeOff->reason,
+                'from_guarantors' => ($writeOff->details['from_guarantors'] ?? 'no') === 'yes',
+            ],
+            // How a written-off loan was closed: taken from the guarantors, and lost.
+            'written_off' => $loan->status === LoanStatus::WrittenOff ? [
+                'on' => $loan->written_off_on?->toDateString(),
+                'recovered' => $loan->recovered_minor ?? Money::zero(),
+                'lost' => $loan->written_off_minor ?? Money::zero(),
+            ] : null,
             'can' => [
                 'answer' => $loan->status === LoanStatus::Draft && $myPledge !== null && $myPledge->status->value === 'pending',
                 'submit' => $loan->status === LoanStatus::Draft && Gate::allows('update', $loan),
@@ -132,6 +151,9 @@ final class LoanController extends LoanStepController
                 'decide' => $loan->status === LoanStatus::Submitted && $pending !== null && $pending->maker_id !== $me->id && ! $isBorrower && Gate::allows('decide', $loan),
                 'disburse' => $loan->status === LoanStatus::Approved && Gate::allows('handleMoney', $loan),
                 'repay' => $loan->isStatus(LoanStatus::Active, LoanStatus::Defaulted) && Gate::allows('handleMoney', $loan),
+                'mark_defaulted' => $loan->status === LoanStatus::Active && $daysLate >= MarkLoanDefaulted::AFTER_DAYS && $officialNotBorrower,
+                'request_write_off' => $loan->status === LoanStatus::Defaulted && $writeOff === null && $officialNotBorrower,
+                'decide_write_off' => $loan->status === LoanStatus::Defaulted && $writeOff !== null && $writeOff->maker_id !== $me->id && $officialNotBorrower,
             ],
         ]);
     }

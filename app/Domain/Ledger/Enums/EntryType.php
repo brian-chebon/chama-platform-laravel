@@ -15,6 +15,8 @@ enum EntryType: string
     case LoanDisbursed = 'loan_disbursed';
     case ProcessingFee = 'processing_fee';
     case LoanRepayment = 'loan_repayment';
+    case GuarantorRecovery = 'guarantor_recovery';
+    case LoanWrittenOff = 'loan_written_off';
     case MerryGoRoundContribution = 'mgr_contribution';
     case MerryGoRoundPayout = 'mgr_payout';
     case UnmatchedReceipt = 'unmatched_receipt';

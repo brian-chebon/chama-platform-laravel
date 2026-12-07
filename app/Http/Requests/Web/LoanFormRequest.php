@@ -30,11 +30,15 @@ final class LoanFormRequest extends FormRequest
                 'guarantors.*.member_id' => ['nullable', 'string', 'size:26', 'distinct'],
                 'guarantors.*.amount' => ['nullable', 'required_with:guarantors.*.member_id', 'string', 'max:20', self::AMOUNT],
             ],
-            'groups.loans.guarantee', 'groups.loans.decision' => [
+            'groups.loans.guarantee', 'groups.loans.decision', 'groups.loans.write-off.decision' => [
                 'approve' => ['required', 'boolean'],
                 'note' => ['nullable', 'string', 'max:255'],
             ],
             'groups.loans.recommend' => ['reason' => ['required', 'string', 'max:255']],
+            'groups.loans.write-off.store' => [
+                'reason' => ['required', 'string', 'max:255'],
+                'from_guarantors' => ['sometimes', 'boolean'],
+            ],
             'groups.loans.disburse' => [
                 'method' => ['required', 'in:cash,mpesa'],
                 'disbursed_on' => ['required', 'date_format:Y-m-d'],

@@ -41,6 +41,7 @@ final class ApprovalNeeded extends GroupMessage
             ApprovalAction::FineWaiver => __('to waive a fine'),
             ApprovalAction::IssueResolution => __('to close a reconciliation issue'),
             ApprovalAction::LoanApproval => __('to approve a loan'),
+            ApprovalAction::LoanWriteOff => __('to write off a loan'),
             ApprovalAction::MgrPayout => __('to pay out a merry-go-round round'),
             ApprovalAction::ReceiptAllocation => __('to allocate an M-Pesa payment'),
         };

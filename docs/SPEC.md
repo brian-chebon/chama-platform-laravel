@@ -98,6 +98,7 @@ Each group carries these settings:
 | 4200 | Fees income | income | no |
 | 5000 | M-Pesa and bank charges | expense | no |
 | 5100 | Operating expenses | expense | no |
+| 5200 | Loan losses (written off) | expense | no |
 
 **Postings (amounts in cents):**
 
@@ -111,6 +112,8 @@ Each group carries these settings:
 | Loan disbursed | 1100 (member) | 1000/1010 |
 | Processing fee | 1000/1010 | 4200 |
 | Loan repayment | 1000 | 4100 (penalty part), 4000 (interest part), 1100 (principal part, member) |
+| Guarantors cover a written-off loan | 2000 (each guarantor) | 1100 (borrower) |
+| Loan written off | 5200 | 1100 (borrower) |
 | Merry-go-round contribution | 1000/1010 | 2100 (member) |
 | Merry-go-round payout | 2100 | 1000/1010 |
 | Unmatched C2B receipt | 1000 | 2900 |
@@ -187,7 +190,7 @@ generated postings: every entry balances, and the trial balance is always zero.
 ### Lifecycle
 
 `draft → submitted → approved` (two officials) `→ active` (disbursed) `→ repaid`. Other exits: `rejected`,
-`cancelled`, and `defaulted → written_off`.
+`cancelled`, and `active → defaulted → written_off`.
 
 - **Draft:** the borrower, or an official for them, names the amount, purpose and guarantors with their pledges. Each
   guarantor accepts (within their free savings) or declines.
@@ -195,6 +198,15 @@ generated postings: every entry balances, and the trial balance is always zero.
   not the borrower, approves or rejects it. Rejecting closes the loan.
 - **Cancelling:** the borrower or an official can withdraw a draft, submitted or approved loan; a waiting approval is
   closed as withdrawn.
+- **Default:** an official other than the borrower marks an active loan defaulted once its oldest unpaid installment
+  is 90 days late (the usual PAR90 line). Nothing is posted: the borrower still owes it and can still repay it, the
+  guarantors' pledges stay locked, and the borrower can't borrow again while it is open.
+- **Write-off** (ADR 0009, `loan_write_off`): an official asks, saying whether the guarantors pay first, and a
+  different official decides; the borrower takes no part. On approval, with the day's figures: each guarantor who
+  accepted pays up to their pledge from their savings, in the order they were named, until the principal is covered
+  (Dr 2000 for the guarantor, Cr 1100 for the borrower, as `guarantor_recovery`); what is left is a loss (Dr 5200 Loan
+  losses, Cr 1100, as `loan_written_off`). Unpaid interest and penalties were never income (ADR 0004), so nothing is
+  reversed. The loan closes as `written_off`, which frees the pledges. Repaying a written-off loan is not supported yet.
 - **Disbursement:** the treasurer pays out by cash or M-Pesa on a date not in the future. The installments fall due
   monthly from that date (31 January → 28 February, 31 March, …).
 

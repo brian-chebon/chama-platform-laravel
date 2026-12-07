@@ -37,6 +37,7 @@ export default function Approvals({ to_decide, waiting_on_others }: Props) {
         fine_waiver: t('Fine waiver'),
         issue_resolution: t('Reconciliation issue'),
         loan_approval: t('Loan'),
+        loan_write_off: t('Loan write-off'),
         mgr_payout: t('Merry-go-round payout'),
         receipt_allocation: t('Payment to allocate'),
     };

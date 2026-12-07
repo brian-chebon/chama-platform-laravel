@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\V1;
 
+use App\Domain\Approvals\Enums\ApprovalAction;
 use App\Domain\Approvals\Models\Approval;
 use App\Domain\Loans\Models\Loan;
 use App\Domain\Loans\Models\LoanGuarantor;
@@ -67,7 +68,8 @@ final class LoanResource extends JsonResource
                 'received_on' => $r->received_on->toDateString(),
             ])->values()),
             'approval' => $this->whenLoaded('approvals', function (): ?array {
-                $latest = $this->approvals->sortByDesc('created_at')->first();
+                // The decision on the loan itself; a write-off request is shown on the web loan page only.
+                $latest = $this->approvals->where('action', ApprovalAction::LoanApproval)->sortByDesc('created_at')->first();
 
                 return $latest instanceof Approval ? [
                     'id' => $latest->id,

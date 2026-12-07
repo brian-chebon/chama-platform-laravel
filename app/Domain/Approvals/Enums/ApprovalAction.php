@@ -18,6 +18,9 @@ enum ApprovalAction: string
     /** A second official approves a recommended loan (SPEC §7). */
     case LoanApproval = 'loan_approval';
 
+    /** A second official agrees to write off a defaulted loan (SPEC §7). */
+    case LoanWriteOff = 'loan_write_off';
+
     /** A second official approves paying a member their merry-go-round round (SPEC §8). */
     case MgrPayout = 'mgr_payout';
 

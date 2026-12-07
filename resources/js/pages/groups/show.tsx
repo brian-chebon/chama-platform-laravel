@@ -94,6 +94,7 @@ export default function GroupHome({
         fine_waiver: t('Fine waivers'),
         issue_resolution: t('Reconciliation issues'),
         loan_approval: t('Loans to approve'),
+        loan_write_off: t('Loans to write off'),
         mgr_payout: t('Merry-go-round payouts'),
         receipt_allocation: t('Payments to allocate'),
     };

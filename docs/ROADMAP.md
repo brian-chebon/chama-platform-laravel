@@ -173,6 +173,12 @@ Section references (§) point to `docs/SPEC.md`.
   - 2026-12-04: web pages (`groups/loans`, `groups/loan`): products for the chair and treasurer, applying with
     guarantors, each next step by role, the schedule and repayments; the demo seeds a loan in each state. The Kiswahili
     strings for the loan pages need Brian's review.
+  - 2026-12-07: defaulting and write-off. An official other than the borrower marks an active loan defaulted at 90
+    days late (nothing posted; the borrower can still pay). Two officials write it off (`loan_write_off`): when asked,
+    the guarantors' pledges come out of their savings first (Dr 2000, Cr 1100), and the rest goes to the new expense
+    account 5200 Loan losses (a migration adds it to every group). The loan page has the steps, days late and how a
+    written-off loan was closed; the approvals inbox lists the request. Still to do: repaying a written-off loan
+    (recovery income), and telling guarantors before their savings are taken.
 - [ ] Merry-go-round cycles and slots (§8).
   - 2026-12-04: cycles on a pot schedule (random draw or fixed order), slots with payout dates, swaps (both members
     + an official), two-official payouts from each recipient's 2100 line, skips, `GET groups/{g}/merry-go-round` and

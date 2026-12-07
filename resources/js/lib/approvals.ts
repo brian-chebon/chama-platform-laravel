@@ -7,6 +7,7 @@ import { index as reconciliation } from '@/routes/groups/reconciliation';
 export function approvalHref(action: string, group: string): string | null {
     switch (action) {
         case 'loan_approval':
+        case 'loan_write_off':
             return loans(group).url;
         case 'mgr_payout':
             return merryGoRound(group).url;

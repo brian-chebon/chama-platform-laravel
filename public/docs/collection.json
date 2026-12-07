@@ -474,7 +474,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "The group, your membership, your balances, and where you stand on each contribution schedule, with its `next_due` date and your amount (null for per-meeting or ended schedules). Officials also get the group's totals and `approvals_waiting`: the requests another official made that they may decide, in all and by kind (`fine_waiver`, `issue_resolution`, `loan_approval`, `mgr_payout`, `receipt_allocation`)."
+                        "description": "The group, your membership, your balances, and where you stand on each contribution schedule, with its `next_due` date and your amount (null for per-meeting or ended schedules). Officials also get the group's totals and `approvals_waiting`: the requests another official made that they may decide, in all and by kind (`fine_waiver`, `issue_resolution`, `loan_approval`, `loan_write_off`, `mgr_payout`, `receipt_allocation`)."
                     },
                     "response": [
                         {

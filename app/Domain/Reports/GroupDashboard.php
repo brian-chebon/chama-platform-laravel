@@ -220,9 +220,7 @@ final readonly class GroupDashboard
                 fn (Money $sum, LoanInstallment $i): Money => $sum->plus($i->principal_minor->minus($i->principal_paid_minor)),
                 Money::zero(),
             );
-            $oldestUnpaid = $loan->installments->filter(fn (LoanInstallment $i): bool => $i->paid_on === null)->min(fn (LoanInstallment $i): string => $i->due_on->toDateString());
-            $daysLate = $oldestUnpaid === null ? 0 : max(0, (int) CarbonImmutable::parse($oldestUnpaid)->diffInDays($today, false));
-            $key = $this->bucketFor($daysLate);
+            $key = $this->bucketFor($loan->daysLate($today));
             $counts[$key] = ($counts[$key] ?? 0) + 1;
             $principals[$key] = ($principals[$key] ?? Money::zero())->plus($principal);
         }

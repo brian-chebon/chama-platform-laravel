@@ -2,11 +2,14 @@ import { Form, Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import LoanCancellationController from '@/actions/App/Http/Controllers/Web/Groups/Loans/LoanCancellationController';
 import LoanDecisionController from '@/actions/App/Http/Controllers/Web/Groups/Loans/LoanDecisionController';
+import LoanDefaultController from '@/actions/App/Http/Controllers/Web/Groups/Loans/LoanDefaultController';
 import LoanDisbursementController from '@/actions/App/Http/Controllers/Web/Groups/Loans/LoanDisbursementController';
 import LoanGuaranteeController from '@/actions/App/Http/Controllers/Web/Groups/Loans/LoanGuaranteeController';
 import LoanRecommendationController from '@/actions/App/Http/Controllers/Web/Groups/Loans/LoanRecommendationController';
 import LoanRepaymentController from '@/actions/App/Http/Controllers/Web/Groups/Loans/LoanRepaymentController';
 import LoanSubmissionController from '@/actions/App/Http/Controllers/Web/Groups/Loans/LoanSubmissionController';
+import LoanWriteOffController from '@/actions/App/Http/Controllers/Web/Groups/Loans/LoanWriteOffController';
+import LoanWriteOffDecisionController from '@/actions/App/Http/Controllers/Web/Groups/Loans/LoanWriteOffDecisionController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import {
@@ -19,12 +22,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTrans } from '@/hooks/use-trans';
-import type { Loan } from '@/types';
+import type { Loan, Money } from '@/types';
 
 type Props = {
     loan: Loan;
     today: string;
     problems: string[];
+    /** How late the oldest unpaid installment is, for an active or defaulted loan. */
+    days_late: number;
+    write_off: {
+        maker: string;
+        reason: string;
+        from_guarantors: boolean;
+    } | null;
+    written_off: { on: string | null; recovered: Money; lost: Money } | null;
     can: {
         answer: boolean;
         submit: boolean;
@@ -33,13 +44,24 @@ type Props = {
         decide: boolean;
         disburse: boolean;
         repay: boolean;
+        mark_defaulted: boolean;
+        request_write_off: boolean;
+        decide_write_off: boolean;
     };
 };
 
 const selectClass =
     'h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs';
 
-export default function LoanPage({ loan, today, problems, can }: Props) {
+export default function LoanPage({
+    loan,
+    today,
+    problems,
+    days_late,
+    write_off,
+    written_off,
+    can,
+}: Props) {
     const { currentGroup } = usePage().props;
     const t = useTrans();
 
@@ -48,7 +70,7 @@ export default function LoanPage({ loan, today, problems, can }: Props) {
     }
 
     const args = { group: currentGroup.id, loan: loan.id };
-    const anyAction = Object.values(can).some(Boolean);
+    const anyAction = Object.values(can).some(Boolean) || write_off !== null;
 
     return (
         <>
@@ -107,6 +129,26 @@ export default function LoanPage({ loan, today, problems, can }: Props) {
                             <Term label={t('Paid out on')}>
                                 {loan.disbursed_on ?? '—'}
                             </Term>
+                            {written_off && (
+                                <>
+                                    <Term label={t('Written off on')}>
+                                        {written_off.on ?? '—'}
+                                    </Term>
+                                    <Term label={t('Taken from guarantors')}>
+                                        {written_off.recovered.formatted}
+                                    </Term>
+                                    <Term label={t('Lost')}>
+                                        {written_off.lost.formatted}
+                                    </Term>
+                                </>
+                            )}
+                            {days_late > 0 && (
+                                <Term label={t('Days late')}>
+                                    <span className="text-destructive">
+                                        {days_late}
+                                    </span>
+                                </Term>
+                            )}
                         </dl>
 
                         <section className="space-y-2">
@@ -506,6 +548,145 @@ export default function LoanPage({ loan, today, problems, can }: Props) {
                                             >
                                                 {t('Record repayment')}
                                             </Button>
+                                        </Step>
+                                    )}
+                                </Form>
+                            )}
+
+                            {can.mark_defaulted && (
+                                <Form {...LoanDefaultController.form(args)}>
+                                    {({ processing, errors }) => (
+                                        <Step
+                                            title={t(
+                                                'A payment is :days days late. Mark the loan defaulted; the borrower still owes it and can still pay.',
+                                                { days: days_late },
+                                            )}
+                                        >
+                                            <InputError message={errors.loan} />
+                                            <Button
+                                                variant="destructive"
+                                                disabled={processing}
+                                                className="w-full"
+                                            >
+                                                {t('Mark defaulted')}
+                                            </Button>
+                                        </Step>
+                                    )}
+                                </Form>
+                            )}
+
+                            {can.request_write_off && (
+                                <Form {...LoanWriteOffController.form(args)}>
+                                    {({ processing, errors }) => (
+                                        <Step
+                                            title={t(
+                                                'Ask to write it off. A second official decides.',
+                                            )}
+                                        >
+                                            <Label htmlFor="write_off_reason">
+                                                {t('Why')}
+                                            </Label>
+                                            <Input
+                                                id="write_off_reason"
+                                                name="reason"
+                                                required
+                                                maxLength={255}
+                                            />
+                                            <label className="flex items-start gap-2">
+                                                <input
+                                                    type="checkbox"
+                                                    name="from_guarantors"
+                                                    value="1"
+                                                    defaultChecked
+                                                    className="mt-1"
+                                                />
+                                                <span>
+                                                    {t(
+                                                        "First take each guarantor's pledge from their savings",
+                                                    )}
+                                                </span>
+                                            </label>
+                                            <InputError
+                                                message={
+                                                    errors.loan ?? errors.reason
+                                                }
+                                            />
+                                            <Button
+                                                variant="destructive"
+                                                disabled={processing}
+                                                className="w-full"
+                                            >
+                                                {t('Ask to write off')}
+                                            </Button>
+                                        </Step>
+                                    )}
+                                </Form>
+                            )}
+
+                            {write_off && (
+                                <div className="space-y-1 rounded-xl border p-4 text-sm">
+                                    <p>
+                                        {t(
+                                            ':name asked to write it off: “:reason”',
+                                            {
+                                                name: write_off.maker,
+                                                reason: write_off.reason,
+                                            },
+                                        )}
+                                    </p>
+                                    <p className="text-muted-foreground">
+                                        {write_off.from_guarantors
+                                            ? t(
+                                                  "The guarantors' pledges are taken from their savings first; the rest is a loss.",
+                                              )
+                                            : t(
+                                                  'All the principal still owed is a loss; the guarantors keep their savings.',
+                                              )}
+                                    </p>
+                                </div>
+                            )}
+
+                            {can.decide_write_off && (
+                                <Form
+                                    {...LoanWriteOffDecisionController.form(
+                                        args,
+                                    )}
+                                >
+                                    {({ processing, errors }) => (
+                                        <Step
+                                            title={t(
+                                                'Write it off or keep it defaulted.',
+                                            )}
+                                        >
+                                            <Label htmlFor="write_off_note">
+                                                {t('Note')}
+                                            </Label>
+                                            <Input
+                                                id="write_off_note"
+                                                name="note"
+                                                maxLength={255}
+                                            />
+                                            <InputError message={errors.loan} />
+                                            <div className="flex gap-2">
+                                                <Button
+                                                    name="approve"
+                                                    value="1"
+                                                    variant="destructive"
+                                                    disabled={processing}
+                                                    className="flex-1"
+                                                >
+                                                    {t('Write off')}
+                                                </Button>
+                                                <Button
+                                                    name="approve"
+                                                    value="0"
+                                                    variant="outline"
+                                                    disabled={processing}
+                                                    className="flex-1"
+                                                >
+                                                    {t('Keep it defaulted')}
+                                                </Button>
+                                            </div>
                                         </Step>
                                     )}
                                 </Form>

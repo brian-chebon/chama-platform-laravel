@@ -81,6 +81,16 @@ final class InvalidLoan extends DomainException implements DomainRuleViolation
         return new self('The borrower can\'t take part in deciding their own loan.');
     }
 
+    public static function notOfficial(): self
+    {
+        return new self('Only an official can do that.');
+    }
+
+    public static function notLateEnough(int $after, int $late): self
+    {
+        return new self("A loan can be marked defaulted when a payment is {$after} days late; this one is {$late}.");
+    }
+
     public static function futureDate(): self
     {
         return new self('That date is in the future.');

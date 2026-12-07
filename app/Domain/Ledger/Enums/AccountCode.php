@@ -24,6 +24,9 @@ enum AccountCode: string
     case MpesaCharges = '5000';
     case OperatingExpenses = '5100';
 
+    /** Principal written off on defaulted loans that the guarantors didn't cover (SPEC §7). */
+    case LoanLosses = '5200';
+
     public function label(): string
     {
         return match ($this) {
@@ -41,6 +44,7 @@ enum AccountCode: string
             self::FeesIncome => 'Fees income',
             self::MpesaCharges => 'M-Pesa and bank charges',
             self::OperatingExpenses => 'Operating expenses',
+            self::LoanLosses => 'Loan losses (written off)',
         };
     }
 
