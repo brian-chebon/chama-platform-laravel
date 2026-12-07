@@ -9,7 +9,7 @@
             "timezone": "Africa/Nairobi"
         },
         "my_membership": {
-            "id": "01je6q4m2z0000000000000016",
+            "id": "01je6q4m2z0000000000000017",
             "member_no": "0001",
             "role": "chairperson",
             "status": "active",
@@ -53,10 +53,10 @@
         "my_contributions": [
             {
                 "schedule": {
-                    "id": "01je6q4m2z0000000000000018",
+                    "id": "01je6q4m2z0000000000000019",
                     "name": "Monthly savings"
                 },
-                "member_id": "01je6q4m2z0000000000000016",
+                "member_id": "01je6q4m2z0000000000000017",
                 "expected": {
                     "minor": 400000,
                     "currency": "KES",

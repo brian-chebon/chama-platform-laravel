@@ -13,6 +13,7 @@ use App\Domain\Shared\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia as Assert;
+use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\InteractsWithPayments;
 
 // Live mode (SPEC §9, §15): on the meeting day, while it is open, everyone sees the marks and the day's money add up.
@@ -41,20 +42,33 @@ it('shows a member the live board on the day: marks, and the money counted today
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('meeting.counts.present', 1)
-            ->where('live.day', '2026-04-10')
-            ->where('live.members', 3)
-            ->where('live.collected.minor', 150_000)
-            ->where('live.payments', 2));
+            ->where('meeting.live.day', '2026-04-10')
+            ->where('meeting.live.members', 3)
+            ->where('meeting.live.collected.minor', 150_000)
+            ->where('meeting.live.payments', 2));
 });
 
 it('has no live board on another day, or once the meeting is closed', function (): void {
     $this->actingAs($this->member->user)
         ->get(route('groups.meetings.show', [$this->group->id, $this->lastWeek->id]))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('live', null));
+        ->assertInertia(fn (Assert $page): Assert => $page->where('meeting.live', null));
 
     $this->inGroup(fn () => resolve(CloseMeeting::class)->handle($this->today, $this->treasurer));
 
     $this->actingAs($this->member->user)
         ->get(route('groups.meetings.show', [$this->group->id, $this->today->id]))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('live', null));
+        ->assertInertia(fn (Assert $page): Assert => $page->where('meeting.live', null));
+});
+
+it('gives the app the same board on the meeting, by API', function (): void {
+    Sanctum::actingAs($this->member->user);
+
+    $this->getJson("/api/v1/groups/{$this->group->id}/meetings/{$this->today->id}")->assertOk()
+        ->assertJsonPath('data.live.day', '2026-04-10')
+        ->assertJsonPath('data.live.members', 3)
+        ->assertJsonPath('data.live.collected.minor', 150_000)
+        ->assertJsonPath('data.live.collected.formatted', 'KES 1,500.00')
+        ->assertJsonPath('data.live.payments', 2);
+    $this->getJson("/api/v1/groups/{$this->group->id}/meetings/{$this->lastWeek->id}")->assertOk()
+        ->assertJsonPath('data.live', null);
 });

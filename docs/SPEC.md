@@ -271,6 +271,9 @@ twice: against the calculator, and on the installments of a loan actually disbur
     meeting; an apology is never fined), and makes attendance final. A cancelled meeting fines nobody.
   - The app marks attendance and saves minute drafts offline (§14); `meeting` is a synced model.
 - **Live mode:** the treasurer records cash and everyone sees it live (§15).
+  - On the meeting day, while it is open, every meeting read (web and API) carries a `live` board: active members, and
+    the money counted that day and in how many payments. Totals only; who paid what stays on the pages that check who
+    may see it. Null on any other day.
 - **Minutes:** typed text, or a voice note that becomes a transcript (§21) and then an AI summary (§20).
   - The secretary reviews before publishing; status is draft → reviewed → published. Any official writes the draft;
     the secretary or the chairperson reviews and publishes. Editing reviewed minutes makes them a draft again, and

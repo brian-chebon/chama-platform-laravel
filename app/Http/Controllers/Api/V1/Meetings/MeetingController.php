@@ -63,7 +63,7 @@ final class MeetingController extends Controller
         return new MeetingResource($meeting->load(self::DETAIL))->response()->setStatusCode(201);
     }
 
-    #[Endpoint('Show a meeting')]
+    #[Endpoint('Show a meeting', 'On the meeting day, while the meeting is open, `live` holds the live board: how many active members there are, and the money counted that day and in how many payments. It is null on any other day.')]
     #[ResponseFromFile('docs/api/responses/meetings.show.json')]
     public function show(Meeting $meeting): MeetingResource
     {

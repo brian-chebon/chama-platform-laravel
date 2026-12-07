@@ -10,6 +10,7 @@ import type { Translate } from '@/hooks/use-trans';
 import { useTrans } from '@/hooks/use-trans';
 import { meetingTime } from '@/lib/meetings';
 import { show } from '@/routes/groups/meetings';
+import type { Money } from '@/types';
 
 export type Meeting = {
     id: string;
@@ -22,6 +23,13 @@ export type Meeting = {
     cancel_reason: string | null;
     counts: Record<'present' | 'late' | 'absent' | 'apology', number>;
     my_attendance: AttendanceStatus | null;
+    /** On the meeting day while it is open (SPEC §9 live mode); null otherwise. */
+    live: {
+        day: string;
+        members: number;
+        collected: Money;
+        payments: number;
+    } | null;
     attendance?: {
         member: { id: string; member_no: string; name: string };
         status: AttendanceStatus;

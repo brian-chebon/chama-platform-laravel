@@ -19,7 +19,6 @@ import { useTrans } from '@/hooks/use-trans';
 import { meetingTime } from '@/lib/meetings';
 import { debounce } from '@/lib/realtime';
 import type { AttendanceStatus, Meeting } from '@/pages/groups/meetings';
-import type { Money } from '@/types';
 import { attendanceLabel, meetingStatusLabel } from '@/pages/groups/meetings';
 
 type Props = {
@@ -28,16 +27,8 @@ type Props = {
     me: { canRun: boolean; canPublish: boolean };
     started: boolean;
     timezone: string;
-    live: LiveBoard | null;
     /** Officials only (SPEC §20b). */
     ai: AiPanel | null;
-};
-
-type LiveBoard = {
-    day: string;
-    members: number;
-    collected: Money;
-    payments: number;
 };
 
 const statuses: AttendanceStatus[] = ['present', 'late', 'absent', 'apology'];
@@ -51,9 +42,9 @@ export default function MeetingPage({
     me,
     started,
     timezone,
-    live,
     ai,
 }: Props) {
+    const live = meeting.live;
     const { currentGroup, locale, errors } = usePage<{
         errors: Record<string, string>;
     }>().props;
@@ -62,7 +53,7 @@ export default function MeetingPage({
     const bodyRef = useRef<HTMLTextAreaElement>(null);
     const resolutionsRef = useRef<HTMLTextAreaElement>(null);
     const refresh = useMemo(
-        () => debounce(() => router.reload({ only: ['meeting', 'live'] }), 300),
+        () => debounce(() => router.reload({ only: ['meeting'] }), 300),
         [],
     );
 

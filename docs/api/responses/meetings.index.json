@@ -1,7 +1,7 @@
 {
     "data": [
         {
-            "id": "01je6q4m2z0000000000000136",
+            "id": "01je6q4m2z0000000000000137",
             "title": "May meeting",
             "scheduled_at": "2026-05-03T11:00:00+00:00",
             "location": null,
@@ -16,10 +16,11 @@
                 "apology": 0
             },
             "my_attendance": null,
+            "live": null,
             "minutes": null
         },
         {
-            "id": "01je6q4m2z0000000000000113",
+            "id": "01je6q4m2z0000000000000114",
             "title": "April meeting",
             "scheduled_at": "2026-04-05T11:00:00+00:00",
             "location": "Neema's home, Kisumu",
@@ -34,6 +35,7 @@
                 "apology": 0
             },
             "my_attendance": "absent",
+            "live": null,
             "minutes": {
                 "status": "published",
                 "body": "Present: 2 of 3, one late.\nContributions for March were received.",

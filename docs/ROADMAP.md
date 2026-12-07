@@ -198,6 +198,8 @@ Section references (§) point to `docs/SPEC.md`.
     prop; the meeting page has a live board on the day (marked, not yet marked, money counted today), and the grid,
     group home and inbox count update live. API: `GET realtime`, `POST broadcasting/auth`. Sail runs a `reverb`
     service; production runs one behind nginx's `/app/`.
+  - 2026-12-07: the live board is part of the meeting itself (`live` on `GET meetings/{id}` and the lists), built by
+    `LiveBoard` for the web page and the app alike, so the phone can show the same board.
 - [x] Meetings and attendance (absence fines included). Text minutes (§9).
   - 2026-12-05: `app/Domain/Meetings`: scheduling, attendance (last mark wins), closing (unmarked members become
     absent; absence and late-arrival rules charge fines per rule, member and meeting; apologies never), cancelling,

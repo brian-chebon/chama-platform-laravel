@@ -197,6 +197,20 @@
                     "currency": "KES",
                     "formatted": "KES 0.00"
                 }
+            },
+            {
+                "code": "5200",
+                "name": "Loan losses (written off)",
+                "debit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                },
+                "credit": {
+                    "minor": 0,
+                    "currency": "KES",
+                    "formatted": "KES 0.00"
+                }
             }
         ],
         "debit": {

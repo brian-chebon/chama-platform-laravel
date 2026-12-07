@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Web\Groups\Meetings;
 
 use App\Domain\Ai\AiBudget;
 use App\Domain\Ai\Models\MinutesSummary;
-use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Groups\Enums\MembershipStatus;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Meetings\Actions\ScheduleMeeting;
@@ -14,7 +13,6 @@ use App\Domain\Meetings\Enums\MeetingStatus;
 use App\Domain\Meetings\MeetingPermissions;
 use App\Domain\Meetings\Models\Meeting;
 use App\Domain\Shared\DomainRuleViolation;
-use App\Domain\Shared\Money;
 use App\Http\Controllers\Api\V1\Meetings\MeetingController as ApiMeetingController;
 use App\Http\Resources\V1\MeetingResource;
 use App\Http\Resources\V1\MinutesSummaryResource;
@@ -61,7 +59,6 @@ final class MeetingController extends MeetingStepController
             'me' => ['canRun' => MeetingPermissions::canRun($me), 'canPublish' => MeetingPermissions::canPublish($me)],
             'started' => $meeting->scheduled_at->isPast(),
             'timezone' => $this->currentGroup->get()->timezone,
-            'live' => $this->liveBoard($meeting),
             'ai' => fn (): ?array => $this->aiSummary($meeting, $me),
         ]);
     }
@@ -87,30 +84,6 @@ final class MeetingController extends MeetingStepController
             'remaining' => $budget->remaining($group),
             'cap' => $budget->cap(),
             'summary' => $summary instanceof MinutesSummary ? new MinutesSummaryResource($summary)->resolve() : null,
-        ];
-    }
-
-    /**
-     * Live mode: on the meeting day, while the meeting is open, everyone sees how many are marked and the money counted
-     * that day rise as officials mark attendance and the treasurer records cash. Totals only: who paid what stays on
-     * the pages that check who may see it.
-     *
-     * @return array{day: string, members: int, collected: Money, payments: int}|null
-     */
-    private function liveBoard(Meeting $meeting): ?array
-    {
-        $timezone = $this->currentGroup->get()->timezone;
-        $day = CarbonImmutable::instance($meeting->scheduled_at)->setTimezone($timezone)->toDateString();
-
-        if ($meeting->status !== MeetingStatus::Scheduled || $day !== CarbonImmutable::now($timezone)->toDateString()) {
-            return null;
-        }
-
-        return [
-            'day' => $day,
-            'members' => Membership::query()->active()->count(),
-            'collected' => Money::ofMinor((int) Contribution::query()->counted()->where('received_on', $day)->sum('amount_minor')),
-            'payments' => Contribution::query()->counted()->where('received_on', $day)->count(),
         ];
     }
 

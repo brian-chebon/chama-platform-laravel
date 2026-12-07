@@ -6,15 +6,16 @@ namespace App\Http\Resources\V1;
 
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Meetings\Enums\AttendanceStatus;
+use App\Domain\Meetings\LiveBoard;
 use App\Domain\Meetings\Models\Meeting;
 use App\Domain\Meetings\Models\MeetingAttendance;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A meeting (SPEC §9, §13): what, when and where, the attendance counts and the reader's own mark, and the minutes
- * once published. Officials also get every member's mark and the minutes at any stage, which the app needs to mark
- * attendance and edit the draft offline.
+ * A meeting (SPEC §9, §13): what, when and where, the attendance counts and the reader's own mark, the live board on
+ * the day ({@see LiveBoard}), and the minutes once published. Officials also get every member's mark and the minutes at
+ * any stage, which the app needs to mark attendance and edit the draft offline.
  *
  * @mixin Meeting
  */
@@ -45,6 +46,7 @@ final class MeetingResource extends JsonResource
                 ->mapWithKeys(fn (AttendanceStatus $s): array => [$s->value => $marks->where('status', $s)->count()])
                 ->all(),
             'my_attendance' => $mine?->status->value,
+            'live' => resolve(LiveBoard::class)->for($this->resource),
             'attendance' => $this->when($official, fn (): array => $marks
                 ->sortBy(fn (MeetingAttendance $m): string => $m->member->member_no)
                 ->map(fn (MeetingAttendance $m): array => [
