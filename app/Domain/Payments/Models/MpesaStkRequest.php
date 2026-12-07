@@ -6,8 +6,10 @@ namespace App\Domain\Payments\Models;
 
 use App\Domain\Contributions\Models\Contribution;
 use App\Domain\Contributions\Models\ContributionSchedule;
+use App\Domain\Fines\Models\Fine;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\BelongsToGroup;
+use App\Domain\Loans\Models\Loan;
 use App\Domain\Payments\Enums\ReconciliationIssueType;
 use App\Domain\Payments\Enums\StkStatus;
 use App\Domain\Payments\HeldInSuspense;
@@ -29,7 +31,9 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $group_id
  * @property string $member_id
- * @property string $schedule_id
+ * @property string|null $schedule_id
+ * @property string|null $fine_id
+ * @property string|null $loan_id
  * @property Money $amount_minor
  * @property string $phone_masked
  * @property string $account_reference
@@ -51,11 +55,13 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Membership $member
- * @property-read ContributionSchedule $schedule
+ * @property-read ContributionSchedule|null $schedule
+ * @property-read Fine|null $fine
+ * @property-read Loan|null $loan
  * @property-read Contribution|null $contribution
  */
 #[Fillable([
-    'member_id', 'schedule_id', 'amount_minor', 'phone_masked', 'account_reference', 'status', 'merchant_request_id',
+    'member_id', 'schedule_id', 'fine_id', 'loan_id', 'amount_minor', 'phone_masked', 'account_reference', 'status', 'merchant_request_id',
     'checkout_request_id', 'result_code', 'result_desc', 'mpesa_receipt', 'paid_amount_minor', 'paid_at',
     'contribution_id', 'journal_entry_id', 'allocated_at', 'requested_by', 'idempotency_key', 'queries', 'settled_at',
 ])]
@@ -93,6 +99,46 @@ class MpesaStkRequest extends Model implements HeldInSuspense
     public function schedule(): BelongsTo
     {
         return $this->belongsTo(ContributionSchedule::class, 'schedule_id');
+    }
+
+    /**
+     * @return BelongsTo<Fine, $this>
+     */
+    public function fine(): BelongsTo
+    {
+        return $this->belongsTo(Fine::class);
+    }
+
+    /**
+     * @return BelongsTo<Loan, $this>
+     */
+    public function loan(): BelongsTo
+    {
+        return $this->belongsTo(Loan::class);
+    }
+
+    /**
+     * What the prompt pays for: `contribution`, `fine` or `loan` (StkTarget).
+     */
+    public function purpose(): string
+    {
+        return match (true) {
+            $this->fine_id !== null => 'fine',
+            $this->loan_id !== null => 'loan',
+            default => 'contribution',
+        };
+    }
+
+    /**
+     * The words for what it pays, in the reader's language: the schedule's name, the fine's reason, or the loan.
+     */
+    public function purposeName(): string
+    {
+        return match ($this->purpose()) {
+            'fine' => __('Fine: :reason', ['reason' => $this->fine->reason ?? '']),
+            'loan' => __('Loan repayment'),
+            default => $this->schedule->name ?? '',
+        };
     }
 
     /**

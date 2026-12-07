@@ -303,7 +303,10 @@ twice: against the calculator, and on the installments of a loan actually disbur
   - `Password = base64(Shortcode + Passkey + Timestamp)`, with `Timestamp` as `YYYYMMDDHHmmss` in EAT.
   - `TransactionType` is `CustomerPayBillOnline` (paybill) or `CustomerBuyGoodsOnline` (till).
   - Phone numbers go in `2547…`/`2541…` form, with no plus sign. Prompts go to Kenyan numbers only.
-  - `AccountReference` is the member number (at most 12 characters). `TransactionDesc` is the schedule name, cut to 13.
+  - A prompt pays one thing: a contribution to a schedule, one of the member's own fines, or a repayment on their own
+    loan, never more than is owed on the fine or loan.
+  - `AccountReference` is the member number (at most 12 characters). `TransactionDesc` is the schedule name cut to 13,
+    or "Fine" or "Loan".
   - Amounts are whole shillings, KES 1 to 250,000.
   - One open prompt per member, and 10 prompts an hour per person.
   - For a till, `PartyB` is the till number and `BusinessShortCode` the store number.
@@ -315,8 +318,10 @@ twice: against the calculator, and on the installments of a loan actually disbur
     once.
   - `ProcessStkCallback` (queue `payments`) then finds the request's group by CheckoutRequestID and settles it with
     the row locked:
-    - `ResultCode 0` records an M-Pesa contribution (Dr 1000, Cr the schedule's account) for the amount Safaricom
-      reports. If the member left or the schedule closed while the prompt was open, the money goes to 2900 instead.
+    - `ResultCode 0` records an M-Pesa contribution (Dr 1000, Cr the schedule's account), fine payment (Cr 1200) or
+      loan repayment (penalty, interest, then principal) for the amount Safaricom reports. If the member left, the
+      schedule closed, or the fine or loan was settled another way while the prompt was open, the money goes to 2900
+      instead.
     - Anything else marks the request failed.
     - Paid is final. A late success still turns a failed request into paid, because the money is real.
   - Repeats are harmless: the CheckoutRequestID is the contribution's idempotency key, and the receipt is unique.

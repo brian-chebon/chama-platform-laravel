@@ -39,10 +39,12 @@ final readonly class PayFine
         Money $amount,
         PaymentMethod $method,
         CarbonImmutable $receivedOn,
-        Membership $by,
+        ?Membership $by,
         ?string $idempotencyKey = null,
     ): FinePayment {
-        if ($by->role !== MembershipRole::Treasurer || ! $by->isActive()) {
+        // The treasurer records money handed over; a member's own M-Pesa prompt has no official, Safaricom vouches
+        // for it (SPEC §10).
+        if ($by instanceof Membership ? $by->role !== MembershipRole::Treasurer || ! $by->isActive() : $method !== PaymentMethod::Mpesa) {
             throw InvalidFine::notTreasurer();
         }
 
@@ -77,7 +79,7 @@ final readonly class PayFine
                 'amount_minor' => $amount,
                 'method' => $method,
                 'received_on' => $receivedOn->toDateString(),
-                'recorded_by' => $by->getKey(),
+                'recorded_by' => $by?->getKey(),
                 'idempotency_key' => $idempotencyKey,
             ]);
             $payment->setAttribute('id', (string) Str::ulid());
@@ -92,7 +94,7 @@ final readonly class PayFine
                 effectiveDate: $receivedOn,
                 idempotencyKey: "fine-payment:{$payment->getKey()}",
                 source: $payment,
-                createdBy: $by->user_id,
+                createdBy: $by?->user_id,
             ));
 
             $payment->setAttribute('journal_entry_id', $entry->getKey());

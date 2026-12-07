@@ -130,6 +130,12 @@ Section references (§) point to `docs/SPEC.md`.
     against the real sandbox to confirm the response shapes (SPEC §10, "What is verified").
   - 2026-12-05: `POST payments/stk` takes an `Idempotency-Key` (SPEC §13), so the app's retry after a dropped
     connection gets the first payment back instead of a second prompt.
+  - 2026-12-07: the same prompt pays a member's own fine (`fine_id`) or a repayment on their own loan (`loan_id`), up
+    to what is owed on it; exactly one of `schedule_id`, `fine_id` and `loan_id` (a database CHECK holds that too).
+    A paid prompt is a fine payment (Dr 1000, Cr 1200) or a loan repayment (penalty, interest, then principal) with
+    no official named, since Safaricom vouches for it; if the fine or loan was settled another way while the prompt
+    was open, the money goes to 2900 for two officials, as with contributions. Payments now say what they pay in
+    `for` (`type`, `id`, `name`); `schedule` is null for fines and loans.
 - [x] C2B (§10, §4):
   - register URLs, validation and confirmation;
   - the 2900 suspense account, and allocation with two approvals.

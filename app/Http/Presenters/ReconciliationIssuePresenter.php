@@ -88,7 +88,7 @@ final readonly class ReconciliationIssuePresenter
                 'reason' => null,
                 'payer' => $subject->phone_masked,
                 'member' => $this->member($subject->member),
-                'schedule' => $subject->schedule->name,
+                'schedule' => $subject->purposeName(),
             ];
         }
 

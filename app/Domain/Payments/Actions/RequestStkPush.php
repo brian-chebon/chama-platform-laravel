@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Payments\Actions;
 
 use App\Domain\Contributions\Models\ContributionSchedule;
+use App\Domain\Fines\Models\Fine;
 use App\Domain\Groups\Models\Membership;
 use App\Domain\Groups\Tenancy\CurrentGroup;
 use App\Domain\Identity\PhoneNumber;
+use App\Domain\Loans\Enums\LoanStatus;
+use App\Domain\Loans\Models\Loan;
+use App\Domain\Loans\Models\LoanInstallment;
 use App\Domain\Payments\Enums\StkStatus;
 use App\Domain\Payments\Exceptions\IdempotencyKeyReused;
 use App\Domain\Payments\Exceptions\PaymentRefused;
@@ -18,6 +22,7 @@ use App\Domain\Payments\Gateway\StkPush;
 use App\Domain\Payments\Jobs\QueryStkStatus;
 use App\Domain\Payments\Models\MpesaStkRequest;
 use App\Domain\Payments\MpesaAccounts;
+use App\Domain\Payments\StkTarget;
 use App\Domain\Shared\Money;
 use App\Models\User;
 use Illuminate\Contracts\Config\Repository as Config;
@@ -25,13 +30,14 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
- * Sends an M-Pesa Express prompt to a member's phone for a contribution (SPEC §10).
+ * Sends an M-Pesa Express prompt to a member's phone for a contribution, one of their fines, or a repayment on their
+ * loan (SPEC §10).
  *
  * The request row is written before Safaricom is called, so even a crash mid-call leaves a trace. Nothing is posted
  * here: money is only recorded when Safaricom says it arrived. A status query is queued for when the callback is late.
  *
  * With an idempotency key, a repeat (the app retrying after a dropped connection) gets the first request back, however
- * it ended, and Safaricom is not called again. The same key for a different schedule or amount is refused.
+ * it ended, and Safaricom is not called again. The same key for a different target or amount is refused.
  */
 final readonly class RequestStkPush
 {
@@ -49,7 +55,7 @@ final readonly class RequestStkPush
     ) {}
 
     /**
-     * The returned request was made earlier, by the same key, when `wasRecentlyCreated` is false.
+     * A prompt for a contribution to $schedule.
      *
      * @throws IdempotencyKeyReused
      */
@@ -61,14 +67,30 @@ final readonly class RequestStkPush
         ?User $requestedBy = null,
         ?string $idempotencyKey = null,
     ): MpesaStkRequest {
-        // Before the checks: a replay answers what happened, even if the member or schedule has changed since.
-        $earlier = $this->earlier($member, $schedule, $amount, $idempotencyKey);
+        return $this->prompt($member, StkTarget::contribution($schedule), $amount, $phone, $requestedBy, $idempotencyKey);
+    }
+
+    /**
+     * The returned request was made earlier, by the same key, when `wasRecentlyCreated` is false.
+     *
+     * @throws IdempotencyKeyReused
+     */
+    public function prompt(
+        Membership $member,
+        StkTarget $target,
+        Money $amount,
+        PhoneNumber $phone,
+        ?User $requestedBy = null,
+        ?string $idempotencyKey = null,
+    ): MpesaStkRequest {
+        // Before the checks: a replay answers what happened, even if the member or what they paid has changed since.
+        $earlier = $this->earlier($member, $target, $amount, $idempotencyKey);
 
         if ($earlier instanceof MpesaStkRequest) {
             return $earlier;
         }
 
-        $this->check($member, $schedule, $amount, $phone);
+        $this->check($member, $target, $amount, $phone);
         $account = $this->accounts->forCurrentGroup();
 
         // One open prompt per member: a second one would only be refused by Safaricom, and a double tap must not
@@ -81,7 +103,7 @@ final readonly class RequestStkPush
 
         try {
             // Again under the lock, for a repeat that arrived while the first was being written.
-            $earlier = $this->earlier($member, $schedule, $amount, $idempotencyKey);
+            $earlier = $this->earlier($member, $target, $amount, $idempotencyKey);
 
             if ($earlier instanceof MpesaStkRequest) {
                 return $earlier;
@@ -91,7 +113,7 @@ final readonly class RequestStkPush
 
             $request = MpesaStkRequest::query()->create([
                 'member_id' => $member->getKey(),
-                'schedule_id' => $schedule->getKey(),
+                ...$target->columns(),
                 'amount_minor' => $amount,
                 'phone_masked' => $phone->masked(),
                 'account_reference' => Str::limit($member->member_no, 12, ''),
@@ -108,7 +130,7 @@ final readonly class RequestStkPush
                 $phone,
                 $amount,
                 $request->account_reference,
-                Str::limit($schedule->name, 13, ''),
+                $target->description(),
                 $this->callbackUrl(),
             ));
         } catch (GatewayRefused|GatewayUnavailable $e) {
@@ -131,7 +153,7 @@ final readonly class RequestStkPush
     /**
      * @throws IdempotencyKeyReused
      */
-    private function earlier(Membership $member, ContributionSchedule $schedule, Money $amount, ?string $key): ?MpesaStkRequest
+    private function earlier(Membership $member, StkTarget $target, Money $amount, ?string $key): ?MpesaStkRequest
     {
         if ($key === null) {
             return null;
@@ -139,21 +161,29 @@ final readonly class RequestStkPush
 
         $earlier = MpesaStkRequest::query()->where('member_id', $member->getKey())->where('idempotency_key', $key)->first();
 
-        if ($earlier instanceof MpesaStkRequest && ($earlier->schedule_id !== $schedule->getKey() || ! $earlier->amount_minor->equals($amount))) {
+        if ($earlier instanceof MpesaStkRequest && (! $target->matches($earlier) || ! $earlier->amount_minor->equals($amount))) {
             throw IdempotencyKeyReused::forDifferentPayment();
         }
 
         return $earlier;
     }
 
-    private function check(Membership $member, ContributionSchedule $schedule, Money $amount, PhoneNumber $phone): void
+    private function check(Membership $member, StkTarget $target, Money $amount, PhoneNumber $phone): void
     {
         if (! $member->isActive()) {
             throw PaymentRefused::inactiveMember($member->member_no);
         }
 
-        if (! $schedule->active) {
-            throw PaymentRefused::inactiveSchedule($schedule->name);
+        if ($target->schedule instanceof ContributionSchedule && ! $target->schedule->active) {
+            throw PaymentRefused::inactiveSchedule($target->schedule->name);
+        }
+
+        if ($target->fine instanceof Fine) {
+            $this->checkFine($member, $target->fine, $amount);
+        }
+
+        if ($target->loan instanceof Loan) {
+            $this->checkLoan($member, $target->loan, $amount);
         }
 
         if ($amount->minor % 100 !== 0) {
@@ -166,6 +196,44 @@ final readonly class RequestStkPush
 
         if (! str_starts_with($phone->e164, '+254')) {
             throw PaymentRefused::notKenyan();
+        }
+    }
+
+    /**
+     * Members pay their own fines; an official records cash for anyone on the Fines page.
+     */
+    private function checkFine(Membership $member, Fine $fine, Money $amount): void
+    {
+        if ($fine->member_id !== $member->getKey()) {
+            throw PaymentRefused::notYours();
+        }
+
+        if (! $fine->isOutstanding()) {
+            throw PaymentRefused::nothingOwed();
+        }
+
+        if ($amount->greaterThan($fine->remaining())) {
+            throw PaymentRefused::moreThanOwed($fine->remaining()->format());
+        }
+    }
+
+    /**
+     * The borrower repays their own loan, up to what is owed on it now (principal, interest and penalties).
+     */
+    private function checkLoan(Membership $member, Loan $loan, Money $amount): void
+    {
+        if ($loan->member_id !== $member->getKey()) {
+            throw PaymentRefused::notYours();
+        }
+
+        if (! $loan->isStatus(LoanStatus::Active, LoanStatus::Defaulted)) {
+            throw PaymentRefused::nothingOwed();
+        }
+
+        $owed = $loan->installments()->get()->reduce(fn (Money $sum, LoanInstallment $i): Money => $sum->plus($i->owed()), Money::zero());
+
+        if ($amount->greaterThan($owed)) {
+            throw PaymentRefused::moreThanOwed($owed->format());
         }
     }
 

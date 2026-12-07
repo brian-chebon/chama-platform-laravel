@@ -13,6 +13,11 @@
             "currency": "KES",
             "formatted": "KES 1,000.00"
         },
+        "for": {
+            "type": "contribution",
+            "id": "01je6q4m2z0000000000000018",
+            "name": "Monthly savings"
+        },
         "schedule": {
             "id": "01je6q4m2z0000000000000018",
             "name": "Monthly savings"

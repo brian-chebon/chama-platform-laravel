@@ -12697,7 +12697,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Sends an M-Pesa Express prompt to your phone for a contribution, and answers 202 at once with the payment, <code>pending</code>. Type your PIN on the phone, then poll the payment until it is <code>paid</code> or <code>failed</code>. One prompt at a time; 10 an hour. 503 <code>payment_gateway_unavailable</code> when Safaricom can't be reached. Send an <code>Idempotency-Key</code> (8 to 64 letters, digits, <code>-</code> or <code>_</code>; a ULID works) and a retry with the same key answers the first payment again, with <code>Idempotent-Replayed: true</code>, instead of a second prompt; the same key for a different schedule or amount is a 422 <code>idempotency_conflict</code>.</p>
+<p>Sends an M-Pesa Express prompt to your phone for a contribution (<code>schedule_id</code>), one of your fines (<code>fine_id</code>) or a repayment on your loan (<code>loan_id</code>): exactly one of the three, and for a fine or loan no more than is owed on it. Answers 202 at once with the payment, <code>pending</code>. Type your PIN on the phone, then poll the payment until it is <code>paid</code> or <code>failed</code>. One prompt at a time; 10 an hour. 503 <code>payment_gateway_unavailable</code> when Safaricom can't be reached. Send an <code>Idempotency-Key</code> (8 to 64 letters, digits, <code>-</code> or <code>_</code>; a ULID works) and a retry with the same key answers the first payment again, with <code>Idempotent-Replayed: true</code>, instead of a second prompt; the same key for a different target or amount is a 422 <code>idempotency_conflict</code>.</p>
 
 <span id="example-requests-POSTapi-v1-groups--group--payments-stk">
 <blockquote>Example request:</blockquote>
@@ -12759,6 +12759,11 @@ fetch(url, {
             &quot;formatted&quot;: &quot;KES 1,000.00&quot;
         },
         &quot;paid_amount&quot;: null,
+        &quot;for&quot;: {
+            &quot;type&quot;: &quot;contribution&quot;,
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,
+            &quot;name&quot;: &quot;Monthly savings&quot;
+        },
         &quot;schedule&quot;: {
             &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,
             &quot;name&quot;: &quot;Monthly savings&quot;
@@ -12875,14 +12880,38 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>schedule_id</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
- &nbsp;
+<i>optional</i> &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_id"                data-endpoint="POSTapi-v1-groups--group--payments-stk"
                value="01je6q4m2z0000000000000018"
                data-component="body">
     <br>
-<p>The contribution schedule this payment is for. Must be 26 characters. Example: <code>01je6q4m2z0000000000000018</code></p>
+<p>The contribution schedule this payment is for. Send this, <code>fine_id</code> or <code>loan_id</code>. This field is required when none of <code>fine_id</code> and <code>loan_id</code> are present. Must be 26 characters. Example: <code>01je6q4m2z0000000000000018</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>fine_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="fine_id"                data-endpoint="POSTapi-v1-groups--group--payments-stk"
+               value=""
+               data-component="body">
+    <br>
+<p>One of your own fines, still owed. This field is required when none of <code>schedule_id</code> and <code>loan_id</code> are present. Must be 26 characters.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>loan_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="loan_id"                data-endpoint="POSTapi-v1-groups--group--payments-stk"
+               value=""
+               data-component="body">
+    <br>
+<p>Your own active loan, to repay part or all of what is owed now. This field is required when none of <code>schedule_id</code> and <code>fine_id</code> are present. Must be 26 characters.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>amount_minor</code></b>&nbsp;&nbsp;
@@ -12969,6 +12998,11 @@ fetch(url, {
             &quot;minor&quot;: 100000,
             &quot;currency&quot;: &quot;KES&quot;,
             &quot;formatted&quot;: &quot;KES 1,000.00&quot;
+        },
+        &quot;for&quot;: {
+            &quot;type&quot;: &quot;contribution&quot;,
+            &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,
+            &quot;name&quot;: &quot;Monthly savings&quot;
         },
         &quot;schedule&quot;: {
             &quot;id&quot;: &quot;01je6q4m2z0000000000000018&quot;,

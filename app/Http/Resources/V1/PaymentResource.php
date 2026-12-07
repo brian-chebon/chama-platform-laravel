@@ -10,7 +10,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * An M-Pesa Express prompt and how it ended (SPEC §13). `status` is pending until Safaricom answers; the app polls
- * GET payments/{id} until then.
+ * GET payments/{id} until then. `for` says what it pays: a contribution (its schedule), a fine or a loan; `schedule`
+ * is kept for contributions and is null otherwise.
  *
  * @mixin MpesaStkRequest
  */
@@ -27,7 +28,8 @@ final class PaymentResource extends JsonResource
             'status' => $this->status->value,
             'amount' => $this->amount_minor,
             'paid_amount' => $this->paid_amount_minor,
-            'schedule' => ['id' => $this->schedule_id, 'name' => $this->schedule->name],
+            'for' => ['type' => $this->purpose(), 'id' => $this->schedule_id ?? $this->fine_id ?? $this->loan_id, 'name' => $this->purposeName()],
+            'schedule' => $this->schedule_id === null ? null : ['id' => $this->schedule_id, 'name' => $this->schedule?->name],
             'member' => ['id' => $this->member_id, 'member_no' => $this->member->member_no, 'name' => $this->member->user->name],
             'phone' => $this->phone_masked,
             'account_reference' => $this->account_reference,

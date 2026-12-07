@@ -774,5 +774,9 @@
     "Waiting to be allocated": "Inasubiri kugawiwa",
     "You asked (:count)": "Uliomba (:count)",
     "You have no requests waiting.": "Huna maombi yanayosubiri.",
-    "Yours to decide (:count)": "Yako ya kuamua (:count)"
+    "Yours to decide (:count)": "Yako ya kuamua (:count)",
+    "Fine: :reason": "Faini: :reason",
+    "Loan repayment": "Malipo ya mkopo",
+    "No such fine in this group.": "Hakuna faini kama hiyo katika kikundi hiki.",
+    "No such loan in this group.": "Hakuna mkopo kama huo katika kikundi hiki."
 }
