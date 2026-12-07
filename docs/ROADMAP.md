@@ -197,10 +197,17 @@ Section references (§) point to `docs/SPEC.md`.
 
 ## Phase 3: web, admin, billing
 
-- [ ] Dashboard v2 (charts, PAR30, arrears, cash position), loan book and approvals inbox.
+- [x] Dashboard v2 (charts, PAR30, arrears, cash position), loan book and approvals inbox.
   - 2026-12-05: the group home (web and `GET groups/{g}`) shows each contribution's next due date and the member's
     amount, and officials see the requests waiting for them as second official, by kind, linked to where each is
     decided. The app's home uses both.
+  - 2026-12-07: the officials' Overview page (`groups/overview`, `GroupDashboard`): cash today (paybill, treasurer,
+    and what waits in 2900), twelve months of contributions by M-Pesa and cash, month-end cash from the journal,
+    members behind on any schedule (most behind first), and the loan book with PAR30, principal by days late (not
+    late, 1-30, 31-60, 61-90, over 90) and loans by status. The charts are plain SVG bars with the same numbers in a
+    table under "Show the numbers" (no chart library, nothing for the CSP to refuse). The Approvals page
+    (`groups/approvals`) lists every request waiting for a second official, split into "yours to decide" and "you
+    asked", with whom and how much each is about and a link to where it is decided; fine waivers now link to Fines.
 - [x] Reports: trial balance, income statement, balance sheet. Queued Excel/PDF exports (§19).
   - 2026-12-05: the statements and the loan portfolio with PAR30, read from the journal for any date or period (so
     reversals net out), for officials: API v1 `reports/*`, the Reports page, and CSV downloads a spreadsheet can add

@@ -3,7 +3,7 @@ import { DemoBanner } from '@/components/demo-banner';
 import type { Translate } from '@/hooks/use-trans';
 import { useTrans } from '@/hooks/use-trans';
 import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
-import { show } from '@/routes/groups';
+import { overview, show } from '@/routes/groups';
 import { index as ask } from '@/routes/groups/ask';
 import { index as contributions } from '@/routes/groups/contributions';
 import { index as documents } from '@/routes/groups/documents';
@@ -12,6 +12,7 @@ import { index as loans } from '@/routes/groups/loans';
 import { index as meetings } from '@/routes/groups/meetings';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
+import { index as approvals } from '@/routes/groups/approvals';
 import { index as auditLog } from '@/routes/groups/audit-log';
 import { index as reconciliation } from '@/routes/groups/reconciliation';
 import { index as reports } from '@/routes/groups/reports';
@@ -30,6 +31,8 @@ export type GroupSection =
     | 'ask'
     | 'reconciliation'
     | 'reports'
+    | 'overview'
+    | 'approvals'
     | 'audit-log';
 
 function groupBreadcrumbs(
@@ -66,6 +69,10 @@ function groupBreadcrumbs(
             return [home, { title: t('Audit log'), href: auditLog(group.id) }];
         case 'reports':
             return [home, { title: t('Reports'), href: reports(group.id) }];
+        case 'overview':
+            return [home, { title: t('Overview'), href: overview(group.id) }];
+        case 'approvals':
+            return [home, { title: t('Approvals'), href: approvals(group.id) }];
         case 'reconciliation':
             return [
                 home,

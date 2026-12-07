@@ -124,6 +124,9 @@ class DomainServiceProvider extends ServiceProvider
         // The group's statements and loan portfolio are for its officials (SPEC §19).
         Gate::define('view-reports', fn (User $user): bool => resolve(CurrentGroup::class)->membership()->user_id === $user->getKey()
             && resolve(CurrentGroup::class)->membership()->isOfficial());
+        // The approvals inbox lists the requests officials decide in twos (SPEC §1).
+        Gate::define('view-approvals', fn (User $user): bool => resolve(CurrentGroup::class)->membership()->user_id === $user->getKey()
+            && resolve(CurrentGroup::class)->membership()->isOfficial());
 
         // A member's name and phone live on the user, so a change there is a change to every one of their memberships.
         User::updated(function (User $user): void {

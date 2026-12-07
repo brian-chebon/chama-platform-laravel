@@ -6,11 +6,13 @@ import {
     FileText,
     ScrollText,
     ChartColumn,
+    ChartPie,
     Gavel,
     HandCoins,
     House,
     Landmark,
     LayoutGrid,
+    ListChecks,
     MessageCircleQuestion,
     RefreshCw,
     Scale,
@@ -34,7 +36,7 @@ import { useLiveInbox } from '@/hooks/use-live';
 import { useTrans } from '@/hooks/use-trans';
 import { dashboard } from '@/routes';
 import { index as notifications } from '@/routes/notifications';
-import { show } from '@/routes/groups';
+import { overview, show } from '@/routes/groups';
 import { index as contributions } from '@/routes/groups/contributions';
 import { index as fines } from '@/routes/groups/fines';
 import { index as loans } from '@/routes/groups/loans';
@@ -43,6 +45,7 @@ import { index as documents } from '@/routes/groups/documents';
 import { index as meetings } from '@/routes/groups/meetings';
 import { index as merryGoRound } from '@/routes/groups/merry-go-round';
 import { index as members } from '@/routes/groups/members';
+import { index as approvals } from '@/routes/groups/approvals';
 import { index as auditLog } from '@/routes/groups/audit-log';
 import { index as reconciliation } from '@/routes/groups/reconciliation';
 import { index as reports } from '@/routes/groups/reports';
@@ -128,6 +131,16 @@ export function AppSidebar() {
               // Reconciliation is the officials' work (SPEC §10).
               ...(currentGroup.is_official
                   ? [
+                        {
+                            title: t('Overview'),
+                            href: overview(currentGroup.id),
+                            icon: ChartPie,
+                        },
+                        {
+                            title: t('Approvals'),
+                            href: approvals(currentGroup.id),
+                            icon: ListChecks,
+                        },
                         {
                             title: t('Reports'),
                             href: reports(currentGroup.id),
