@@ -9,6 +9,8 @@ use App\Http\Controllers\Web\Groups\ApprovalInboxController;
 use App\Http\Controllers\Web\Groups\AskController;
 use App\Http\Controllers\Web\Groups\Audit\AuditLogController;
 use App\Http\Controllers\Web\Groups\ContributionController;
+use App\Http\Controllers\Web\Groups\ContributionImportController;
+use App\Http\Controllers\Web\Groups\ContributionImportTemplateController;
 use App\Http\Controllers\Web\Groups\ContributionScheduleController;
 use App\Http\Controllers\Web\Groups\DocumentController;
 use App\Http\Controllers\Web\Groups\DocumentDownloadController;
@@ -92,6 +94,9 @@ Route::middleware(['auth', 'verified', 'officials.2fa'])->group(function (): voi
         Route::post('members/import', [MemberImportController::class, 'store'])->middleware('throttle:6,1')->name('members.import.store');
         Route::get('members/{member}/statement.pdf', MemberStatementPdfController::class)->name('members.statement.pdf');
         Route::get('contributions', [ContributionController::class, 'index'])->name('contributions.index');
+        Route::get('contributions/import', [ContributionImportController::class, 'show'])->name('contributions.import');
+        Route::get('contributions/import/template.csv', ContributionImportTemplateController::class)->name('contributions.import.template');
+        Route::post('contributions/import', [ContributionImportController::class, 'store'])->middleware('throttle:6,1')->name('contributions.import.store');
         Route::post('contributions', [ContributionController::class, 'store'])->name('contributions.store');
         Route::post('schedules', [ContributionScheduleController::class, 'store'])->name('schedules.store');
 

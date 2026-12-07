@@ -240,6 +240,11 @@ Section references (§) point to `docs/SPEC.md`.
     contributions history.
   - 2026-12-06: the same import takes an Excel workbook (.xlsx, first sheet) as well as CSV: phones Excel kept as
     numbers (712345678) and numeric amounts read as written, and a file that isn't a workbook is refused whole.
+  - 2026-12-07: Contributions → "Import past contributions" (treasurer): `member_no` or `phone`, `schedule`, `amount`,
+    `received_on`, optional `method`, up to 2,000 rows from CSV or Excel, from a template. All or nothing with every
+    problem by line, each row booked on its own date with no texts, and the same file never recorded twice. The
+    spreadsheet reading both imports share moved to `SpreadsheetRows`. Still to do: the chunked, queued import with a
+    downloadable error report.
 - [ ] Filament super-admin (§17).
 - [ ] Pennant flags per group. Cashier (Stripe test mode): plans, Checkout, Customer Portal, webhooks → entitlements
   (§18).

@@ -800,5 +800,20 @@
     "Marked defaulted. Two officials can now write it off.": "Umewekwa kuwa umeshindwa kulipwa. Viongozi wawili sasa wanaweza kuufuta.",
     "Not written off. The loan stays defaulted.": "Haukufutwa. Mkopo unabaki umeshindwa kulipwa.",
     "to write off a loan": "kufuta mkopo",
-    "Written off. The books show the loss.": "Umefutwa. Vitabu vinaonyesha hasara."
+    "Written off. The books show the loss.": "Umefutwa. Vitabu vinaonyesha hasara.",
+    "Import past contributions": "Ingiza michango ya zamani",
+    "Back to contributions": "Rudi kwenye michango",
+    "From a spreadsheet (Excel .xlsx or CSV), with up to :max rows: the records a group keeps before it moves here. Each row is recorded as you would record it by hand, on its own date, and nobody gets a text.": "Kutoka kwenye jedwali (Excel .xlsx au CSV), lenye hadi mistari :max: kumbukumbu ambazo kikundi huweka kabla ya kuhamia hapa. Kila mstari hurekodiwa kama ungeurekodi kwa mkono, kwa tarehe yake, na hakuna anayetumiwa ujumbe.",
+    "The first line names the columns: member_no (or phone), schedule, amount, received_on (2026-03-31 or 31/03/2026) and, if you like, method (cash or mpesa; cash when empty).": "Mstari wa kwanza unataja safu: member_no (au phone), schedule, amount, received_on (2026-03-31 au 31/03/2026) na, ukipenda, method (cash au mpesa; cash ikiwa tupu).",
+    "The money is booked as received on each date: cash with you, or the paybill for M-Pesa. Importing the same file again records nothing twice.": "Pesa huandikwa kama zilipokelewa kwa kila tarehe: taslimu zilizo kwako, au paybill kwa M-Pesa. Ukiingiza faili hilohilo tena, hakuna kinachorekodiwa mara mbili.",
+    "The first line must name the columns: member_no (or phone), schedule, amount, received_on and, if you like, method.": "Mstari wa kwanza lazima utaje safu: member_no (au phone), schedule, amount, received_on na, ukipenda, method.",
+    "The file has no contributions in it.": "Faili halina michango.",
+    "At most :max contributions in one file. Split it, by year say, and import each part.": "Michango isiyozidi :max kwenye faili moja. Ligawanye, kwa mwaka kwa mfano, kisha uingize kila sehemu.",
+    "No member with the phone \":phone\".": "Hakuna mwanachama mwenye simu \":phone\".",
+    "No member numbered \":no\".": "Hakuna mwanachama mwenye namba \":no\".",
+    "No schedule called \":name\". The schedules are: :list.": "Hakuna ratiba inayoitwa \":name\". Ratiba zilizopo ni: :list.",
+    "\":date\" is not a date. Write it as 2026-03-31 or 31/03/2026.": "\":date\" si tarehe. Iandike kama 2026-03-31 au 31/03/2026.",
+    "\":method\" is not cash or mpesa.": "\":method\" si cash wala mpesa.",
+    "Recorded :count past contributions, :total in all.": "Michango ya zamani :count imerekodiwa, jumla :total.",
+    "Recorded :count past contributions. :already were in already from this file.": "Michango ya zamani :count imerekodiwa. :already ilikuwa imeshaingizwa kutoka faili hili."
 }

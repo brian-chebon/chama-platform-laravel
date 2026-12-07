@@ -18,13 +18,9 @@ use App\Domain\Ledger\LedgerService;
 use App\Domain\Shared\Money;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
-use OpenSpout\Common\Exception\OpenSpoutException;
-use RuntimeException;
-use Spatie\SimpleExcel\SimpleExcelReader;
 
 /**
  * Members from a spreadsheet (SPEC §19): a CSV, or the first sheet of an Excel workbook, with the columns `name`,
@@ -57,7 +53,7 @@ final readonly class MemberImport
      */
     public function check(string $csv): MemberImportCheck
     {
-        return $this->checkRows($this->rows($csv));
+        return $this->checkRows(SpreadsheetRows::fromCsv($csv));
     }
 
     /**
@@ -66,12 +62,10 @@ final readonly class MemberImport
      */
     public function checkWorkbook(string $path): MemberImportCheck
     {
-        try {
-            // One row past the limit is enough to know the file is over it.
-            $rows = SimpleExcelReader::create($path, 'xlsx')->noHeaderRow()->getRows()->take(self::MAX_ROWS + 2)
-                ->map(fn (array $cells): array => array_map($this->cell(...), array_values($cells)))
-                ->values()->all();
-        } catch (OpenSpoutException) {
+        // One row past the limit is enough to know the file is over it.
+        $rows = SpreadsheetRows::fromWorkbook($path, self::MAX_ROWS + 2);
+
+        if ($rows === null) {
             $check = new MemberImportCheck;
             $check->fail(0, $this->say('The file could not be read as an Excel workbook (.xlsx). Save it again, or as CSV.'));
 
@@ -88,8 +82,7 @@ final readonly class MemberImport
     {
         $check = new MemberImportCheck;
 
-        $header = array_shift($lines);
-        $columns = array_map(fn (?string $c): string => Str::of((string) $c)->trim()->lower()->replace(' ', '_')->toString(), $header ?? []);
+        $columns = SpreadsheetRows::columns(array_shift($lines));
 
         if (! in_array('name', $columns, true) || ! in_array('phone', $columns, true)) {
             $check->fail(0, $this->say('The first line must name the columns: name, phone and, if you like, opening_savings.'));
@@ -113,10 +106,7 @@ final readonly class MemberImport
 
         foreach ($lines as $index => $cells) {
             $line = $index + 2;
-            $row = [];
-            foreach ($columns as $i => $column) {
-                $row[$column] = trim((string) ($cells[$i] ?? ''));
-            }
+            $row = SpreadsheetRows::named($columns, $cells);
 
             if (implode('', $row) === '') {
                 continue;
@@ -124,7 +114,7 @@ final readonly class MemberImport
 
             $name = $row['name'];
             $phone = PhoneNumber::tryParse($row['phone']);
-            $savings = $this->savings($row['opening_savings'] ?? '');
+            $savings = SpreadsheetRows::amount($row['opening_savings'] ?? '');
 
             $error = match (true) {
                 $name === '' => $this->say('No name.'),
@@ -181,69 +171,6 @@ final readonly class MemberImport
         });
 
         return count($check->rows);
-    }
-
-    /**
-     * @return list<list<string|null>>
-     */
-    private function rows(string $csv): array
-    {
-        // Excel saves UTF-8 with a byte-order mark, and older files in Windows-1252.
-        $csv = Str::of($csv)->replaceStart("\u{FEFF}", '')->toString();
-        if (! mb_check_encoding($csv, 'UTF-8')) {
-            $csv = mb_convert_encoding($csv, 'UTF-8', 'Windows-1252');
-        }
-
-        $handle = fopen('php://temp', 'r+');
-        if ($handle === false) {
-            throw new RuntimeException('Could not open a temporary stream.');
-        }
-        fwrite($handle, $csv);
-        rewind($handle);
-
-        $rows = [];
-        while (($cells = fgetcsv($handle, escape: '')) !== false) {
-            $rows[] = $cells;
-        }
-        fclose($handle);
-
-        return $rows;
-    }
-
-    /**
-     * A workbook cell as the text a CSV would hold. Whole numbers lose any ".0", and others keep two decimals at most.
-     */
-    private function cell(mixed $value): ?string
-    {
-        return match (true) {
-            $value === null => null,
-            is_string($value) => $value,
-            is_int($value) => (string) $value,
-            is_float($value) => floor($value) === $value && abs($value) < 1e15 ? (string) (int) $value : (string) round($value, 2),
-            $value instanceof DateTimeInterface => $value->format('Y-m-d'),
-            is_bool($value) => $value ? '1' : '0',
-            default => '',
-        };
-    }
-
-    /**
-     * Null for an empty cell, false for one that isn't an amount. "1,500", "KES 1,500.00" and "1500" all read.
-     */
-    private function savings(string $cell): Money|false|null
-    {
-        $amount = Str::of($cell)->replace([',', ' '], '')->replaceStart('KES', '')->replaceStart('Ksh', '')->toString();
-
-        if ($amount === '') {
-            return null;
-        }
-
-        try {
-            $money = Money::parse($amount);
-        } catch (InvalidArgumentException) {
-            return false;
-        }
-
-        return $money->isNegative() ? false : $money;
     }
 
     /**

@@ -645,7 +645,12 @@ The back office covers:
     their files.
 - **Imports:** Excel/CSV templates for members, opening balances and historical contributions.
   - **Built (2026-12-05, 12-06):** members with opening savings, from CSV or an Excel workbook's first sheet (up to 200
-    rows, all or nothing, every problem by line). Historical contributions are still to do.
+    rows, all or nothing, every problem by line).
+  - **Built (2026-12-07):** past contributions, for the treasurer: `member_no` (or `phone`), `schedule`, `amount`,
+    `received_on` (2026-03-31, 31/03/2026 or Excel's day number) and an optional `method` (cash or mpesa), up to 2,000
+    rows. Every row passes the same rules as recording one by hand (active member and schedule, positive amount, not
+    in the future), is booked on its own date to cash or the paybill, and sends no texts. Each row's idempotency key is
+    the file's hash and its line, so importing the same file again records nothing twice.
   - Chunked, queued and validated, with a downloadable error report.
 - **Legacy importer:** `php artisan import:legacy-chama {connection} --dry-run` reads the owner's 2022 plain-PHP chama
   app schema (`github.com/brian-chebon/Women-group-chama`; read its schema before designing the mapping).

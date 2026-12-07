@@ -11,7 +11,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLiveReload } from '@/hooks/use-live';
 import { useTrans } from '@/hooks/use-trans';
-import { index } from '@/routes/groups/contributions';
+import {
+    index,
+    importMethod as contributionsImport,
+} from '@/routes/groups/contributions';
 import type { Contribution, Money } from '@/types';
 
 type Props = {
@@ -285,6 +288,16 @@ export default function Contributions({
                                     </>
                                 )}
                             </Form>
+                            <p className="text-sm">
+                                <Link
+                                    href={
+                                        contributionsImport(currentGroup.id).url
+                                    }
+                                    className="underline underline-offset-4"
+                                >
+                                    {t('Import past contributions')}
+                                </Link>
+                            </p>
                         </aside>
                     )}
                 </div>
