@@ -45,6 +45,9 @@ for (const [name, path] of [
     ['group-home', ''],
     ['members', '/members'],
     ['contributions', '/contributions'],
+    ['overview', '/overview'],
+    ['loans', '/loans'],
+    ['reports', '/reports'],
 ]) {
     await page.goto(`${base}${group}${path}`);
     await shot(name);

@@ -3,6 +3,12 @@
 Work top to bottom. Each phase ends with a deployed, working state and green CI. Tick tasks as they're merged.
 Section references (§) point to `docs/SPEC.md`.
 
+> **Scope for v1.0 (decided 2026-12-08).** This is a portfolio project, so v1.0 is the platform as it runs locally with
+> one command (`bin/setup`) on the fictional demo data, with green CI and published images. Items still unticked below
+> are **parked**: each is built only if a job being applied for asks for it. Hosting (and with it the live demo, the
+> ZAP scan and S3) waits for a reason to pay for a server. `CHANGELOG.md` lists what 1.0 does; a `v*` tag makes the
+> GitHub release from it (`.github/workflows/release.yml`).
+
 ## Phase 0: setup (before feature code)
 
 - [ ] Tools installed and verified (`docs/SETUP.md` §1).
@@ -312,6 +318,7 @@ Section references (§) point to `docs/SPEC.md`.
 - [ ] Terraform `fmt`/`validate`/`tflint` in CI. GitHub OIDC to AWS (no stored keys).
 - [ ] Final README: feature tour GIF, architecture, links to the ADRs, performance numbers, security notes.
 - [ ] Tag `v1.0.0` and write the CHANGELOG.
+  - 2026-12-08: `CHANGELOG.md` is written, and `release.yml` makes the GitHub release from it when the tag is pushed.
 
 ## Later (only if a target job asks)
 

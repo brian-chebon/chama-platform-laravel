@@ -2,23 +2,27 @@
 
 [![CI](https://github.com/brian-chebon/chama-platform-laravel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brian-chebon/chama-platform-laravel/actions/workflows/ci.yml)
 [![Images](https://github.com/brian-chebon/chama-platform-laravel/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/brian-chebon/chama-platform-laravel/actions/workflows/deploy.yml)
+[![Release](https://img.shields.io/github/v/release/brian-chebon/chama-platform-laravel)](https://github.com/brian-chebon/chama-platform-laravel/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A multi-tenant platform for chamas (savings groups), welfare groups and small SACCOs in Kenya. It keeps a group's
 members, contributions and arrears on a double-entry ledger, and gives officials a web app and members a mobile app
-(Flutter, separate repo). Members pay by M-Pesa Express or straight to the group's paybill; loans and merry-go-round
-payouts come next.
+(Flutter, separate repo). Members pay by M-Pesa Express or straight to the group's paybill, and loans, fines, meetings
+and the merry-go-round run on the same books.
 
 The platform records and reconciles money; it never holds it. Each group collects into its own paybill or till.
 
-> **Status: Phase 1 (foundations) is nearly done.** There is no public demo yet, because hosting hasn't been chosen.
-> You can run the whole thing locally with one command (below). [docs/ROADMAP.md](docs/ROADMAP.md) tracks every task.
+> **Version 1.0.** The whole platform runs locally with one command (below), on four fictional groups with two years
+> of history. It isn't hosted; the companion app's [web demo](https://brian-chebon.github.io/chama-app-flutter/) shows
+> the member's side in a browser. [CHANGELOG.md](CHANGELOG.md) lists what 1.0 does.
 
-| Group home (treasurer) | Contributions and the record-cash form |
+| Overview for officials | Group home (treasurer) |
 |---|---|
-| ![Group home](docs/images/group-home.png) | ![Contributions](docs/images/contributions.png) |
-| **Members and invites** | **Sign-in, with the demo logins** |
-| ![Members](docs/images/members.png) | ![Sign-in page](docs/images/login.png) |
+| ![Overview: cash today, contributions by month, arrears and the loan book](docs/images/overview.png) | ![Group home](docs/images/group-home.png) |
+| **Contributions and the record-cash form** | **Loans** |
+| ![Contributions](docs/images/contributions.png) | ![Loans](docs/images/loans.png) |
+| **Reports** | **Sign-in, with the demo logins** |
+| ![Reports](docs/images/reports.png) | ![Sign-in page](docs/images/login.png) |
 
 Every name and amount in these screenshots is fictional demo data.
 
@@ -42,7 +46,7 @@ Every name and amount in these screenshots is fictional demo data.
   [OpenAPI file](public/docs/openapi.yaml) committed.
 - **Demo.** Four fictional groups with two years of history, rebuilt every night in demo mode
   ([ADR 0007](docs/adr/0007-demo-is-its-own-deployment.md)).
-- **M-Pesa.** Members pay contributions by M-Pesa Express (STK Push) from the app:
+- **M-Pesa.** Members pay contributions, fines and loan repayments by M-Pesa Express (STK Push) from the app:
   - Safaricom's callbacks are stored, then settled by a queued job: idempotent, and posted to the ledger.
   - A status query covers late callbacks.
   - Members can also pay the group's paybill or till directly (C2B). A member number is counted as their contribution
@@ -56,8 +60,9 @@ Every name and amount in these screenshots is fictional demo data.
   period), absence and late-arrival fines when a meeting closes, part payments, and waivers that need two different
   officials ([ADR 0009](docs/adr/0009-two-official-approvals.md)).
 - **Loans and merry-go-round.** Products, eligibility with guarantors, two-official approval, flat and reducing
-  schedules checked against shared test vectors, repayments and penalties; merry-go-round cycles with swaps and
-  two-official payouts.
+  schedules checked against shared test vectors, repayments and penalties. A loan 90 days late can be marked defaulted
+  and written off by two officials, with the guarantors' pledges taken from their savings first and the rest booked
+  as a loss (guarantors are told). Merry-go-round cycles with swaps and two-official payouts.
 - **Meetings.** Scheduling, attendance (offline in the app too), closing with fines, minutes from draft to published,
   and a live board on the day.
 - **Documents.** The constitution, by-laws and other papers, versioned, uploaded by officials and read by every member
@@ -70,8 +75,12 @@ Every name and amount in these screenshots is fictional demo data.
 - **Reports.** Trial balance, income statement, balance sheet and the loan portfolio with PAR30, as of any date, with
   CSV downloads, and Excel or PDF made in the background (the official is told when it is ready, and it is deleted
   after a week); an audit log of officials' actions.
+- **Overview and approvals.** Officials see cash today (paybill, treasurer and suspense), twelve months of
+  contributions by M-Pesa and cash, who is behind, and the loan book with PAR30, as plain SVG charts with the numbers
+  in a table. An approvals inbox lists every request waiting for a second official.
 - **Imports.** The 2022 Women-group-chama app's members and payments ([ADR 0012](docs/adr/0012-legacy-chama-import.md)),
-  and a member import from CSV or Excel that checks the whole file first.
+  and members or past contributions from CSV or Excel: the whole file is checked first, and importing the same file
+  twice records nothing twice.
 - **AI minutes summary.** Officials can turn a meeting's notes into decisions, action items with owners and dates, and
   the amounts mentioned, in English and Kiswahili, with Claude (Opus 5.5, structured output). It is a suggestion copied
   into the draft for the secretary to edit; every request's tokens are logged against a monthly cap per group, and AI
@@ -89,9 +98,11 @@ Every name and amount in these screenshots is fictional demo data.
 - **Delivery.** CI on MySQL and PostgreSQL. Production images (php-fpm and nginx, amd64 and arm64) published to GHCR,
   and a tag-triggered deploy with a health check and rollback ([deploy/README.md](deploy/README.md)).
 
-**Planned** (see the roadmap): a back office, billing, AI answers from the group's records with citations, monthly AI
-summaries, a meeting-transcription worker on
-AWS, and a WordPress plugin.
+**Tests:** 924 Pest tests at 1.0 (about 19,000 assertions), run on MySQL 8.4 and on PostgreSQL 16 in CI, with
+architecture tests for tenancy, alongside PHPStan level 7, Rector, Pint, Oxlint, `tsc` and Vitest.
+
+**Not in 1.0**, parked until a job calls for them ([roadmap](docs/ROADMAP.md)): billing with Cashier, a Filament back
+office, the meeting-transcription worker on AWS, the WordPress plugin, hosted monitoring and load tests.
 
 ## Run it locally
 
@@ -116,24 +127,23 @@ flowchart LR
     subgraph clients[Clients]
         web["Web app<br/>Inertia + React"]
         app["Flutter app<br/>(separate repo)"]
-        wp["WordPress plugin<br/>(planned)"]
     end
 
     subgraph vm["One VM, Docker Compose"]
         nginx["nginx<br/>(web image)"]
         php["Laravel on php-fpm<br/>(app image)"]
         jobs["Horizon + scheduler<br/>(app image)"]
+        reverb["Reverb<br/>WebSockets"]
     end
 
     mysql[("MySQL 8.4")]
     redis[("Redis")]
     sms["Africa's Talking<br/>SMS"]
     mpesa["M-Pesa Daraja"]
-    aws["Transcriber on AWS<br/>S3 → SQS → Lambda (planned)"]
+    claude["Claude API"]
 
     web -- "session" --> nginx
     app -- "REST /api/v1<br/>token, offline sync" --> nginx
-    wp -.-> nginx
     nginx --> php
     php --> mysql
     php --> redis
@@ -143,11 +153,15 @@ flowchart LR
     php -- "STK Push" --> mpesa
     jobs -- "status queries" --> mpesa
     mpesa -- "callbacks" --> nginx
-    aws -. "signed webhook" .-> nginx
+    jobs -- "summaries, answers,<br/>monthly batches" --> claude
+    nginx -- "/app/" --> reverb
+    web -. "live updates" .-> reverb
+    app -. "live updates" .-> reverb
 ```
 
-Dashed lines are planned. Inside the app, the code is split by domain under `app/Domain` (Groups, Ledger,
-Contributions, Payments, Loans, Statements, Identity, Messaging, Sync, and Shared for the Money type). Every posting goes through `LedgerService::post()`. The
+Inside the app, the code is split by domain under `app/Domain`: Groups, Identity, Ledger, Contributions, Payments,
+Loans, MerryGoRound, Fines, Approvals, Meetings, Documents, Ai, Notifications, Messaging, Realtime, Reports, Imports,
+Audit, Statements, Sync, and Shared for the Money type. Every posting goes through `LedgerService::post()`. The
 [ADRs](docs/adr/) record the main decisions and why.
 
 ## Development
@@ -172,8 +186,7 @@ Everything runs through Sail (`./vendor/bin/sail`, or alias it to `sail`):
 Inertia + React 19 + TypeScript + Tailwind 4 · dompdf · spatie/simple-excel · Scribe · Pest · Larastan · Rector · Pint · Vite+ (Oxlint,
 Oxfmt, Vitest) · Playwright · Docker · GitHub Actions
 
-**Planned:** Pennant · Cashier · Filament · Sentry · OpenTelemetry · AWS (Lambda, SQS, S3, SES) ·
-Terraform · Python
+Also: Pennant (AI per group) · the Anthropic PHP SDK (Claude Opus 5.5, Message Batches) · smalot/pdfparser
 
 ### Versions at scaffold time (2026-12-01)
 
@@ -198,7 +211,8 @@ treasurers, with an offline meeting mode. It uses the API above.
 ## Docs
 
 - [Specification](docs/SPEC.md) · [Roadmap](docs/ROADMAP.md) · [Setup](docs/SETUP.md)
-- [Architecture decisions](docs/adr/) · [Deploying](deploy/README.md) · API docs at `/docs` when running
+- [Architecture decisions](docs/adr/) · [Deploying](deploy/README.md) · [Changelog](CHANGELOG.md) · API docs at
+  `/docs` when running
 - [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
 ## Licence
