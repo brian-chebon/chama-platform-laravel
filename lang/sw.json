@@ -815,5 +815,10 @@
     "\":date\" is not a date. Write it as 2026-03-31 or 31/03/2026.": "\":date\" si tarehe. Iandike kama 2026-03-31 au 31/03/2026.",
     "\":method\" is not cash or mpesa.": "\":method\" si cash wala mpesa.",
     "Recorded :count past contributions, :total in all.": "Michango ya zamani :count imerekodiwa, jumla :total.",
-    "Recorded :count past contributions. :already were in already from this file.": "Michango ya zamani :count imerekodiwa. :already ilikuwa imeshaingizwa kutoka faili hili."
+    "Recorded :count past contributions. :already were in already from this file.": "Michango ya zamani :count imerekodiwa. :already ilikuwa imeshaingizwa kutoka faili hili.",
+    "Your guarantee was called": "Dhamana yako imedaiwa",
+    "Your guarantee may be called": "Dhamana yako huenda ikadaiwa",
+    ":amount was taken from your savings to cover the loan to :borrower, which you guaranteed.": ":amount zimechukuliwa kutoka akiba yako kulipia mkopo wa :borrower, uliouwekea dhamana.",
+    "An official asked to write off the loan to :borrower and recover it from the guarantors. If a second official agrees, up to :amount of your savings will be taken.": "Kiongozi ameomba mkopo wa :borrower ufutwe na urudishwe kutoka kwa wadhamini. Kiongozi wa pili akikubali, hadi :amount za akiba yako zitachukuliwa.",
+    "A loan I guarantee is being written off": "Mkopo ninaoudhamini unafutwa"
 }

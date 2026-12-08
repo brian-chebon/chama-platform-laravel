@@ -20,6 +20,8 @@ use App\Domain\Loans\Enums\LoanStatus;
 use App\Domain\Loans\Exceptions\InvalidLoan;
 use App\Domain\Loans\Models\Loan;
 use App\Domain\Loans\Models\LoanGuarantor;
+use App\Domain\Notifications\Messages\GuaranteeCalled;
+use App\Domain\Notifications\Notifier;
 use App\Domain\Shared\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +43,7 @@ final readonly class DecideLoanWriteOff
         private TwoOfficials $twoOfficials,
         private LedgerService $ledger,
         private CurrentGroup $currentGroup,
+        private Notifier $notifier,
     ) {}
 
     /**
@@ -78,6 +81,8 @@ final readonly class DecideLoanWriteOff
         $owed = $loan->principalOutstanding();
         $recovered = Money::zero();
         $lines = [];
+        /** @var list<array{LoanGuarantor, Money}> $taken */
+        $taken = [];
 
         if ($fromGuarantors) {
             $pledges = $loan->guarantors
@@ -97,6 +102,7 @@ final readonly class DecideLoanWriteOff
                 if ($take->isPositive()) {
                     $lines[] = LineData::debit(AccountCode::MemberSavings, $take, $pledge->guarantor);
                     $recovered = $recovered->plus($take);
+                    $taken[] = [$pledge, $take];
                 }
             }
         }
@@ -137,5 +143,11 @@ final readonly class DecideLoanWriteOff
             'recovered_minor' => $recovered,
             'written_off_minor' => $lost,
         ])->save();
+
+        $group = $this->currentGroup->get();
+
+        foreach ($taken as [$pledge, $take]) {
+            $this->notifier->send($pledge->guarantor->user, new GuaranteeCalled($group->id, $group->name, $borrower->user->name, $take->format(), taken: true));
+        }
     }
 }

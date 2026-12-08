@@ -392,7 +392,9 @@ twice: against the calculator, and on the installments of a loan actually disbur
   - `contribution_reminder` (push, SMS): `notifications:reminders` at 08:00 EAT, two days before a due date, with
     any arrears;
   - `approval_needed` (push, mail): to the other active officials when one asks for a two-official decision;
-  - `fine_charged` (push) and `meeting_scheduled` (push, SMS; meetings still to come only).
+  - `fine_charged` (push) and `meeting_scheduled` (push, SMS; meetings still to come only);
+  - `guarantee_called` (push, SMS): to each guarantor who accepted, when an official asks to write off the loan with
+    the guarantors paying (the most that could be taken) and again when their savings are taken (how much).
   - The inbox (database channel) always gets every message. A person turns channels off per kind
     (`users.notification_preferences`); mail needs a confirmed email, SMS a phone, push a device with an FCM token.
   - Push: `PUSH_DRIVER=fcm` with `FCM_CREDENTIALS` naming a service account JSON key (HTTP v1, a JWT signed with the

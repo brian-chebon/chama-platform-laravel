@@ -2896,7 +2896,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\n    \"data\": {\n        \"payment_confirmed\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"contribution_reminder\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"approval_needed\": {\n            \"push\": true,\n            \"mail\": true\n        },\n        \"fine_charged\": {\n            \"push\": true\n        },\n        \"meeting_scheduled\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"monthly_note\": {\n            \"push\": true\n        }\n    }\n}\n",
+                            "body": "{\n    \"data\": {\n        \"payment_confirmed\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"contribution_reminder\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"approval_needed\": {\n            \"push\": true,\n            \"mail\": true\n        },\n        \"fine_charged\": {\n            \"push\": true\n        },\n        \"meeting_scheduled\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"guarantee_called\": {\n            \"push\": true,\n            \"sms\": true\n        },\n        \"monthly_note\": {\n            \"push\": true\n        }\n    }\n}\n",
                             "name": ""
                         }
                     ]

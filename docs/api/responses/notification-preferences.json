@@ -19,6 +19,10 @@
             "push": true,
             "sms": true
         },
+        "guarantee_called": {
+            "push": true,
+            "sms": true
+        },
         "monthly_note": {
             "push": true
         }

@@ -14,8 +14,10 @@ use App\Domain\Loans\Actions\RequestLoanWriteOff;
 use App\Domain\Loans\Enums\LoanStatus;
 use App\Domain\Loans\Exceptions\InvalidLoan;
 use App\Domain\Loans\LoanEligibility;
+use App\Domain\Notifications\Messages\GuaranteeCalled;
 use App\Domain\Shared\Money;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Notification;
 use Tests\Concerns\InteractsWithGroups;
 use Tests\Concerns\InteractsWithLoans;
 
@@ -116,6 +118,35 @@ it('leaves the guarantors alone when not asked, and a rejection leaves the loan 
         ->and($this->ledger->balance(AccountCode::LoanLosses)->minor)->toBe(3_000_000);
 
     $this->expectSoundLedger();
+});
+
+it('tells the guarantor when the write-off is asked and again when their savings are taken', function (): void {
+    Notification::fake();
+    ($this->defaultOn)('2026-05-29');
+
+    $approval = resolve(RequestLoanWriteOff::class)->handle($this->loan, $this->chair, 'Unreachable', true);
+
+    // The pledge (10,000) is less than the 30,000 owed, so that is the most that could be taken.
+    Notification::assertSentTo($this->guarantor->user, GuaranteeCalled::class, fn (GuaranteeCalled $n): bool => ! $n->taken
+        && $n->amount === 'KES 10,000.00'
+        && $n->borrower === $this->borrower->user->name
+        && $n->toSms() === "{$n->groupName}: Your guarantee may be called. An official asked to write off the loan to {$n->borrower} and recover it from the guarantors. If a second official agrees, up to KES 10,000.00 of your savings will be taken.");
+    Notification::assertNotSentTo($this->borrower->user, GuaranteeCalled::class);
+
+    resolve(DecideLoanWriteOff::class)->handle($approval, $this->treasurer, true);
+
+    Notification::assertSentTo($this->guarantor->user, GuaranteeCalled::class, fn (GuaranteeCalled $n): bool => $n->taken && $n->amount === 'KES 10,000.00');
+    Notification::assertSentToTimes($this->guarantor->user, GuaranteeCalled::class, 2);
+});
+
+it('tells the guarantors nothing when they are not asked to pay', function (): void {
+    Notification::fake();
+    ($this->defaultOn)('2026-05-29');
+
+    $approval = resolve(RequestLoanWriteOff::class)->handle($this->loan, $this->chair, 'Unreachable', false);
+    resolve(DecideLoanWriteOff::class)->handle($approval, $this->treasurer, true);
+
+    Notification::assertNotSentTo($this->guarantor->user, GuaranteeCalled::class);
 });
 
 it('writes off only a defaulted loan, and never with the borrower deciding', function (): void {

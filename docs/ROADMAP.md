@@ -178,7 +178,10 @@ Section references (§) point to `docs/SPEC.md`.
     the guarantors' pledges come out of their savings first (Dr 2000, Cr 1100), and the rest goes to the new expense
     account 5200 Loan losses (a migration adds it to every group). The loan page has the steps, days late and how a
     written-off loan was closed; the approvals inbox lists the request. Still to do: repaying a written-off loan
-    (recovery income), and telling guarantors before their savings are taken.
+    (recovery income).
+  - 2026-12-07: guarantors are told (`guarantee_called`, push and SMS by default): when an official asks to write off
+    with the guarantors paying, each one who accepted hears the most that could be taken; when it is approved, how
+    much was taken.
 - [ ] Merry-go-round cycles and slots (§8).
   - 2026-12-04: cycles on a pot schedule (random draw or fixed order), slots with payout dates, swaps (both members
     + an official), two-official payouts from each recipient's 2100 line, skips, `GET groups/{g}/merry-go-round` and

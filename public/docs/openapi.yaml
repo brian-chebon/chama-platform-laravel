@@ -9715,6 +9715,9 @@ paths:
                     meeting_scheduled:
                       push: true
                       sms: true
+                    guarantee_called:
+                      push: true
+                      sms: true
                     monthly_note:
                       push: true
                 properties:
@@ -9755,6 +9758,15 @@ paths:
                             type: boolean
                             example: true
                       meeting_scheduled:
+                        type: object
+                        properties:
+                          push:
+                            type: boolean
+                            example: true
+                          sms:
+                            type: boolean
+                            example: true
+                      guarantee_called:
                         type: object
                         properties:
                           push:

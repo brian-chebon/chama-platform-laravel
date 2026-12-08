@@ -23,6 +23,9 @@ enum NotificationType: string
 
     case MeetingScheduled = 'meeting_scheduled';
 
+    /** A loan they guarantee is being written off with the guarantors paying, or their savings were taken for it. */
+    case GuaranteeCalled = 'guarantee_called';
+
     /** The member's note on last month is ready (SPEC §20c). */
     case MonthlyNote = 'monthly_note';
 
@@ -35,7 +38,7 @@ enum NotificationType: string
     public function defaultChannels(): array
     {
         return match ($this) {
-            self::PaymentConfirmed, self::ContributionReminder, self::MeetingScheduled => [Channel::Push, Channel::Sms],
+            self::PaymentConfirmed, self::ContributionReminder, self::MeetingScheduled, self::GuaranteeCalled => [Channel::Push, Channel::Sms],
             self::ApprovalNeeded => [Channel::Push, Channel::Mail],
             self::FineCharged, self::MonthlyNote => [Channel::Push],
             self::ExportReady => [],
