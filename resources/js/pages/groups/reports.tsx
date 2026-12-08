@@ -251,7 +251,7 @@ export default function Reports({
                         variant="small"
                         title={t('Loan portfolio')}
                         description={t(
-                            ':count loans, :outstanding outstanding. PAR30 (on loans more than 30 days overdue): :par%.',
+                            'Loans: :count, with :outstanding outstanding. PAR30 (on loans more than 30 days overdue): :par%.',
                             {
                                 count: loanPortfolio.loans,
                                 outstanding:

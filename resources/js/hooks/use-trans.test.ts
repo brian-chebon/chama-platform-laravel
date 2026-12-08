@@ -12,6 +12,16 @@ describe('translate', () => {
         expect(translate({}, 'Members')).toBe('Members');
     });
 
+    it("falls back to the English text for a key that names an object's or array's own property", () => {
+        // PHP sends an empty table as [] on English pages.
+        const empty = [] as unknown as Record<string, string>;
+
+        expect(translate(empty, 'flat')).toBe('flat');
+        expect(translate(empty, 'map')).toBe('map');
+        expect(translate({}, 'constructor')).toBe('constructor');
+        expect(translate({}, 'toString')).toBe('toString');
+    });
+
     it('replaces placeholders, longest name first', () => {
         expect(
             translate({}, 'Member :member_no (:member)', {

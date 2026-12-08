@@ -280,7 +280,7 @@ export default function GroupOverview({
                             </CardTitle>
                             <CardDescription>
                                 {t(
-                                    ':count loans out. PAR30 :par (:amount at risk).',
+                                    'Loans out: :count. PAR30 :par (:amount at risk).',
                                     {
                                         count: loan_book.loans,
                                         par: percent(loan_book.par30_bp),
