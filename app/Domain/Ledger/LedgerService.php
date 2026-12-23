@@ -215,7 +215,7 @@ final readonly class LedgerService
      */
     private function resolveAccounts(EntryData $data): Collection
     {
-        $codes = array_values(array_unique(array_map(fn (LineData $line) => $line->account->value, $data->lines)));
+        $codes = array_values(array_unique(array_map(fn (LineData $line): string => $line->account->value, $data->lines)));
         /** @var Collection<string, Account> $accounts */
         $accounts = Account::query()->whereIn('code', $codes)->get()->keyBy('code');
 
