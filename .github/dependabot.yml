@@ -1,10 +1,10 @@
 version: 2
 updates:
-  # Minor and patch updates arrive as one grouped PR per ecosystem each week; majors get their own PRs.
+  # Minor and patch updates arrive as one grouped PR per ecosystem each month; majors get their own PRs.
   - package-ecosystem: "composer"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 5
     open-pull-requests-limit: 5
@@ -19,7 +19,7 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 5
     open-pull-requests-limit: 5
@@ -34,6 +34,11 @@ updates:
       - dependency-name: "oxc-transform-react"
         versions:
           - ">=0.157.0"
+      # Playwright 1.66 makes `playwright run-server` exit when its stdin closes, and Pest's browser plugin (5.3) starts it
+      # with stdin closed, so the browser suite cannot start a server. Remove this once the plugin keeps stdin open.
+      - dependency-name: "playwright"
+        versions:
+          - ">=1.66.0"
     groups:
       npm-minor-and-patch:
         patterns:
@@ -45,7 +50,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 5
     groups:
